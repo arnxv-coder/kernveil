@@ -48,24 +48,39 @@ Finding detail is driven by `?id=` and falls back to a “Finding not found” s
 
 ```
 index.html                  Vite entry (fonts, favicon, reduced-motion pre-paint script)
-vite.config.js              Vite + React config
-vercel.json                 Vite framework + SPA rewrites for client-side routing
+vite.config.js              Vite + React config (vendor chunk splitting)
+vercel.json                 Vite framework, SPA rewrites, security headers
+api/
+  scan.js                   POST /api/scan  - run the scanner, optional report email
+  verify.js                 POST /api/verify - request the 6-digit code
+  health.js                 GET  /api/health - configuration check (booleans only)
+  lib/scanCore.js           Scanner engine (dependency-free)
+  lib/verifyToken.js        Signed, attempt-limited verification tokens
+  lib/mailer.js             Brevo / Resend transport
+  lib/emailGuard.js         Address normalisation + typo hints
+  lib/reportEmail.js        Branded report HTML + text
 src/
-  main.jsx                  Router + body-class + motion notice + CSS imports
+  main.jsx                  Router + body-class + error boundary + motion notice
   lib/web.js                Shared helpers + motion-preference system (React)
   lib/data.js               All seeded demo data (fictional Acme Retail)
   lib/anim.jsx              GSAP registration + shared dashboard kit + icons
   hooks/useMarketingFx.js   Marketing page animations (GSAP + ScrollTrigger + Motion)
   hooks/useDashboardFx.js   Overview entrance effects
   components/MotionNotice.jsx  Reduced-motion notice + “Enable animations” override
+  components/ErrorBoundary.jsx Calm recovery page for render errors
   components/Icons.jsx      Shared SVG components
   components/demo/           Demo badge atoms
   pages/MarketingPage.jsx   Marketing one-pager
-  pages/demo/               Demo layout + overview, assets, findings, connectors, finding detail
+  pages/ScanPage.jsx        Free domain scanner
+  pages/NotFoundPage.jsx    Real 404
+  pages/demo/               Demo layout + workspace pages
+tests/                      Vitest suites (scanner core, SSRF guard, tokens, mailer, handlers)
+.github/workflows/ci.yml    Lint + test + build on every push
 styles/
   tokens.css                Design tokens (color, type, spacing, radius, shadow, motion)
   base.css                  Reset + shared atoms (buttons, badges, severity, reveals, modals)
   marketing.css             Marketing site styles
+  scan.css                  Scanner page styles
   dashboard.css             Demo workspace shell + pages
 ```
 
