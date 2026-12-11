@@ -2,10 +2,11 @@
 
 Kernveil gives growing companies one clear workspace to discover exposed assets, understand the risk, and take the next right step — without a dedicated security team.
 
-This repository is a **React (Vite) single-page application** that reproduces, in React, two experiences that were originally built and shipped as a static site:
+This repository is a **React (Vite) single-page application** with three experiences:
 
 1. **Marketing site** (`/`) — a dark, cinematic, animated one-pager.
-2. **Product demo** (`/demo`, `/demo-assets`, `/demo-findings`, `/demo-finding`, `/demo-connectors`) — a fictional example workspace mirroring the product’s overview, assets, findings, and connectors screens.
+2. **Product demo** (`/demo`, `/demo-assets`, `/demo-findings`, `/demo-finding`, `/demo-connectors`, …) — a fictional example workspace mirroring the product’s screens.
+3. **Free domain scanner** (`/scan`) — the one real product, backed by serverless functions in `api/`.
 
 **All demo data is fictional.** Nothing connects to a real product, cloud account, or repository. Connector states (available / planned / coming soon) are illustrative only, and every demo page is labeled as a demo.
 
