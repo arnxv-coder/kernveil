@@ -317,9 +317,10 @@ async function checkTlsCertificate(host) {
         .filter((d) => Number.isFinite(d) && d > Date.now())
         .sort((a, b) => b - a);
       if (dates.length) {
+        // dates is sorted newest-expiry first, so the last entry is the
+        // certificate that expires soonest - that is the one to warn about.
         const soonest = dates[dates.length - 1];
-        const soonestLatest = dates[0];
-        const days = Math.round((soonestLatest - Date.now()) / 86400000);
+        const days = Math.round((soonest - Date.now()) / 86400000);
         return {
           rule: "tls-certificate",
           status: "pass",

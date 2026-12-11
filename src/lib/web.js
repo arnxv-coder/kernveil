@@ -19,7 +19,7 @@ export const finePointer = window.matchMedia
 export const forceMotion = (() => {
   try {
     return localStorage.getItem("kernveil.motion") === "on";
-  } catch (e) {
+  } catch {
     return false;
   }
 })();

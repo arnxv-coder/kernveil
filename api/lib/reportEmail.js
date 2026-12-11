@@ -215,7 +215,7 @@ export function buildReportText(report) {
 
 /** Subject line, tuned so it reads well in a crowded inbox. */
 export function buildReportSubject(report) {
-  const { host, grade, totals } = report;
+  const { host, totals } = report;
   if (totals.fail === 0 && totals.warn === 0) return `Security report for ${host} - nothing urgent`;
   if (totals.fail === 0) return `Security report for ${host} - ${totals.warn} item${totals.warn > 1 ? "s" : ""} to improve`;
   return `Security report for ${host} - ${totals.fail} issue${totals.fail > 1 ? "s" : ""} found`;

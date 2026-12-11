@@ -13,7 +13,7 @@ export default function MotionNotice() {
     if (!prefersReducedMotion.matches || forceMotion) return;
     try {
       if (sessionStorage.getItem("kernveil.motion.notice") === "seen") return;
-    } catch (e) {
+    } catch {
       /* ignore */
     }
     timer.current = window.setTimeout(() => setVisible(true), 250);
@@ -33,7 +33,7 @@ export default function MotionNotice() {
         onClick={() => {
           try {
             localStorage.setItem("kernveil.motion", "on");
-          } catch (e) {
+          } catch {
             /* ignore */
           }
           window.location.reload();
@@ -48,7 +48,7 @@ export default function MotionNotice() {
         onClick={() => {
           try {
             sessionStorage.setItem("kernveil.motion.notice", "seen");
-          } catch (e) {
+          } catch {
             /* ignore */
           }
           setVisible(false);

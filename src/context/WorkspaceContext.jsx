@@ -11,7 +11,6 @@ import { appendSync, syncEntryFor } from "../lib/connectors.js";
 import { normalizeStatus, STATUS_LABEL, STATUS_GROUP } from "../lib/remediation.js";
 import { baseActionsFor, primaryActionFor } from "../lib/remediationActions.js";
 import { analyzeBackupSystems } from "../lib/backupScan.js";
-import { analyzeIdentities } from "../lib/identityScan.js";
 import {
   DEFAULT_NOTIF_SETTINGS,
   NOTIFICATION_TYPES,

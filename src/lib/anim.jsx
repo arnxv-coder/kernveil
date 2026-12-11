@@ -10,7 +10,6 @@ gsap.registerPlugin(ScrollTrigger);
 export { gsap, ScrollTrigger, reducedMotion, countUp, applyDataCounts };
 
 /* ---------- soft rise-in stagger helper ---------- */
-/* eslint-disable no-unused-vars */
 export function pop(els, delay = 0.06) {
   if (reducedMotion()) {
     gsap.set(els, { opacity: 1, y: 0 });
