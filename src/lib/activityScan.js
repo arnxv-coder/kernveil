@@ -133,7 +133,7 @@ function typeNameOf(t) {
 }
 
 /* Derive one activity event (alert or normal) from a raw log entry. */
-function deriveEvent(raw, mode, meta = {}) {
+function deriveEvent(raw, mode, _meta = {}) {
   const id = String(raw && raw.id != null ? raw.id : "").trim();
   const action = stripTags(raw && raw.action) || "Event";
   const actor = stripTags(raw && raw.actor) || "Unknown actor";

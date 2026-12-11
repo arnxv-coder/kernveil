@@ -37,7 +37,7 @@ export default function DemoAssets() {
       if (q && !(a.name + a.host + a.type + a.source).toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [term, type, env, source]);
+  }, [term, type, env, source, assets]);
 
   const rowsKey = rows.map((a) => a.id).join(",");
 

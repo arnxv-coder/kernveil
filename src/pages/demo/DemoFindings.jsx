@@ -94,7 +94,7 @@ export default function DemoFindings() {
       }
     }, tbody);
     return () => ctx.revert();
-  }, [rowsKey, REDUCED]);
+  }, [rowsKey, rows.length, REDUCED]);
 
   const openDetail = (id) => navigate(`/demo-finding?id=${id}`);
 

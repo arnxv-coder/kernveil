@@ -25,7 +25,7 @@ import {
   scheduleOptions,
 } from "../../lib/backupScan.js";
 import { useWorkspace } from "../../context/WorkspaceContext.jsx";
-import { CONN_STATE_META, connStatusFor, lastSyncText, syncHistoryOf } from "../../lib/connectors.js";
+import { CONN_STATE_META, connStatusFor } from "../../lib/connectors.js";
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -47,6 +47,7 @@ export default function DemoBackups() {
   const { backupScans, findings, putBackupScan, removeBackupScan, updateBackupSchedule } = useWorkspace();
 
   const scan = backupScans[0];
+  const scanId = scan && scan.id;
 
   const [phase, setPhase] = useState("idle"); // idle | importing
   const [progress, setProgress] = useState("");
@@ -107,7 +108,7 @@ export default function DemoBackups() {
     });
     const o1 = animate(targets, { opacity: [0, 1] }, { duration: 0.3, delay: 0.15 });
     return () => { t1.stop(); o1.stop(); };
-  }, [scan && scan.id, REDUCED]);
+  }, [scanId, REDUCED]);
 
   const step = async (label, ms) => {
     if (cancelRef.current) return true;
@@ -189,8 +190,6 @@ export default function DemoBackups() {
   };
 
   const connState = connStatusFor({ record: scan, busy: phase !== "idle", openCount: openOnBackup });
-  const last = lastSyncText(scan);
-  const history = syncHistoryOf("backup", scan);
 
   return (
     <div ref={rootRef}>

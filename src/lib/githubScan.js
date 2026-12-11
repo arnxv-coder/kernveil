@@ -409,7 +409,7 @@ function stage(latest, installed) {
  * Returns a payload ready to be persisted as a connector.
  */
 export async function scanRepository({ owner, repo, token = "", onProgress }) {
-  const report = (label, phase) => onProgress && onProgress({ label });
+  const report = (label) => onProgress && onProgress({ label });
 
   report("Reading dependency manifest", 0.05);
 

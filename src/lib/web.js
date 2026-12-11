@@ -119,7 +119,6 @@ export function setupReveals(root) {
 export function initMagnetic(root) {
   if (!finePointer || prefersReducedMotion.matches) return;
   $$("[data-magnetic]", root).forEach((el) => {
-    const strength = 12;
     let raf = 0;
     el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();

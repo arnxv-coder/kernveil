@@ -168,7 +168,6 @@ function genericDraft(f) {
 }
 
 function backupChange(f) {
-  const ev = Object.fromEntries((f.evidence || []).map((e) => [e.key, e.value]));
   const sys = f.system || f.asset || "the system";
   const rule = f.rule || "no-data";
   const plans = {
@@ -202,7 +201,6 @@ function backupChange(f) {
 }
 
 function identityChange(f) {
-  const ev = Object.fromEntries((f.evidence || []).map((e) => [e.key, e.value]));
   const acct = f.identity || f.username || f.asset || "the account";
   const rule = f.rule || "no-data";
   const plans = {

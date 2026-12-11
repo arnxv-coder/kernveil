@@ -367,8 +367,6 @@ export default function DemoConnectors() {
     setWebError(null);
     setWebPhase("scanning");
     setWebProgress("Evaluating HTTPS and TLS…");
-    let stopped = false;
-    stopped = webCancelRef.current;
     await delay(520);
     if (webCancelRef.current) return;
     setWebProgress("Reading security headers…");

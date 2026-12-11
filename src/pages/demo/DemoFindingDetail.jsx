@@ -27,7 +27,7 @@ export default function DemoFindingDetail() {
   const REDUCED = reducedMotion();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { findings, assets, actions, setFindingStatus, notifications, actionsList, changeActionStatus } = useWorkspace();
+  const { findings, assets, setFindingStatus, notifications, actionsList, changeActionStatus } = useWorkspace();
   const [saved, setSaved] = useState(false);
   const [modal, setModal] = useState(null);
   const [actionSaved, setActionSaved] = useState(false);

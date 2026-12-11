@@ -143,7 +143,7 @@ function stripTags(str) {
   return String(str || "").replace(/<[^>]*>/g, "");
 }
 
-function deriveSystem(raw, mode) {
+function deriveSystem(raw, _mode) {
   const id = String(raw && raw.id != null ? raw.id : "").trim();
   const name = stripTags(raw && (raw.name || slugId(id))) || "Unnamed system";
   const type = stripTags(raw && raw.type) || "server";

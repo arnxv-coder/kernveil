@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { gsap, reducedMotion } from "../../lib/anim.jsx";
 import { useWorkspace } from "../../context/WorkspaceContext.jsx";
-import { normalizeStatus, STATUS_LABEL } from "../../lib/remediation.js";
+import { STATUS_LABEL } from "../../lib/remediation.js";
 import { generateReport, SEEDED_REPORTS } from "../../lib/report.js";
 
 const SEVERITY_OPTS = [
@@ -358,14 +358,12 @@ export default function DemoReports() {
       setActiveReport(null);
       setView("detail");
     }
+    // Mount-only on purpose: the URL is read once; openReport/backToList
+    // update state and the URL together.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const updateFilter = (key, val) => setFilters((f) => ({ ...f, [key]: val }));
-
-  const filteredFindings = useMemo(() => {
-    if (!activeReport) return report.findings;
-    return activeReport.findings;
-  }, [activeReport, report.findings]);
 
   const assetOpts = useMemo(() => {
     const set = new Set(findings.map((f) => f.asset));

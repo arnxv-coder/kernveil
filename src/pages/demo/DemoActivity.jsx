@@ -57,6 +57,7 @@ export default function DemoActivity() {
   const { activityScans, findings, putActivityScan, removeActivityScan } = useWorkspace();
 
   const scan = activityScans[0];
+  const scanId = scan && scan.id;
 
   const [phase, setPhase] = useState("idle"); // idle | importing
   const [progress, setProgress] = useState("");
@@ -94,7 +95,6 @@ return (scan ? scan.alerts : []).map((s) => {
 
   const openOnActivity = activityFindings.filter((f) => normalizeStatus(f.status) !== "completed").length;
   const compliantCount = scan ? scan.normalEvents.length : 0;
-  const openFindingsCount = scan ? scan.findings.filter((f) => normalizeStatus(f.status) !== "completed").length : 0;
 
   const sampleUrl = useMemo(
     () => URL.createObjectURL(new Blob([JSON.stringify(buildDemoActivityFixture(), null, 2)], { type: "application/json" })),
@@ -141,7 +141,7 @@ return (scan ? scan.alerts : []).map((s) => {
     });
     const o1 = animate(targets, { opacity: [0, 1] }, { duration: 0.3, delay: 0.15 });
     return () => { t1.stop(); o1.stop(); };
-  }, [scan && scan.id, REDUCED]);
+  }, [scanId, REDUCED]);
 
   const step = async (label, ms) => {
     if (cancelRef.current) return true;

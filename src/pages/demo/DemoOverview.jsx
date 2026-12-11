@@ -402,7 +402,7 @@ export default function DemoOverview() {
       }
     }, list);
     return () => ctx.revert();
-  }, [rowsKey]);
+  }, [rowsKey, rows.length]);
 
   const openDetail = (id) => window.location.assign(`/demo-finding?id=${id}`);
 
