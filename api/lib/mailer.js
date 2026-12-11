@@ -16,10 +16,7 @@
    actually happened rather than assuming.
    ============================================================ */
 
-/** Stable 6-digit code generator (not a security token, just a gate). */
-export function makeCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
+/** Stable 6-digit generator is in verifyToken.js (crypto-backed) - not here. */
 
 async function sendViaBrevo({ to, subject, html, text }) {
   const key = process.env.BREVO_API_KEY;
@@ -102,7 +99,21 @@ export async function send(message) {
   return { sent: false, provider: "none", reason: "no email provider configured" };
 }
 
-/** True when a provider exists that can reach an arbitrary recipient. */
+/**
+ * True when some provider is configured, so a code can at least be attempted.
+ * Brevo can reach any recipient; Resend in test mode can only reach the
+ * account address, but refusing outright would block that case too - the
+ * send itself reports the honest reason when it fails.
+ */
 export function canReachVisitors() {
-  return Boolean(process.env.BREVO_API_KEY);
+  return Boolean(process.env.BREVO_API_KEY || process.env.RESEND_API_KEY);
+}
+
+/** Which providers are configured. Booleans only - never expose the keys. */
+export function providerStatus() {
+  return {
+    brevo: Boolean(process.env.BREVO_API_KEY),
+    resend: Boolean(process.env.RESEND_API_KEY),
+    leadsEmail: Boolean(process.env.LEADS_EMAIL),
+  };
 }

@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { isBlockedAddress, normalizeHost, toPreview } from "../api/lib/scanCore.js";
+
+describe("normalizeHost", () => {
+  it("normalises URLs to a bare lowercase hostname", () => {
+    expect(normalizeHost("https://Example.COM/path?q=1")).toBe("example.com");
+    expect(normalizeHost("example.com:8080")).toBe("example.com");
+    expect(normalizeHost("  http://user@sub.example.co.uk/x  ")).toBe("sub.example.co.uk");
+  });
+
+  it("rejects empty input", () => {
+    expect(() => normalizeHost("")).toThrow(/enter a domain/i);
+    expect(() => normalizeHost("   ")).toThrow(/enter a domain/i);
+  });
+
+  it("rejects non-hostnames", () => {
+    expect(() => normalizeHost("localhost")).toThrow();
+    expect(() => normalizeHost("not a domain")).toThrow();
+    expect(() => normalizeHost("192.168.1.1")).toThrow();
+    expect(() => normalizeHost("example.com/path")).not.toThrow();
+  });
+
+  it("rejects reserved TLDs that cannot resolve publicly", () => {
+    expect(() => normalizeHost("foo.test")).toThrow();
+    expect(() => normalizeHost("foo.invalid")).toThrow();
+    expect(() => normalizeHost("foo.example")).toThrow();
+  });
+});
+
+describe("isBlockedAddress", () => {
+  const blocked = [
+    "127.0.0.1",
+    "10.1.2.3",
+    "172.16.0.1",
+    "192.168.1.1",
+    "169.254.169.254",
+    "100.64.0.1",
+    "0.0.0.0",
+    "224.0.0.1",
+    "255.255.255.255",
+    "::",
+    "::1",
+    "::ffff:127.0.0.1",
+    "::ffff:7f00:1",
+    "::ffff:10.0.0.1",
+    "fe80::1",
+    "fd00::1",
+    "fc00::1",
+    "ff02::1",
+    "2001:0:4136:e378::1",
+    "2002:7f00:1::",
+    "2002:a00:1::",
+    "64:ff9b::192.0.2.1",
+    "64:ff9b::7f00:1",
+    "",
+  ];
+
+  const allowed = [
+    "8.8.8.8",
+    "1.1.1.1",
+    "93.184.216.34",
+    "2606:4700::1111",
+    "2a00:1450:4001::1",
+    "2002:0808:0808::1", // 6to4 wrapping 8.8.8.8
+    "64:ff9b::8.8.8.8",
+  ];
+
+  it.each(blocked)("blocks %s", (ip) => {
+    expect(isBlockedAddress(ip)).toBe(true);
+  });
+
+  it.each(allowed)("allows public address %s", (ip) => {
+    expect(isBlockedAddress(ip)).toBe(false);
+  });
+});
+
+describe("toPreview", () => {
+  it("reports an unresolvable host", () => {
+    expect(toPreview({ host: "example.com", dnsOk: false })).toEqual({
+      host: "example.com",
+      resolvable: false,
+      score: null,
+      grade: null,
+      totals: null,
+    });
+  });
+
+  it("counts issues and hides the full checks", () => {
+    const preview = toPreview({
+      host: "example.com",
+      dnsOk: true,
+      score: 72,
+      grade: "C",
+      totals: { fail: 1, warn: 2, pass: 3, unknown: 1 },
+      checks: [
+        { status: "fail" },
+        { status: "warn" },
+        { status: "warn" },
+        { status: "pass" },
+        { status: "unknown" },
+      ],
+    });
+    expect(preview).toEqual({
+      host: "example.com",
+      resolvable: true,
+      score: 72,
+      grade: "C",
+      totals: { fail: 1, warn: 2, pass: 3, unknown: 1 },
+      issues: 3,
+    });
+    expect(preview).not.toHaveProperty("checks");
+  });
+});

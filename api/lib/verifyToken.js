@@ -15,7 +15,7 @@
 import crypto from "node:crypto";
 
 const TTL_MS = 10 * 60 * 1000;
-const MAX_TRIES = 5;
+export const MAX_TRIES = 5;
 
 /** The secret is required in production; a build-time fallback keeps local dev working. */
 function secret() {
@@ -81,14 +81,24 @@ export function checkToken(token, email, submittedCode) {
   }
 
   if (String(payload.code) !== String(submittedCode || "").trim()) {
-    const left = Math.max(0, MAX_TRIES - (payload.tries || 0) - 1);
+    const tries = payload.tries || 0;
+    // Once the limit is reached the token is dead: no fresh token is issued,
+    // so the caller cannot keep guessing with the same code.
+    if (tries >= MAX_TRIES) {
+      return {
+        ok: false,
+        locked: true,
+        error: "Too many incorrect attempts. Request a new code.",
+      };
+    }
+    const left = Math.max(0, MAX_TRIES - tries - 1);
     return {
       ok: false,
       error: left > 0
         ? `That code is not right. ${left} attempt${left > 1 ? "s" : ""} left.`
-        : "Too many incorrect attempts. Request a new code.",
-      tries: (payload.tries || 0) + 1,
-      token: issueTokenWithTries(payload.code, payload.email, payload.exp, (payload.tries || 0) + 1),
+        : "That was the last attempt. Request a new code.",
+      tries: tries + 1,
+      token: issueTokenWithTries(payload.code, payload.email, payload.exp, tries + 1),
     };
   }
 
@@ -117,5 +127,7 @@ export function tokenFromCookie(header) {
 }
 
 export function newCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  // Cryptographically random, not Math.random(): the code is the only proof
+  // that the visitor controls the address.
+  return String(crypto.randomInt(100000, 1000000));
 }

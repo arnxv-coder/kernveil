@@ -26,9 +26,11 @@ import { scanHost, toPreview } from "./lib/scanCore.js";
 import { buildReportHtml, buildReportText, buildReportSubject } from "./lib/reportEmail.js";
 import { validateEmail } from "./lib/emailGuard.js";
 import { send } from "./lib/mailer.js";
-import { checkToken, tokenFromCookie } from "./lib/verifyToken.js";
+import { checkToken, tokenFromCookie, cookieHeader } from "./lib/verifyToken.js";
 
 const WINDOW_MS = 60 * 60 * 1000;
+// The verification cookie lives as long as the code it carries.
+const TOKEN_TTL_SECONDS = 10 * 60;
 // Generous enough that people sharing an office, campus or carrier NAT are not
 // locked out by colleagues' scans, while still capping automated abuse.
 const MAX_PER_WINDOW = Number(process.env.SCAN_RATE_MAX) || 30;
@@ -106,10 +108,18 @@ async function notifyLead({ host, email, result, delivery, ref }) {
  * Verifies the submitted code against the signed token in the HttpOnly
  * cookie set by /api/verify. The token is self-contained, so this works
  * no matter which serverless instance handles the request.
+ *
+ * A wrong code consumes one attempt: the re-signed token that carries the
+ * attempt counter must go back to the browser, otherwise every attempt
+ * would start from zero and the limit would never be enforced.
  */
-function verifySubmittedCode(req, email, submitted) {
+function verifySubmittedCode(req, res, email, submitted) {
   const token = tokenFromCookie(req.headers && req.headers.cookie);
-  return checkToken(token, email, submitted);
+  const result = checkToken(token, email, submitted);
+  if (!result.ok && result.token) {
+    res.setHeader("Set-Cookie", cookieHeader(result.token, TOKEN_TTL_SECONDS));
+  }
+  return result;
 }
 
 export default async function handler(req, res) {
@@ -148,7 +158,7 @@ export default async function handler(req, res) {
   if (email) {
     const check = validateEmail(email);
     if (!check.ok) return res.status(400).json({ error: check.error, field: "email" });
-    const verified = verifySubmittedCode(req, check.email, code);
+    const verified = verifySubmittedCode(req, res, check.email, code);
     if (!verified.ok) {
       return res.status(401).json({ error: verified.error, field: "code", needsCode: true });
     }

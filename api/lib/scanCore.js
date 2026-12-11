@@ -37,29 +37,90 @@ export function normalizeHost(input) {
 /* ---------- SSRF guard ---------- */
 
 /**
- * Blocks scans aimed at private, loopback, link-local or cloud-metadata
- * addresses. Resolves the host and refuses anything non-public so the
- * scanner cannot be turned into an internal network probe.
+ * True for any address that is not a public unicast address. Covers
+ * loopback, RFC1918, CGNAT, link-local (including the cloud metadata
+ * address 169.254.169.254), multicast, reserved ranges, and the IPv6
+ * forms that embed an IPv4 address (IPv4-mapped, NAT64, 6to4, Teredo).
+ *
+ * Exported so the blocklist can be unit tested directly.
  */
-function isBlockedAddress(ip) {
-  const v = ip.replace(/^::ffff:/, "");
-  if (v === "::1" || v === "0.0.0.0") return true;
-  const m = v.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
-  if (!m) {
-    // IPv6 unique-local / link-local ranges.
-    if (/^f[cd][0-9a-f]{2}:/.test(v)) return true;
-    if (/^fe80:/.test(v)) return true;
-    return false;
+export function isBlockedAddress(ip) {
+  const addr = String(ip || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!addr) return true;
+  if (!addr.includes(":")) return isBlockedIPv4(addr);
+
+  const g = ipv6Groups(addr);
+
+  // :: and ::1
+  if (g.every((x) => x === 0)) return true;
+  if (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) return true;
+
+  // IPv4-mapped ::ffff:a.b.c.d and the deprecated IPv4-compatible ::a.b.c.d
+  if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0xffff || g[5] === 0)) {
+    return isBlockedIPv4(groupsToV4(g[6], g[7]));
   }
-  const [a, b] = [Number(m[1]), Number(m[2])];
-  if (a === 10) return true;
-  if (a === 127) return true;
-  if (a === 0) return true;
-  if (a === 169 && b === 254) return true; // cloud metadata
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
+
+  // Unique-local fc00::/7.
+  if ((g[0] & 0xfe00) === 0xfc00) return true;
+  // Link-local fe80::/10.
+  if ((g[0] & 0xffc0) === 0xfe80) return true;
+  // Deprecated site-local fec0::/10.
+  if ((g[0] & 0xffc0) === 0xfec0) return true;
+  // Multicast ff00::/8.
+  if ((g[0] & 0xff00) === 0xff00) return true;
+  // Teredo 2001::/32: block rather than unpack the tunneled address.
+  if (g[0] === 0x2001 && g[1] === 0) return true;
+  // 6to4 2002:V4::/48 - the IPv4 address lives in groups 1-2.
+  if (g[0] === 0x2002) return isBlockedIPv4(groupsToV4(g[1], g[2]));
+  // NAT64 64:ff9b::/96 - the IPv4 address lives in the last 32 bits.
+  if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) {
+    return isBlockedIPv4(groupsToV4(g[6], g[7]));
+  }
+
+  return false;
+}
+
+/** Expands an IPv6 address into its eight 16-bit groups. */
+function ipv6Groups(addr) {
+  const clean = addr.split("%")[0];
+  // An embedded dotted-quad tail becomes two hex groups.
+  let body = clean;
+  let tail = [];
+  const dotted = clean.match(/^(.*:)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (dotted) {
+    const o = dotted[2].split(".").map(Number);
+    tail = [((o[0] << 8) | o[1]).toString(16), ((o[2] << 8) | o[3]).toString(16)];
+    body = dotted[1].replace(/:$/, "");
+  }
+  const [leftStr, rightStr] = body.split("::");
+  const left = leftStr ? leftStr.split(":") : [];
+  const right = rightStr ? rightStr.split(":") : [];
+  const missing = Math.max(0, 8 - left.length - right.length - tail.length);
+  const groups = [...left, ...Array(missing).fill("0"), ...right, ...tail];
+  return groups.slice(0, 8).map((x) => parseInt(x || "0", 16) & 0xffff);
+}
+
+function groupsToV4(hi, lo) {
+  return `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+}
+
+function isBlockedIPv4(ip) {
+  const m = String(ip).match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return true;
+  const [a, b, c] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if ([a, b, c, Number(m[4])].some((n) => n > 255)) return true;
+  if (a === 0) return true; // "this network"
+  if (a === 10) return true; // private
   if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
-  if (a >= 224) return true; // multicast/reserved
+  if (a === 127) return true; // loopback
+  if (a === 169 && b === 254) return true; // link-local / cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true; // private
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // IETF / TEST-NET-1
+  if (a === 192 && b === 168) return true; // private
+  if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
+  if (a === 198 && b === 51 && c === 100) return true; // TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true; // TEST-NET-3
+  if (a >= 224) return true; // multicast + reserved + broadcast
   return false;
 }
 
@@ -70,7 +131,14 @@ async function resolvePublicHost(host) {
   const v6 = (res6.Answer || []).filter((r) => r.type === 28).map((r) => r.data);
   const all = [...v4, ...v6];
   if (!all.length) return { addresses: [], blocked: false };
-  if (all.every(isBlockedAddress)) return { addresses: all, blocked: true };
+  // If *any* answer is non-public, refuse: fetch may pick that address even
+  // when a public one is also present (mixed A/AAAA answers are a classic
+  // way past a naive "all addresses blocked" check).
+  //
+  // Residual risk: DNS can still change between this lookup and the fetch
+  // (rebinding). Pinning the validated IP would require a custom agent; for
+  // a lead-magnet scanner the check above is the accepted trade-off.
+  if (all.some(isBlockedAddress)) return { addresses: all, blocked: true };
   return { addresses: all, blocked: false };
 }
 
