@@ -15,8 +15,11 @@
 
    Rate limiting is in-memory and therefore best-effort: it protects a
    warm function instance but resets on cold start and is not shared
-   across concurrent instances. That is acceptable for a free lead
-   magnet; put a real limiter in front of it if it ever gets abused.
+   across concurrent instances. Limits: scans per network, full reports
+   per email address, and concurrent scans per instance. For a hard
+   guarantee put a platform limiter (e.g. a Vercel Firewall rate limit
+   rule) in front of this endpoint. Limits can be tuned with
+   SCAN_RATE_MAX, SCAN_EMAIL_RATE_MAX and SCAN_MAX_IN_FLIGHT.
    ============================================================ */
 
 import { scanHost, toPreview } from "./lib/scanCore.js";
@@ -28,8 +31,15 @@ import { checkToken, tokenFromCookie } from "./lib/verifyToken.js";
 const WINDOW_MS = 60 * 60 * 1000;
 // Generous enough that people sharing an office, campus or carrier NAT are not
 // locked out by colleagues' scans, while still capping automated abuse.
-const MAX_PER_WINDOW = 30;
+const MAX_PER_WINDOW = Number(process.env.SCAN_RATE_MAX) || 30;
+// A verified address can request full reports; cap those separately so one
+// address cannot fill an inbox or burn the mail quota.
+const MAX_EMAILS_PER_WINDOW = Number(process.env.SCAN_EMAIL_RATE_MAX) || 6;
+// A single instance runs at most this many scans at once, so a burst cannot
+// exhaust its memory or stack every outbound request.
+const MAX_IN_FLIGHT = Number(process.env.SCAN_MAX_IN_FLIGHT) || 4;
 const BUCKETS = new Map();
+let inFlight = 0;
 
 function clientKey(req) {
   const fwd = req.headers["x-forwarded-for"];
@@ -37,7 +47,7 @@ function clientKey(req) {
   return req.headers["x-real-ip"] || "unknown";
 }
 
-function rateLimited(key) {
+function rateLimited(key, max = MAX_PER_WINDOW) {
   const now = Date.now();
   const bucket = BUCKETS.get(key);
   if (!bucket || now - bucket.start > WINDOW_MS) {
@@ -49,7 +59,7 @@ function rateLimited(key) {
     return false;
   }
   bucket.count += 1;
-  return bucket.count > MAX_PER_WINDOW;
+  return bucket.count > max;
 }
 
 /** Sends the visitor their report. This is the thing the lead is buying. */
@@ -145,6 +155,18 @@ export default async function handler(req, res) {
     verifiedEmail = check.email;
   }
 
+  if (verifiedEmail && rateLimited(`email:${verifiedEmail}`, MAX_EMAILS_PER_WINDOW)) {
+    return res.status(429).json({
+      error: "Too many reports requested for this email address. Try again later.",
+    });
+  }
+
+  if (inFlight >= MAX_IN_FLIGHT) {
+    res.setHeader("Retry-After", "10");
+    return res.status(503).json({ error: "The scanner is busy right now. Try again in a moment." });
+  }
+
+  inFlight += 1;
   try {
     const result = await scanHost(host);
     const wantsFull = Boolean(verifiedEmail);
@@ -220,5 +242,7 @@ export default async function handler(req, res) {
     const message = String(err && err.message ? err.message : err).slice(0, 200);
     const isUserError = /domain|resolve|enter/i.test(message);
     return res.status(isUserError ? 400 : 500).json({ error: message });
+  } finally {
+    inFlight -= 1;
   }
 }
