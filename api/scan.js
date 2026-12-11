@@ -44,9 +44,13 @@ const BUCKETS = new Map();
 let inFlight = 0;
 
 function clientKey(req) {
+  // x-real-ip is set by the platform edge; the left-most x-forwarded-for
+  // entry is client-controlled, so only fall back to the right-most one.
+  const real = req.headers["x-real-ip"];
+  if (typeof real === "string" && real.length) return real;
   const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.length) return fwd.split(",")[0].trim();
-  return req.headers["x-real-ip"] || "unknown";
+  if (typeof fwd === "string" && fwd.length) return fwd.split(",").pop().trim();
+  return "unknown";
 }
 
 function rateLimited(key, max = MAX_PER_WINDOW) {

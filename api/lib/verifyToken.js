@@ -80,17 +80,18 @@ export function checkToken(token, email, submittedCode) {
     return { ok: false, error: "That code was issued for a different address." };
   }
 
+  // Lock before comparing, so once the limit is reached even a correct
+  // guess is refused: exactly MAX_TRIES wrong guesses are possible.
+  if ((payload.tries || 0) >= MAX_TRIES) {
+    return {
+      ok: false,
+      locked: true,
+      error: "Too many incorrect attempts. Request a new code.",
+    };
+  }
+
   if (String(payload.code) !== String(submittedCode || "").trim()) {
     const tries = payload.tries || 0;
-    // Once the limit is reached the token is dead: no fresh token is issued,
-    // so the caller cannot keep guessing with the same code.
-    if (tries >= MAX_TRIES) {
-      return {
-        ok: false,
-        locked: true,
-        error: "Too many incorrect attempts. Request a new code.",
-      };
-    }
     const left = Math.max(0, MAX_TRIES - tries - 1);
     return {
       ok: false,
@@ -121,7 +122,14 @@ export function tokenFromCookie(header) {
   if (!header) return null;
   for (const part of header.split(";")) {
     const [k, ...rest] = part.trim().split("=");
-    if (k === "kv_token") return decodeURIComponent(rest.join("="));
+    if (k === "kv_token") {
+      const value = rest.join("=");
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value; // malformed percent-encoding: return it raw, the HMAC check rejects it
+      }
+    }
   }
   return null;
 }

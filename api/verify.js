@@ -50,9 +50,14 @@ function hit(map, key, limit) {
 }
 
 function clientIp(req) {
+  // x-real-ip is set by the platform edge and cannot be spoofed by the client;
+  // the left-most x-forwarded-for entry is client-controlled, so only fall
+  // back to the right-most (edge-added) entry.
+  const real = req.headers["x-real-ip"];
+  if (typeof real === "string" && real.length) return real;
   const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.length) return fwd.split(",")[0].trim();
-  return req.headers["x-real-ip"] || "unknown";
+  if (typeof fwd === "string" && fwd.length) return fwd.split(",").pop().trim();
+  return "unknown";
 }
 
 export default async function handler(req, res) {
@@ -85,6 +90,16 @@ export default async function handler(req, res) {
   if (ipLimit.blocked) {
     return res.status(429).json({
       error: `Too many verification emails from this network. Try again in ${ipLimit.retryMins} minute${ipLimit.retryMins > 1 ? "s" : ""}.`,
+    });
+  }
+
+  // A code was just sent: a second email within a minute would only confuse
+  // people, and the first code is still valid.
+  const lastSend = (addrHits.get(check.email) || []).at(-1) || 0;
+  if (Date.now() - lastSend < RESEND_AFTER_MS) {
+    const wait = Math.ceil((RESEND_AFTER_MS - (Date.now() - lastSend)) / 1000);
+    return res.status(429).json({
+      error: `A code was just sent to that address. Try again in ${wait} second${wait > 1 ? "s" : ""}.`,
     });
   }
 

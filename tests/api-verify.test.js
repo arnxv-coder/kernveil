@@ -40,6 +40,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   globalThis.fetch = realFetch;
   delete process.env.BREVO_API_KEY;
   delete process.env.RESEND_API_KEY;
@@ -99,6 +100,8 @@ describe("POST /api/verify", () => {
 
   it("rate limits sends per address", async () => {
     process.env.BREVO_API_KEY = "test-key";
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
     const codes = [];
     for (let i = 0; i < 4; i++) {
       const res = mockRes();
@@ -107,9 +110,28 @@ describe("POST /api/verify", () => {
         res
       );
       codes.push(res.statusCode);
+      // Step past the one-minute resend cooldown but stay inside the hour.
+      vi.setSystemTime(Date.now() + 61_000);
     }
     expect(codes.slice(0, 3)).toEqual([200, 200, 200]);
     expect(codes[3]).toBe(429);
+  });
+
+  it("refuses a second code to the same address within a minute", async () => {
+    process.env.BREVO_API_KEY = "test-key";
+    const first = mockRes();
+    await verifyHandler(
+      req({ body: { email: "fast@example.com" }, headers: { "x-forwarded-for": "10.1.1.1" } }),
+      first
+    );
+    expect(first.statusCode).toBe(200);
+    const second = mockRes();
+    await verifyHandler(
+      req({ body: { email: "fast@example.com" }, headers: { "x-forwarded-for": "10.1.1.2" } }),
+      second
+    );
+    expect(second.statusCode).toBe(429);
+    expect(second.body.error).toMatch(/just sent/i);
   });
 
   it("rate limits sends per IP", async () => {

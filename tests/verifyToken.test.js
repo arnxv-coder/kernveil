@@ -71,14 +71,12 @@ describe("issueToken / checkToken", () => {
       expect(result.token).toBeTruthy();
       token = result.token;
     }
-    // The token now carries tries === MAX_TRIES: no more guesses, no new token.
-    const locked = checkToken(token, "a@example.com", "000000");
+    // The token now carries tries === MAX_TRIES: no more guesses, no new
+    // token - and even the correct code is refused.
+    const locked = checkToken(token, "a@example.com", "123456");
     expect(locked.ok).toBe(false);
     expect(locked.locked).toBe(true);
     expect(locked.token).toBeUndefined();
-    // The correct code is still accepted while the token is valid? No: the
-    // token is dead only for wrong guesses - a correct code still verifies.
-    expect(checkToken(token, "a@example.com", "123456").ok).toBe(true);
   });
 });
 
