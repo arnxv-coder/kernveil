@@ -299,8 +299,13 @@ export default function ScanPage() {
                     <button
                       className="scan-resend"
                       type="button"
-                      onClick={sendCode}
-                      disabled={sendingCode}
+                      onClick={() => {
+                        // Let the visitor correct the address instead of
+                        // silently resending to the same inbox.
+                        setCodeSent(false);
+                        setCode("");
+                        setNotice(null);
+                      }}
                     >
                       Use a different address
                     </button>

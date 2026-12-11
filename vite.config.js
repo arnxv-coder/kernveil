@@ -6,5 +6,18 @@ export default defineConfig({
   base: "/",
   build: {
     outDir: "dist",
+    rollupOptions: {
+      output: {
+        // Long-lived vendor chunks: app deploys stop invalidating the whole
+        // cache, and no single chunk trips the 500 kB warning.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("node_modules/gsap")) return "gsap";
+          if (id.includes("node_modules/motion") || id.includes("framer-motion")) return "motion";
+          if (id.includes("node_modules/react")) return "react";
+          return "vendor";
+        },
+      },
+    },
   },
 });

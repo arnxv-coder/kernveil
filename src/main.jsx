@@ -13,6 +13,7 @@ import { WorkspaceProvider } from "./context/WorkspaceContext.jsx";
 import MotionNotice from "./components/MotionNotice.jsx";
 import MarketingPage from "./pages/MarketingPage.jsx";
 import ScanPage from "./pages/ScanPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 import DemoLayout from "./pages/demo/DemoLayout.jsx";
 
 // The demo workspace is a secondary destination: load its pages on demand so
@@ -35,8 +36,10 @@ const DemoFindingDetail = lazy(() => import("./pages/demo/DemoFindingDetail.jsx"
 function BodyClass() {
   const location = useLocation();
   useLayoutEffect(() => {
-    const marketing = location.pathname === "/" || location.pathname === "/scan";
-    document.body.className = marketing ? "marketing" : "demo-body";
+    // Every demo route starts with /demo; everything else (marketing, scan,
+    // 404) uses the marketing body styles.
+    const demo = location.pathname.startsWith("/demo");
+    document.body.className = demo ? "demo-body" : "marketing";
   }, [location.pathname]);
   return null;
 }
@@ -65,7 +68,7 @@ function App() {
           <Route path="/demo-reports" element={<DemoLayout page="reports"><DemoReports /></DemoLayout>} />
           <Route path="/demo-plans" element={<DemoLayout page="plans"><DemoPlans /></DemoLayout>} />
           <Route path="/demo-finding" element={<DemoLayout page="finding-detail"><DemoFindingDetail /></DemoLayout>} />
-          <Route path="*" element={<MarketingPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
         </Suspense>
       </WorkspaceProvider>

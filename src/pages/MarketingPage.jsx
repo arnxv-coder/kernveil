@@ -958,12 +958,12 @@ const MODAL_CONTENT = {
   privacy: {
     label: "Privacy",
     title: "Privacy",
-    body: "This site stores no personal data and sets no tracking cookies. The demo uses only local, seeded data that lives in your browser. No visitor information is collected or shared.",
+    body: "The demo stores nothing: its data is seeded and lives in your browser. If you run a free scan, we use the email you submit only to send your report and to follow up about that scan - we never sell or share it. The verification cookie holds a signed, 10-minute code and nothing else, and there are no tracking cookies. Email delivery is handled by our mail provider. You can ask us to delete your address at any time.",
   },
   terms: {
     label: "Terms",
     title: "Terms of use",
-    body: "The interactive product preview on this site shows fictional example data for illustration. It is not a security assessment, does not scan your systems, and should not be used as the basis for any security decision.",
+    body: "The interactive product preview shows fictional example data for illustration. The free scan is an automated, best-effort check of publicly reachable configuration - it is not a professional security assessment and should not be the basis for a security decision. Only scan domains you own or are authorised to test. Reports are provided as-is, without warranty.",
   },
 };
 

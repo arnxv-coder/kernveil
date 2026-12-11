@@ -136,7 +136,6 @@ const TYPO_HINTS = {
   "hotmai.com": "hotmail.com",
   "hotmail.co": "hotmail.com",
   "outlok.com": "outlook.com",
-  "outlok.com": "outlook.com",
   "yaho.com": "yahoo.com",
   "yahho.com": "yahoo.com",
   "icloud.co": "icloud.com",
