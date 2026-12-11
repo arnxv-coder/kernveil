@@ -1,7 +1,6 @@
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useLayoutEffect } from "react";
 
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -9,25 +8,29 @@ import "../styles/marketing.css";
 import "../styles/scan.css";
 import "../styles/dashboard.css";
 
+import { captureRef } from "./lib/attribution.js";
 import { WorkspaceProvider } from "./context/WorkspaceContext.jsx";
 import MotionNotice from "./components/MotionNotice.jsx";
 import MarketingPage from "./pages/MarketingPage.jsx";
 import ScanPage from "./pages/ScanPage.jsx";
-import DemoEntry from "./pages/demo/DemoEntry.jsx";
 import DemoLayout from "./pages/demo/DemoLayout.jsx";
-import DemoOverview from "./pages/demo/DemoOverview.jsx";
-import DemoAssets from "./pages/demo/DemoAssets.jsx";
-import DemoFindings from "./pages/demo/DemoFindings.jsx";
-import DemoConnectors from "./pages/demo/DemoConnectors.jsx";
-import DemoCloudChecks from "./pages/demo/DemoCloudChecks.jsx";
-import DemoWebsiteChecks from "./pages/demo/DemoWebsiteChecks.jsx";
-import DemoBackups from "./pages/demo/DemoBackups.jsx";
-import DemoIdentity from "./pages/demo/DemoIdentity.jsx";
-import DemoActivity from "./pages/demo/DemoActivity.jsx";
-import DemoNotifications from "./pages/demo/DemoNotifications.jsx";
-import DemoReports from "./pages/demo/DemoReports.jsx";
-import DemoPlans from "./pages/demo/DemoPlans.jsx";
-import DemoFindingDetail from "./pages/demo/DemoFindingDetail.jsx";
+
+// The demo workspace is a secondary destination: load its pages on demand so
+// the marketing funnel and /scan stay in the initial bundle.
+const DemoEntry = lazy(() => import("./pages/demo/DemoEntry.jsx"));
+const DemoOverview = lazy(() => import("./pages/demo/DemoOverview.jsx"));
+const DemoAssets = lazy(() => import("./pages/demo/DemoAssets.jsx"));
+const DemoFindings = lazy(() => import("./pages/demo/DemoFindings.jsx"));
+const DemoConnectors = lazy(() => import("./pages/demo/DemoConnectors.jsx"));
+const DemoCloudChecks = lazy(() => import("./pages/demo/DemoCloudChecks.jsx"));
+const DemoWebsiteChecks = lazy(() => import("./pages/demo/DemoWebsiteChecks.jsx"));
+const DemoBackups = lazy(() => import("./pages/demo/DemoBackups.jsx"));
+const DemoIdentity = lazy(() => import("./pages/demo/DemoIdentity.jsx"));
+const DemoActivity = lazy(() => import("./pages/demo/DemoActivity.jsx"));
+const DemoNotifications = lazy(() => import("./pages/demo/DemoNotifications.jsx"));
+const DemoReports = lazy(() => import("./pages/demo/DemoReports.jsx"));
+const DemoPlans = lazy(() => import("./pages/demo/DemoPlans.jsx"));
+const DemoFindingDetail = lazy(() => import("./pages/demo/DemoFindingDetail.jsx"));
 
 function BodyClass() {
   const location = useLocation();
@@ -44,7 +47,8 @@ function App() {
       <BodyClass />
       <MotionNotice />
       <WorkspaceProvider>
-        <Routes>
+        <Suspense fallback={null}>
+          <Routes>
           <Route path="/" element={<MarketingPage />} />
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/demo-entry" element={<DemoEntry />} />
@@ -63,10 +67,14 @@ function App() {
           <Route path="/demo-finding" element={<DemoLayout page="finding-detail"><DemoFindingDetail /></DemoLayout>} />
           <Route path="*" element={<MarketingPage />} />
         </Routes>
+        </Suspense>
       </WorkspaceProvider>
     </BrowserRouter>
   );
 }
+
+// Remember ?ref= (e.g. the Instagram bio link /?ref=ig) for this session.
+captureRef();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

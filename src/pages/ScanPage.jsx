@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../components/Icons.jsx";
+import { getRef } from "../lib/attribution.js";
 
 const STATUS_META = {
   pass: { label: "Pass", tone: "ok" },
@@ -63,6 +64,7 @@ export default function ScanPage() {
         body: JSON.stringify({
           host: value,
           ...(withEmail ? { email: email.trim(), code: code.trim() } : {}),
+          ...(getRef() ? { ref: getRef() } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));

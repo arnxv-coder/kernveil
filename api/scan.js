@@ -63,7 +63,7 @@ async function deliverReport({ email, report }) {
 }
 
 /** Tells the owner a lead came in. Must never block the visitor's report. */
-async function notifyLead({ host, email, result, delivery }) {
+async function notifyLead({ host, email, result, delivery, ref }) {
   const to = process.env.LEADS_EMAIL;
   if (!to) return { sent: false, reason: "LEADS_EMAIL not configured" };
 
@@ -80,6 +80,7 @@ async function notifyLead({ host, email, result, delivery }) {
       ``,
       `Domain: ${host}`,
       `Their email: ${email}`,
+      `Source: ${ref || "direct"}`,
       `Email verified by code: yes`,
       `Score: ${result.score}/100 (${result.grade})`,
       `Findings: ${result.totals.fail} fail, ${result.totals.warn} warn, ${result.totals.pass} pass`,
@@ -117,11 +118,15 @@ export default async function handler(req, res) {
   let host;
   let email;
   let code;
+  let ref = "";
   try {
     const raw = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     host = raw.host;
     email = typeof raw.email === "string" ? raw.email.trim().toLowerCase() : "";
     code = typeof raw.code === "string" ? raw.code.trim() : "";
+    // Campaign source from the bio link (?ref=ig). Cosmetic, so sanitize
+    // rather than reject: it only ever appears in the owner's lead email.
+    ref = typeof raw.ref === "string" ? raw.ref.trim().toLowerCase().slice(0, 32).replace(/[^a-z0-9_-]/g, "") : "";
   } catch {
     return res.status(400).json({ error: "Malformed request." });
   }
@@ -188,6 +193,7 @@ export default async function handler(req, res) {
       email: verifiedEmail,
       result,
       delivery,
+      ref,
     }).catch((e) => ({
       sent: false,
       reason: String(e && e.message ? e.message : e).slice(0, 200),
