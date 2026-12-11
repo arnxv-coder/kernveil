@@ -14,8 +14,11 @@ This repository is a **React (Vite) single-page application** that reproduces, i
 ```bash
 npm install
 npm run dev        # local dev server
+npm run dev:api    # local dev with the /api functions (needs the Vercel CLI)
 npm run build      # production build into dist/
 npm run preview    # serve the production build locally
+npm test           # unit + handler tests (Vitest)
+npm run lint       # ESLint
 ```
 
 ## Routes
@@ -134,42 +137,41 @@ Rate limiting is **in-memory and best-effort** — it protects a warm instance b
 on cold start and is not shared across concurrent instances. That is fine for a lead
 magnet; put a real limiter in front of it if it is ever abused.
 
-### ⚠️ Before this works for real visitors: verify a sending domain
+### ⚠️ Before email works for real visitors: verify a sender
 
-Resend's test mode only permits sending to the address on the Resend account. Until a
-sending domain is verified, a report addressed to any other recipient is rejected by
-Resend (HTTP 403) and the page falls back to showing the report on screen — the scan
-still works, but nobody receives an email.
+Brevo can deliver to any recipient once `BREVO_FROM` is a verified sender. Resend's
+test mode only permits sending to the address on the Resend account, so it is a
+fallback for local testing rather than a production path.
 
-To fix it:
+To set it up:
 
-1. Add a domain you own to Vercel as a custom domain (a `*.vercel.app` subdomain cannot
-   be used — Vercel does not expose DNS control for it).
-2. At [resend.com/domains](https://resend.com/domains), add that domain and create the
-   DNS records Resend gives you.
-3. Set `LEADS_FROM` to an address on the verified domain, e.g.
-   `Kernveil <scan@yourdomain.com>`.
+1. Own a domain (a `*.vercel.app` subdomain cannot be used as a sending domain —
+   Vercel does not expose DNS control for it).
+2. At [brevo.com](https://www.brevo.com), add that domain as a sender and create the
+   DNS records Brevo gives you.
+3. Set `BREVO_FROM` to an address on the verified domain, e.g.
+   `Kernveil <scan@yourdomain.com>`, and `BREVO_API_KEY` to your Brevo API key.
 
-Until then, `LEADS_FROM` defaults to `onboarding@resend.dev`, which delivers only to the
-account address.
+Until a sender is verified, the scan still works and the report is shown on screen,
+but no email is delivered.
 
 ### Environment variables
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `RESEND_API_KEY` | no | Enables lead email alerts |
-| `LEADS_EMAIL` | no | Where lead alerts are delivered |
-| `LEADS_FROM` | no | Verified sender; defaults to `Kernveil <onboarding@resend.dev>` |
+| `BREVO_API_KEY` | no | Preferred mail provider — can deliver to any recipient |
+| `BREVO_FROM` | no | Verified Brevo sender, e.g. `Kernveil <scan@yourdomain.com>` |
+| `RESEND_API_KEY` | no | Fallback provider; test mode only reaches the account address |
+| `LEADS_FROM` | no | Resend sender when Resend is used (defaults to `onboarding@resend.dev`) |
+| `LEADS_EMAIL` | no | Where owner lead alerts are delivered |
+| `VERIFY_SECRET` | in production | Signs the verification-code tokens; `/api/scan` refuses to run on Vercel without it |
 
-Without these the scanner still works — visitors still get their full report — but
-lead alerts are skipped and a warning is written to the function logs.
+Copy `.env.example` to `.env.local` for local testing. Without a mail provider the
+scanner still works — visitors still get their full report — but no code can be
+emailed, lead alerts are skipped, and a warning is written to the function logs.
 
-**Sender and recipients (current limitation).** Resend's test mode only permits sending
-to the address on the Resend account, so alerts currently go to `playnav.yt@gmail.com`
-using the `onboarding@resend.dev` sender. To send to any other recipient, verify a
-sending domain at [resend.com/domains](https://resend.com/domains), add the DNS records
-it gives you, then set `LEADS_FROM` to an address on that verified domain. A `vercel.app`
-subdomain cannot be used as a sending domain.
+`GET /api/health` reports which pieces are configured as booleans only (never the
+keys themselves): `{ ok, mail: { brevo, resend, leadsEmail }, verifySecret, commit }`.
 
 ## Honest-marketing rules used here
 

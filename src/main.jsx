@@ -11,6 +11,7 @@ import "../styles/dashboard.css";
 import { captureRef } from "./lib/attribution.js";
 import { WorkspaceProvider } from "./context/WorkspaceContext.jsx";
 import MotionNotice from "./components/MotionNotice.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import MarketingPage from "./pages/MarketingPage.jsx";
 import ScanPage from "./pages/ScanPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -50,27 +51,29 @@ function App() {
       <BodyClass />
       <MotionNotice />
       <WorkspaceProvider>
-        <Suspense fallback={null}>
-          <Routes>
-          <Route path="/" element={<MarketingPage />} />
-          <Route path="/scan" element={<ScanPage />} />
-          <Route path="/demo-entry" element={<DemoEntry />} />
-          <Route path="/demo" element={<DemoLayout page="overview"><DemoOverview /></DemoLayout>} />
-          <Route path="/demo-assets" element={<DemoLayout page="assets"><DemoAssets /></DemoLayout>} />
-          <Route path="/demo-findings" element={<DemoLayout page="findings"><DemoFindings /></DemoLayout>} />
-          <Route path="/demo-connectors" element={<DemoLayout page="connectors"><DemoConnectors /></DemoLayout>} />
-          <Route path="/demo-cloud" element={<DemoLayout page="cloud"><DemoCloudChecks /></DemoLayout>} />
-          <Route path="/demo-website" element={<DemoLayout page="website"><DemoWebsiteChecks /></DemoLayout>} />
-          <Route path="/demo-backups" element={<DemoLayout page="backup"><DemoBackups /></DemoLayout>} />
-          <Route path="/demo-identity" element={<DemoLayout page="identity"><DemoIdentity /></DemoLayout>} />
-          <Route path="/demo-activity" element={<DemoLayout page="activity"><DemoActivity /></DemoLayout>} />
-          <Route path="/demo-notifications" element={<DemoLayout page="notifications"><DemoNotifications /></DemoLayout>} />
-          <Route path="/demo-reports" element={<DemoLayout page="reports"><DemoReports /></DemoLayout>} />
-          <Route path="/demo-plans" element={<DemoLayout page="plans"><DemoPlans /></DemoLayout>} />
-          <Route path="/demo-finding" element={<DemoLayout page="finding-detail"><DemoFindingDetail /></DemoLayout>} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-        </Suspense>
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<MarketingPage />} />
+              <Route path="/scan" element={<ScanPage />} />
+              <Route path="/demo-entry" element={<DemoEntry />} />
+              <Route path="/demo" element={<DemoLayout page="overview"><DemoOverview /></DemoLayout>} />
+              <Route path="/demo-assets" element={<DemoLayout page="assets"><DemoAssets /></DemoLayout>} />
+              <Route path="/demo-findings" element={<DemoLayout page="findings"><DemoFindings /></DemoLayout>} />
+              <Route path="/demo-connectors" element={<DemoLayout page="connectors"><DemoConnectors /></DemoLayout>} />
+              <Route path="/demo-cloud" element={<DemoLayout page="cloud"><DemoCloudChecks /></DemoLayout>} />
+              <Route path="/demo-website" element={<DemoLayout page="website"><DemoWebsiteChecks /></DemoLayout>} />
+              <Route path="/demo-backups" element={<DemoLayout page="backup"><DemoBackups /></DemoLayout>} />
+              <Route path="/demo-identity" element={<DemoLayout page="identity"><DemoIdentity /></DemoLayout>} />
+              <Route path="/demo-activity" element={<DemoLayout page="activity"><DemoActivity /></DemoLayout>} />
+              <Route path="/demo-notifications" element={<DemoLayout page="notifications"><DemoNotifications /></DemoLayout>} />
+              <Route path="/demo-reports" element={<DemoLayout page="reports"><DemoReports /></DemoLayout>} />
+              <Route path="/demo-plans" element={<DemoLayout page="plans"><DemoPlans /></DemoLayout>} />
+              <Route path="/demo-finding" element={<DemoLayout page="finding-detail"><DemoFindingDetail /></DemoLayout>} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </WorkspaceProvider>
     </BrowserRouter>
   );
