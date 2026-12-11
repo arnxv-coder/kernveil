@@ -52,6 +52,10 @@ describe("isBlockedAddress", () => {
     "2002:a00:1::",
     "64:ff9b::192.0.2.1",
     "64:ff9b::7f00:1",
+    "::ffff:0:10.0.0.1",
+    "2001:db8::1",
+    "3fff::1",
+    "100::1",
     "",
   ];
 
@@ -63,6 +67,7 @@ describe("isBlockedAddress", () => {
     "2a00:1450:4001::1",
     "2002:0808:0808::1", // 6to4 wrapping 8.8.8.8
     "64:ff9b::8.8.8.8",
+    "::ffff:0:8.8.8.8", // IPv4-translated wrapping a public address
   ];
 
   it.each(blocked)("blocks %s", (ip) => {

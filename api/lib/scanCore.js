@@ -59,6 +59,14 @@ export function isBlockedAddress(ip) {
   if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0xffff || g[5] === 0)) {
     return isBlockedIPv4(groupsToV4(g[6], g[7]));
   }
+  // IPv4-translated ::ffff:0:a.b.c.d (SIIT) - same embedded-IPv4 risk.
+  if (g.slice(0, 4).every((x) => x === 0) && g[4] === 0xffff && g[5] === 0) {
+    return isBlockedIPv4(groupsToV4(g[6], g[7]));
+  }
+  // Documentation 2001:db8::/32 and 3fff::/20; discard-only 100::/64.
+  if (g[0] === 0x2001 && g[1] === 0xdb8) return true;
+  if ((g[0] & 0xfff0) === 0x3ff0) return true;
+  if (g[0] === 0x0100 && g.slice(1, 4).every((x) => x === 0)) return true;
 
   // Unique-local fc00::/7.
   if ((g[0] & 0xfe00) === 0xfc00) return true;
@@ -463,7 +471,7 @@ async function checkDmarc(host) {
   if (!txt) {
     return { rule: "dmarc", status: "fail", summary: "No DMARC policy. Spoofed mail from your domain is not reported or blocked anywhere.", evidence: [{ key: "_dmarc record", value: "absent" }], weight: 10 };
   }
-  const p = txt.match(/p\s*=\s*(\w+)/i);
+  const p = txt.match(/(?:^|;)\s*p\s*=\s*(\w+)/i);
   const policy = p ? p[1].toLowerCase() : null;
   if (!policy) {
     return { rule: "dmarc", status: "warn", summary: "A DMARC record exists but declares no policy.", evidence: [{ key: "DMARC", value: txt.slice(0, 200) }], weight: 6 };
@@ -641,8 +649,9 @@ const FIXES = {
 
 /** Caps a single check so one slow host can never stall the whole scan. */
 function withDeadline(promise, rule) {
-  const timeout = new Promise((resolve) =>
-    setTimeout(
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(
       () =>
         resolve({
           rule,
@@ -652,9 +661,9 @@ function withDeadline(promise, rule) {
           weight: 0,
         }),
       OVERALL_DEADLINE_MS
-    )
-  );
-  return Promise.race([promise, timeout]);
+    );
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
 export async function scanHost(rawHost) {
