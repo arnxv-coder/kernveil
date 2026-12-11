@@ -958,7 +958,7 @@ const MODAL_CONTENT = {
   privacy: {
     label: "Privacy",
     title: "Privacy",
-    body: "The demo stores nothing: its data is seeded and lives in your browser. If you run a free scan, we use the email you submit only to send your report and to follow up about that scan - we never sell or share it. The verification cookie holds a signed, 10-minute code and nothing else, and there are no tracking cookies. Email delivery is handled by our mail provider. You can ask us to delete your address at any time.",
+    body: "The demo stores nothing: its data is seeded and lives in your browser. If you run a free scan, we use the email you submit only to send your report and to follow up about that scan - we never sell or share it. The verification cookie holds a signed, 10-minute code and nothing else, and there are no tracking cookies. Email delivery is handled by our mail provider. Reply to any email we send you to have your address deleted.",
   },
   terms: {
     label: "Terms",
