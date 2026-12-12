@@ -192,6 +192,17 @@ senderConfigured, senderVerified }, verifySecret, commit }`. `keyValid` and
 `senderVerified` come from asking Brevo - `senderVerified: false` means the address
 in `BREVO_FROM` is not a verified sender, which is why a code would not send.
 
+### Troubleshooting: the verification code never arrives
+
+1. Open `/api/health` first - it answers most of this without logs.
+2. `mail.brevo` and `mail.resend` both `false`: no provider is configured.
+3. `keyValid: false`: the Brevo API key is wrong, revoked or lacks access.
+4. `senderVerified: false`: Brevo does not recognize the address in `BREVO_FROM`.
+   Verify it under Senders in the Brevo dashboard, then fix `BREVO_FROM` to match
+   exactly (Brevo refuses to send from an unverified sender).
+5. Everything `true` but still no email: check spam, and the Vercel function logs -
+   the exact provider error is logged as `[verify] could not send code ...`.
+
 ## Honest-marketing rules used here
 
 - No fake testimonials, fake logos, or invented certifications.
