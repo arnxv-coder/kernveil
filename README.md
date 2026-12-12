@@ -108,7 +108,7 @@ contacts infrastructure over the network, and it is the only part that is a prod
 rather than a demo.
 
 **`api/lib/scanCore.js`** — the engine. Dependency-free, runs unchanged on a serverless
-function. Seven checks:
+function. Eleven checks:
 
 | Check | Method | Honest limits |
 | --- | --- | --- |
@@ -118,6 +118,10 @@ function. Seven checks:
 | SPF | DNS-over-HTTPS | — |
 | DKIM | DNS-over-HTTPS, 6 common selectors | Custom selectors read as `unknown`, not `fail` |
 | DMARC | DNS-over-HTTPS | — |
+| DNSSEC | DNS-over-HTTPS (DS record) | — |
+| CAA | DNS-over-HTTPS | — |
+| MX | DNS-over-HTTPS, MX hosts resolved | Stops after 5 MX hosts |
+| security.txt | `/.well-known/security.txt`, `/security.txt` | A catch-all HTML shell is not accepted as a real file |
 | Exposed files | 5 paths, with catch-all detection | Cannot distinguish identical content served at two different real paths |
 
 **Catch-all / soft-404 detection.** Many hosts answer *every* path with HTTP 200 and the

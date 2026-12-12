@@ -485,6 +485,213 @@ async function checkDmarc(host) {
   return { rule: "dmarc", status: "pass", summary: `DMARC is enforcing with p=${policy}.`, evidence: [{ key: "DMARC", value: txt.slice(0, 200) }], weight: 0 };
 }
 
+/* ---------- DNS hygiene ---------- */
+
+/** True when the DoH answer is a real DNS response, not a resolver failure. */
+function dnsAnswered(json) {
+  return Boolean(json) && typeof json.Status === "number";
+}
+
+/** Parses MX answers ("10 mail.example.com.") into { priority, host }. */
+export function parseMx(answers) {
+  return (answers || [])
+    .filter((r) => r && r.type === 15)
+    .map((r) => {
+      const parts = String(r.data || "").trim().split(/\s+/);
+      return { priority: Number(parts[0]) || 0, host: (parts[1] || "").replace(/\.$/, "").toLowerCase() };
+    })
+    .filter((r) => r.host);
+}
+
+/** "none" (no MX), "null" (RFC 7505: deliberately no mail) or "normal". */
+export function classifyMx(records) {
+  if (!records || !records.length) return { kind: "none", hosts: [] };
+  const real = records.filter((r) => r.host && r.host !== ".");
+  if (!real.length) return { kind: "null", hosts: [] };
+  return { kind: "normal", hosts: [...new Set(real.map((r) => r.host))] };
+}
+
+/**
+ * A security.txt is only trusted when it is not the site's HTML shell and
+ * it actually carries a Contact line (RFC 9116 requires one).
+ */
+export function securityTxtLooksValid(text, contentType) {
+  const t = String(text || "");
+  if (/html/i.test(String(contentType || ""))) return false;
+  if (/^\s*</.test(t)) return false;
+  return /(^|\r?\n)\s*contact\s*:/i.test(t);
+}
+
+async function checkDnssec(host) {
+  const ds = await dohQuery("DS", host);
+  if (!dnsAnswered(ds)) {
+    return { rule: "dnssec", status: "unknown", summary: "Could not query DS records for this domain.", evidence: [], weight: 0 };
+  }
+  const records = (ds.Answer || []).filter((r) => r.type === 43).map((r) => r.data);
+  if (records.length) {
+    return {
+      rule: "dnssec",
+      status: "pass",
+      summary: "DNSSEC is enabled - DNS answers for this domain are signed and cannot be silently forged.",
+      evidence: records.slice(0, 2).map((r, i) => ({ key: `DS ${i + 1}`, value: String(r).slice(0, 160) })),
+      weight: 0,
+    };
+  }
+  return {
+    rule: "dnssec",
+    status: "warn",
+    summary: "No DNSSEC - DNS answers can be spoofed or tampered with in transit (cache poisoning, forged records).",
+    evidence: [{ key: "DS record", value: "absent" }],
+    weight: 5,
+  };
+}
+
+async function checkCaa(host) {
+  const json = await dohQuery("CAA", host);
+  if (!dnsAnswered(json)) {
+    return { rule: "caa", status: "unknown", summary: "Could not query CAA records for this domain.", evidence: [], weight: 0 };
+  }
+  const records = (json.Answer || []).filter((r) => r.type === 257).map((r) => String(r.data || ""));
+  if (records.length) {
+    return {
+      rule: "caa",
+      status: "pass",
+      summary: "CAA restricts which certificate authorities may issue certificates for this domain.",
+      evidence: records.slice(0, 4).map((r, i) => ({ key: `CAA ${i + 1}`, value: r.slice(0, 160) })),
+      weight: 0,
+    };
+  }
+  return {
+    rule: "caa",
+    status: "warn",
+    summary: "No CAA records - any certificate authority may issue a certificate for this domain.",
+    evidence: [{ key: "CAA", value: "absent" }],
+    weight: 3,
+  };
+}
+
+async function checkMx(host) {
+  const json = await dohQuery("MX", host);
+  if (!dnsAnswered(json)) {
+    return { rule: "mx", status: "unknown", summary: "Could not query MX records for this domain.", evidence: [], weight: 0 };
+  }
+  const mx = classifyMx(parseMx(json.Answer));
+  if (mx.kind === "null") {
+    return { rule: "mx", status: "pass", summary: "This domain explicitly accepts no mail (null MX), which is the honest way to say so.", evidence: [{ key: "MX", value: "0 ." }], weight: 0 };
+  }
+  if (mx.kind === "none") {
+    return {
+      rule: "mx",
+      status: "warn",
+      summary: "No MX records - mail to this domain bounces. If it should not receive mail, publish a null MX (0 .) to say so explicitly.",
+      evidence: [{ key: "MX", value: "absent" }],
+      weight: 3,
+    };
+  }
+  const resolved = await Promise.all(
+    mx.hosts.slice(0, 5).map(async (h) => {
+      const j = await dohQuery("A", h);
+      const addrs = (j.Answer || []).filter((r) => r.type === 1).map((r) => r.data);
+      return { host: h, addrs };
+    })
+  );
+  const evidence = resolved.map((r) => ({ key: `MX ${r.host}`, value: r.addrs.length ? r.addrs.join(", ") : "does not resolve" }));
+  const dead = resolved.filter((r) => !r.addrs.length);
+  if (dead.length === resolved.length) {
+    return {
+      rule: "mx",
+      status: "fail",
+      summary: "Every MX host fails to resolve - mail is silently lost, and a lapsed mail service can be claimed by an attacker.",
+      evidence,
+      weight: 8,
+    };
+  }
+  if (dead.length) {
+    return {
+      rule: "mx",
+      status: "warn",
+      summary: `${dead.length} of ${resolved.length} MX hosts do not resolve - some mail is lost, and a lapsed mail service can be claimed by an attacker.`,
+      evidence,
+      weight: 4,
+    };
+  }
+  return {
+    rule: "mx",
+    status: "pass",
+    summary: `Mail is handled by ${resolved.length} host${resolved.length > 1 ? "s" : ""}, all of which resolve.`,
+    evidence,
+    weight: 0,
+  };
+}
+
+/**
+ * Fetches a security.txt path, following up to two HTTPS redirects but only
+ * within the scanned host's own subtree (www.example.com is fine for
+ * example.com; anything else is refused). This keeps the redirect handling
+ * from becoming an SSRF hole while matching how real sites publish the file.
+ */
+async function fetchSecurityTxt(host, path) {
+  let url = `https://${host}${path}`;
+  for (let hop = 0; hop < 3; hop++) {
+    let res;
+    try {
+      res = await timedFetch(url);
+    } catch {
+      return { error: true };
+    }
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get("location") || "";
+      try {
+        const next = new URL(loc, url);
+        const sameSite = next.hostname === host || next.hostname.endsWith(`.${host}`);
+        if (next.protocol !== "https:" || !sameSite) return { res };
+        url = next.toString();
+        continue;
+      } catch {
+        return { res };
+      }
+    }
+    return { res, url };
+  }
+  return {};
+}
+
+async function checkSecurityTxt(host) {
+  const paths = ["/.well-known/security.txt", "/security.txt"];
+  let answered = false;
+  for (const p of paths) {
+    const { res, url, error } = await fetchSecurityTxt(host, p);
+    if (error) continue;
+    answered = true;
+    if (!res || res.status !== 200) continue;
+    const text = await res.text().catch(() => "");
+    const contentType = res.headers.get("content-type") || "";
+    if (!securityTxtLooksValid(text, contentType)) continue; // SPA catch-all shell, not a real file
+    const shown = url ? new URL(url).pathname : p;
+    const contact = (text.match(/contact\s*:\s*([^\r\n]+)/i) || [])[1] || "listed";
+    return {
+      rule: "security-txt",
+      status: "pass",
+      summary: `A security.txt is published at ${shown}, so researchers know how to report an issue.`,
+      evidence: [
+        { key: "Location", value: shown },
+        { key: "Contact", value: String(contact).slice(0, 100) },
+      ],
+      weight: 0,
+    };
+  }
+  if (!answered) {
+    return { rule: "security-txt", status: "unknown", summary: "Could not check for security.txt - the site did not answer over HTTPS.", evidence: [], weight: 0 };
+  }
+  return {
+    rule: "security-txt",
+    status: "warn",
+    summary: "No security.txt - researchers have no published way to report a vulnerability to you.",
+    evidence: [{ key: "Paths checked", value: paths.join(", ") }],
+    weight: 2,
+  };
+}
+
 /* ---------- exposed files ---------- */
 
 /**
@@ -634,6 +841,10 @@ const RULE_TITLES = {
   spf: "SPF record",
   dkim: "DKIM signing",
   dmarc: "DMARC policy",
+  dnssec: "DNSSEC",
+  caa: "CAA records",
+  mx: "Mail routing (MX)",
+  "security-txt": "security.txt",
   "exposed-files": "Exposed sensitive files",
 };
 
@@ -644,6 +855,10 @@ const FIXES = {
   spf: "Add a v=spf1 record listing only your real mail servers and end it with -all.",
   dkim: "Turn on DKIM signing with your mail provider and confirm the selector's DNS record is published.",
   dmarc: "Publish a DMARC record at _dmarc with p=reject once SPF and DKIM are reliable.",
+  dnssec: "Enable DNSSEC at your DNS provider and publish the DS record at your registrar.",
+  caa: "Add CAA records naming the certificate authorities you actually use (e.g. Let's Encrypt) and forbid the rest.",
+  mx: "Point MX records at mail hosts that still exist, and remove or publish a null MX for lapsed services.",
+  "security-txt": "Publish /.well-known/security.txt with a Contact line so researchers know how to report issues.",
   "exposed-files": "Remove or block these files at the web server and rotate any credentials that were exposed.",
 };
 
@@ -692,6 +907,10 @@ export async function scanHost(rawHost) {
     withDeadline(checkSpf(host), "spf"),
     withDeadline(checkDkim(host), "dkim"),
     withDeadline(checkDmarc(host), "dmarc"),
+    withDeadline(checkDnssec(host), "dnssec"),
+    withDeadline(checkCaa(host), "caa"),
+    withDeadline(checkMx(host), "mx"),
+    withDeadline(checkSecurityTxt(host), "security-txt"),
     withDeadline(checkExposedFiles(host), "exposed-files"),
   ]);
 

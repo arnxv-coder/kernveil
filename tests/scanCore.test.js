@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBlockedAddress, normalizeHost, toPreview } from "../api/lib/scanCore.js";
+import { classifyMx, isBlockedAddress, normalizeHost, parseMx, securityTxtLooksValid, toPreview } from "../api/lib/scanCore.js";
 
 describe("normalizeHost", () => {
   it("normalises URLs to a bare lowercase hostname", () => {
@@ -114,5 +114,56 @@ describe("toPreview", () => {
       issues: 3,
     });
     expect(preview).not.toHaveProperty("checks");
+  });
+});
+
+describe("parseMx", () => {
+  it("parses MX answers into priority and host", () => {
+    expect(
+      parseMx([
+        { type: 15, data: "10 mail.example.com." },
+        { type: 15, data: "20 Backup.Example.COM." },
+        { type: 16, data: "ignored" },
+      ])
+    ).toEqual([
+      { priority: 10, host: "mail.example.com" },
+      { priority: 20, host: "backup.example.com" },
+    ]);
+  });
+
+  it("ignores malformed answers", () => {
+    expect(parseMx([{ type: 15, data: "" }, null])).toEqual([]);
+  });
+});
+
+describe("classifyMx", () => {
+  it("distinguishes none, null and normal", () => {
+    expect(classifyMx([])).toEqual({ kind: "none", hosts: [] });
+    expect(classifyMx([{ priority: 0, host: "." }])).toEqual({ kind: "null", hosts: [] });
+    expect(
+      classifyMx([
+        { priority: 10, host: "mail.example.com" },
+        { priority: 20, host: "mail.example.com" },
+        { priority: 30, host: "backup.example.com" },
+      ])
+    ).toEqual({ kind: "normal", hosts: ["mail.example.com", "backup.example.com"] });
+  });
+});
+
+describe("securityTxtLooksValid", () => {
+  it("accepts a plain-text file with a Contact line", () => {
+    expect(
+      securityTxtLooksValid("Contact: mailto:security@example.com\nExpires: 2027-01-01T00:00:00Z", "text/plain")
+    ).toBe(true);
+  });
+
+  it("rejects the site's HTML shell", () => {
+    expect(securityTxtLooksValid("<!doctype html><html>Contact:</html>", "text/html")).toBe(false);
+    expect(securityTxtLooksValid("<html>Contact: x</html>", "text/plain")).toBe(false);
+  });
+
+  it("rejects a file without Contact", () => {
+    expect(securityTxtLooksValid("Expires: 2027-01-01", "text/plain")).toBe(false);
+    expect(securityTxtLooksValid("", "text/plain")).toBe(false);
   });
 });

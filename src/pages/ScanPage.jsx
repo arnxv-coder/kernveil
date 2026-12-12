@@ -376,6 +376,8 @@ export default function ScanPage() {
             <li><strong>TLS certificate</strong> — validity and expiry, from public certificate logs.</li>
             <li><strong>Security headers</strong> — CSP, clickjacking and MIME-sniffing protection.</li>
             <li><strong>Email authentication</strong> — SPF, DKIM and DMARC, read from live DNS.</li>
+            <li><strong>DNS hygiene</strong> — DNSSEC signing, CAA and mail routing (MX).</li>
+            <li><strong>security.txt</strong> — whether researchers have a published way to report issues.</li>
             <li><strong>Exposed files</strong> — .env, .git, database dumps and config backups.</li>
           </ul>
         </section>
