@@ -29,6 +29,7 @@ import { send } from "./lib/mailer.js";
 import { checkToken, tokenFromCookie, cookieHeader } from "./lib/verifyToken.js";
 import { hasDb } from "./lib/db.js";
 import { hitLimit, saveLead, saveScan } from "./lib/store.js";
+import { maskEmail } from "./lib/logSafe.js";
 
 const WINDOW_MS = 60 * 60 * 1000;
 // The verification cookie lives as long as the code it carries.
@@ -164,6 +165,10 @@ export default async function handler(req, res) {
   let ref = "";
   try {
     const raw = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    // Honeypot: this field is hidden from people, so anything in it is a bot.
+    if (typeof raw.website === "string" && raw.website.trim()) {
+      return res.status(400).json({ error: "Malformed request." });
+    }
     host = raw.host;
     email = typeof raw.email === "string" ? raw.email.trim().toLowerCase() : "";
     code = typeof raw.code === "string" ? raw.code.trim() : "";
@@ -262,7 +267,7 @@ export default async function handler(req, res) {
     const delivery = await deliveryPromise;
 
     if (!delivery.sent) {
-      console.warn(`[scan] report email to ${verifiedEmail} failed: ${delivery.reason}`);
+      console.warn(`[scan] report email to ${maskEmail(verifiedEmail)} failed: ${delivery.reason}`);
     }
 
     // Owner notification must never cost the visitor their report, but it
@@ -298,8 +303,18 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     const message = String(err && err.message ? err.message : err).slice(0, 200);
-    const isUserError = /domain|resolve|enter/i.test(message);
-    return res.status(isUserError ? 400 : 500).json({ error: message });
+    // Only messages we deliberately wrote for visitors are echoed back; any
+    // other failure is logged here and answered with a generic error.
+    const userFacing = [
+      /^Enter a domain to scan\.$/,
+      /^That does not look like a domain\./,
+      /^That domain cannot be resolved publicly\.$/,
+      /^That domain resolves to a private address and cannot be scanned\.$/,
+    ].some((re) => re.test(message));
+    if (!userFacing) console.warn(`[scan] failed: ${message}`);
+    return res.status(userFacing ? 400 : 500).json({
+      error: userFacing ? message : "Something went wrong on our side. Please try again.",
+    });
   } finally {
     inFlight -= 1;
   }

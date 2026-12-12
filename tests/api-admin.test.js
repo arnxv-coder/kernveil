@@ -81,4 +81,13 @@ describe("/api/admin", () => {
     expect(res.statusCode).toBe(405);
     expect(res.headers.allow).toBe("GET, POST");
   });
+
+  it("rate-limits repeated wrong secrets from one IP", async () => {
+    process.env.ADMIN_SECRET = "s3cret";
+    const headers = { "x-admin-secret": "wrong", "x-real-ip": "203.0.113.9" };
+    let last;
+    for (let i = 0; i < 11; i++) last = await call("GET", "/api/admin", headers);
+    expect(last.statusCode).toBe(429);
+    expect(last.headers["retry-after"]).toBe("60");
+  });
 });

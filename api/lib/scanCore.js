@@ -205,6 +205,47 @@ async function timedFetch(url, opts = {}) {
   }
 }
 
+/** Upper bound on how much of a scanned host's response we ever read. */
+const MAX_BODY_BYTES = 256 * 1024;
+
+/**
+ * Reads a response body, stopping after maxBytes, so a hostile server cannot
+ * stream an unbounded body into the function's memory within the timeout.
+ */
+export async function readCapped(res, maxBytes = MAX_BODY_BYTES) {
+  if (!res.body || typeof res.body.getReader !== "function") {
+    const text = await res.text().catch(() => "");
+    return text.slice(0, maxBytes);
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (total < maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || !value.byteLength) continue;
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } finally {
+    try {
+      await reader.cancel();
+    } catch {
+      /* stream already closed */
+    }
+  }
+  const merged = new Uint8Array(Math.min(total, maxBytes));
+  let offset = 0;
+  for (const chunk of chunks) {
+    const take = Math.min(chunk.byteLength, merged.byteLength - offset);
+    merged.set(chunk.subarray(0, take), offset);
+    offset += take;
+    if (offset >= merged.byteLength) break;
+  }
+  return new TextDecoder("utf-8").decode(merged);
+}
+
 /* ---------- individual checks ---------- */
 
 async function checkHttps(host) {
@@ -664,7 +705,7 @@ async function checkSecurityTxt(host) {
     if (error) continue;
     answered = true;
     if (!res || res.status !== 200) continue;
-    const text = await res.text().catch(() => "");
+    const text = await readCapped(res).catch(() => "");
     const contentType = res.headers.get("content-type") || "";
     if (!securityTxtLooksValid(text, contentType)) continue; // SPA catch-all shell, not a real file
     const shown = url ? new URL(url).pathname : p;
@@ -718,7 +759,7 @@ async function probeForFile(host, targetPath, baseline, rootFingerprint) {
   }
 
   const contentType = (res.headers.get("content-type") || "").toLowerCase();
-  const text = await res.text().catch(() => "");
+  const text = await readCapped(res).catch(() => "");
   const sample = text.slice(0, 400);
 
   // Identical to the catch-all 404 page for a path that cannot exist.
@@ -770,11 +811,11 @@ async function checkExposedFiles(host) {
 
   const [baselineRes, rootRes] = await Promise.all([
     timedFetch(`https://${host}${baselinePath}`).then(async (r) => {
-      const t = await r.text().catch(() => "");
+      const t = await readCapped(r).catch(() => "");
       return { ok: true, status: r.status, sample: t.slice(0, 400), length: t.length };
     }).catch(() => ({ ok: false })),
     timedFetch(`https://${host}/`).then(async (r) => {
-      const t = await r.text().catch(() => "");
+      const t = await readCapped(r).catch(() => "");
       return t.slice(0, 120);
     }).catch(() => null),
   ]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyMx, isBlockedAddress, normalizeHost, parseMx, securityTxtLooksValid, toPreview } from "../api/lib/scanCore.js";
+import { classifyMx, isBlockedAddress, normalizeHost, parseMx, readCapped, securityTxtLooksValid, toPreview } from "../api/lib/scanCore.js";
 
 describe("normalizeHost", () => {
   it("normalises URLs to a bare lowercase hostname", () => {
@@ -165,5 +165,18 @@ describe("securityTxtLooksValid", () => {
   it("rejects a file without Contact", () => {
     expect(securityTxtLooksValid("Expires: 2027-01-01", "text/plain")).toBe(false);
     expect(securityTxtLooksValid("", "text/plain")).toBe(false);
+  });
+});
+
+describe("readCapped", () => {
+  it("stops reading a response body after the byte cap", async () => {
+    const res = new Response("a".repeat(1024 * 1024));
+    const text = await readCapped(res, 1024);
+    expect(text.length).toBe(1024);
+  });
+
+  it("returns short bodies unchanged", async () => {
+    const res = new Response("hello");
+    expect(await readCapped(res, 1024)).toBe("hello");
   });
 });

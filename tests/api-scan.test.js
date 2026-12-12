@@ -58,6 +58,12 @@ describe("POST /api/scan", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("rejects a filled honeypot field", async () => {
+    const res = mockRes();
+    await scanHandler(req({ body: { host: "example.com", website: "http://spam.example" } }), res);
+    expect(res.statusCode).toBe(400);
+  });
+
   it("rejects an invalid host as a user error, not a server error", async () => {
     const res = mockRes();
     await scanHandler(req({ body: { host: "not a domain" } }), res);

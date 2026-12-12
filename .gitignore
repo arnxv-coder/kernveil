@@ -1,7 +1,11 @@
 # Vercel
 .vercel/
-.env.local
-.env*.local
+.env
+.env.*
+!.env.example
+
+# Security audit (lists weaknesses - never commit or serve)
+AUDIT.md
 
 # Node
 node_modules/

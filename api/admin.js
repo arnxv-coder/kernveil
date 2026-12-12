@@ -10,10 +10,51 @@
    ============================================================ */
 import { isAdmin } from "./lib/adminAuth.js";
 import { hasDb } from "./lib/db.js";
-import { getScan, listLeads, listScans, saveScan, vitalSummary } from "./lib/store.js";
+import { getScan, hitLimit, listLeads, listScans, saveScan, vitalSummary } from "./lib/store.js";
 import { scanHost } from "./lib/scanCore.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/* Failed-secret limiter: shared when the database is available, in-memory otherwise. */
+const FAIL_WINDOW_MS = 60 * 1000;
+const MAX_FAILURES = 10;
+const FAILURES = new Map();
+
+function clientIp(req) {
+  const real = req.headers["x-real-ip"];
+  if (real) return String(real).trim();
+  const forwarded = String(req.headers["x-forwarded-for"] || "");
+  const parts = forwarded.split(",").map((s) => s.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : "unknown";
+}
+
+function memoryFailure(key) {
+  const now = Date.now();
+  const bucket = FAILURES.get(key);
+  if (!bucket || now - bucket.start > FAIL_WINDOW_MS) {
+    FAILURES.set(key, { start: now, count: 1 });
+    // Opportunistic cleanup so the map cannot grow without bound.
+    if (FAILURES.size > 5000) {
+      for (const [k, v] of FAILURES) if (now - v.start > FAIL_WINDOW_MS) FAILURES.delete(k);
+    }
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > MAX_FAILURES;
+}
+
+async function tooManyFailures(ip) {
+  const key = `admin-fail:${ip}`;
+  if (hasDb()) {
+    try {
+      const result = await hitLimit(key, MAX_FAILURES, FAIL_WINDOW_MS);
+      return result.blocked;
+    } catch (e) {
+      console.warn(`[admin] shared rate limit unavailable: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+    }
+  }
+  return memoryFailure(key);
+}
 
 function clampLimit(value) {
   const n = Number(value);
@@ -24,6 +65,13 @@ function clampLimit(value) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!isAdmin(req)) {
+    const ip = clientIp(req);
+    const blocked = await tooManyFailures(ip);
+    console.warn(`[admin] rejected a bad or missing secret from ${ip}`);
+    if (blocked) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({ error: "Too many attempts. Try again in a minute." });
+    }
     return res.status(401).json({ error: "Admin secret required." });
   }
 
@@ -76,6 +124,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Unknown resource." });
   } catch (err) {
     const message = String(err && err.message ? err.message : err).slice(0, 200);
-    return res.status(500).json({ error: message });
+    console.warn(`[admin] request failed: ${message}`);
+    return res.status(500).json({ error: "Something went wrong on our side." });
   }
 }

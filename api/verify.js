@@ -13,6 +13,7 @@ import { send, canReachVisitors } from "./lib/mailer.js";
 import { issueToken, cookieHeader, newCode } from "./lib/verifyToken.js";
 import { hasDb } from "./lib/db.js";
 import { hitLimit } from "./lib/store.js";
+import { maskEmail } from "./lib/logSafe.js";
 
 const MAX_SENDS_PER_IP_HOUR = 5;
 const MAX_SENDS_PER_ADDRESS_HOUR = 3;
@@ -85,6 +86,10 @@ export default async function handler(req, res) {
   let email;
   try {
     const raw = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    // Honeypot: this field is hidden from people, so anything in it is a bot.
+    if (typeof raw.website === "string" && raw.website.trim()) {
+      return res.status(400).json({ error: "Malformed request." });
+    }
     email = raw.email;
   } catch {
     return res.status(400).json({ error: "Malformed request." });
@@ -164,7 +169,7 @@ export default async function handler(req, res) {
   });
 
   if (!result.sent) {
-    console.warn(`[verify] could not send code to ${check.email}: ${result.reason}`);
+    console.warn(`[verify] could not send code to ${maskEmail(check.email)}: ${result.reason}`);
     return res.status(502).json({
       error: "We could not send that code. Please try again in a moment.",
       code: "SEND_FAILED",

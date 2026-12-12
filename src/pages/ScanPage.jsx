@@ -51,6 +51,8 @@ const ChecksList = memo(function ChecksList({ checks }) {
 export default function ScanPage() {
   const [host, setHost] = useState("");
   const [email, setEmail] = useState("");
+  // Honeypot field: hidden from people, so a filled value means a bot.
+  const [trap, setTrap] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -105,6 +107,7 @@ export default function ScanPage() {
           host: value,
           ...(withEmail ? { email: email.trim(), code: code.trim() } : {}),
           ...(getRef() ? { ref: getRef() } : {}),
+          ...(trap ? { website: trap } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -134,7 +137,7 @@ export default function ScanPage() {
       setBusy(false);
       setUnlocking(false);
     }
-  }, [host, email, code]);
+  }, [host, email, code, trap]);
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -158,7 +161,7 @@ export default function ScanPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin", // carries the signed verification cookie
-        body: JSON.stringify({ email: value }),
+        body: JSON.stringify({ email: value, ...(trap ? { website: trap } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -236,6 +239,18 @@ export default function ScanPage() {
             <button className="scan-go" type="submit" disabled={busy}>
               {busy && !unlocking ? "Scanning…" : "Scan my domain"}
             </button>
+          </div>
+          <div className="scan-trap" aria-hidden="true">
+            <label htmlFor="scan-website">Website</label>
+            <input
+              id="scan-website"
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={trap}
+              onChange={(e) => setTrap(e.target.value)}
+            />
           </div>
           <p className="scan-hint">A real scan, not a sample. Nothing is stored without your email.</p>
         </form>

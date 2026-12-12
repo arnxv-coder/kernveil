@@ -181,6 +181,16 @@
   color: var(--text-3);
 }
 
+/* Honeypot field: hidden from people, visible to naive bots. */
+.scan-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
 /* ---------- alerts ---------- */
 
 .scan-alert {
