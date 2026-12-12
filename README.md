@@ -55,11 +55,17 @@ api/
   scan.js                   POST /api/scan  - run the scanner, optional report email
   verify.js                 POST /api/verify - request the 6-digit code
   health.js                 GET  /api/health - configuration check (booleans only)
+  admin.js                  GET/POST /api/admin - leads, scans and re-scan (ADMIN_SECRET)
   lib/scanCore.js           Scanner engine (dependency-free)
   lib/verifyToken.js        Signed, attempt-limited verification tokens
   lib/mailer.js             Brevo / Resend transport
   lib/emailGuard.js         Address normalisation + typo hints
   lib/reportEmail.js        Branded report HTML + text
+  lib/db.js                 Optional Postgres client (DATABASE_URL)
+  lib/store.js              Saved scans/leads + shared rate-limit buckets
+  lib/adminAuth.js          Timing-safe ADMIN_SECRET check
+db/schema.sql               Idempotent schema (scans, leads, rate_limits)
+scripts/db-migrate.mjs      Applies db/schema.sql (npm run db:migrate)
 src/
   main.jsx                  Router + body-class + error boundary + motion notice
   lib/web.js                Shared helpers + motion-preference system (React)
@@ -73,6 +79,7 @@ src/
   components/demo/           Demo badge atoms
   pages/MarketingPage.jsx   Marketing one-pager
   pages/ScanPage.jsx        Free domain scanner
+  pages/AdminPage.jsx       Internal admin (/admin, ADMIN_SECRET)
   pages/NotFoundPage.jsx    Real 404
   pages/demo/               Demo layout + workspace pages
 tests/                      Vitest suites (scanner core, SSRF guard, tokens, mailer, handlers)
@@ -144,7 +151,7 @@ POST /api/scan  { "host": "example.com" }
   -> { preview: { host, resolvable, score, grade, totals, issues }, report: null, gated: true }
 
 POST /api/scan  { "host": "example.com", "email": "you@company.com" }
-  -> { preview, report: null, gated: false, emailed: true, emailedTo, leadCaptured: true, notified }
+  -> { preview, report: null, gated: false, emailed: true, emailedTo, leadCaptured: true, notified, saved }
 ```
 
 The full report is emailed to the visitor as a branded HTML message with a plain-text
@@ -153,9 +160,24 @@ If delivery fails, `emailed: false` and the full report is returned in `report` 
 page can show it instead — a visitor never dead-ends on a send failure. The lead is
 captured and the owner notified in every case.
 
-Rate limiting is **in-memory and best-effort** — it protects a warm instance but resets
-on cold start and is not shared across concurrent instances. That is fine for a lead
-magnet; put a real limiter in front of it if it is ever abused.
+Rate limiting is best-effort. With `DATABASE_URL` set, the hourly limits are shared
+buckets in Postgres, so they hold across instances; without it they are in-memory and
+reset on cold start. The scanner's per-IP in-flight cap is always per-instance.
+
+### Saved scans and the admin page
+
+When `DATABASE_URL` is set (Vercel Postgres / Neon), every verified scan is saved with
+its lead, and the same table backs the shared rate limits. Run the schema once:
+
+```
+npm run db:migrate
+```
+
+`/admin` is a small internal UI (the secret is kept in sessionStorage, never in the
+bundle): it lists leads and scans, opens a full stored report, and can re-scan a host.
+`ADMIN_SECRET` is required for `/api/admin`; without it the endpoint returns 401, and
+without a database it returns 503. Saving is best-effort: a database outage never
+blocks a visitor's scan or email.
 
 ### ⚠️ Before email works for real visitors: verify a sender
 
@@ -185,6 +207,8 @@ but no email is delivered.
 | `LEADS_FROM` | no | Resend sender when Resend is used (defaults to `onboarding@resend.dev`) |
 | `LEADS_EMAIL` | no | Where owner lead alerts are delivered |
 | `VERIFY_SECRET` | in production | Signs the verification-code tokens; `/api/scan` refuses to run on Vercel without it |
+| `DATABASE_URL` | no | Postgres (Vercel/Neon). Enables saved scans/leads, shared rate limits and `/admin`; `POSTGRES_URL` is accepted as a fallback |
+| `ADMIN_SECRET` | for /admin | Protects `/api/admin` and the `/admin` page |
 
 Copy `.env.example` to `.env.local` for local testing. Without a mail provider the
 scanner still works — visitors still get their full report — but no code can be

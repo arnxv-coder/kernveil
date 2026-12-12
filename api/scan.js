@@ -27,6 +27,8 @@ import { buildReportHtml, buildReportText, buildReportSubject } from "./lib/repo
 import { validateEmail } from "./lib/emailGuard.js";
 import { send } from "./lib/mailer.js";
 import { checkToken, tokenFromCookie, cookieHeader } from "./lib/verifyToken.js";
+import { hasDb } from "./lib/db.js";
+import { hitLimit, saveLead, saveScan } from "./lib/store.js";
 
 const WINDOW_MS = 60 * 60 * 1000;
 // The verification cookie lives as long as the code it carries.
@@ -66,6 +68,23 @@ function rateLimited(key, max = MAX_PER_WINDOW) {
   }
   bucket.count += 1;
   return bucket.count > max;
+}
+
+/**
+ * Rate limit across instances when the database is available, with the
+ * in-memory limiter as the fallback so a cold start or a DB outage never
+ * disables the protection entirely.
+ */
+async function overLimit(key, max = MAX_PER_WINDOW) {
+  if (hasDb()) {
+    try {
+      const result = await hitLimit(key, max, WINDOW_MS);
+      return result.blocked;
+    } catch (e) {
+      console.warn(`[scan] shared rate limit unavailable: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+    }
+  }
+  return rateLimited(key, max);
 }
 
 /** Sends the visitor their report. This is the thing the lead is buying. */
@@ -132,8 +151,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Use POST." });
   }
 
-  const key = clientKey(req);
-  if (rateLimited(key)) {
+  const key = `scan:ip:${clientKey(req)}`;
+  if (await overLimit(key)) {
     return res.status(429).json({
       error: "Too many scans from this network. Try again later, or email us and we will run it for you.",
     });
@@ -169,7 +188,7 @@ export default async function handler(req, res) {
     verifiedEmail = check.email;
   }
 
-  if (verifiedEmail && rateLimited(`email:${verifiedEmail}`, MAX_EMAILS_PER_WINDOW)) {
+  if (verifiedEmail && (await overLimit(`scan:email:${verifiedEmail}`, MAX_EMAILS_PER_WINDOW))) {
     return res.status(429).json({
       error: "Too many reports requested for this email address. Try again later.",
     });
@@ -209,6 +228,26 @@ export default async function handler(req, res) {
       totals: result.totals,
       checks: result.checks,
     };
+
+    // Best-effort memory: a database outage must never cost the visitor
+    // their report, and a failed save must never be silent.
+    let scanId = null;
+    try {
+      scanId = await saveScan({
+        host: result.host,
+        score: result.score,
+        grade: result.grade,
+        totals: result.totals,
+        checks: result.checks,
+      });
+    } catch (e) {
+      console.warn(`[scan] could not save scan: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+    }
+    try {
+      await saveLead({ email: verifiedEmail, host: result.host, scanId, ref });
+    } catch (e) {
+      console.warn(`[scan] could not save lead: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+    }
 
     // The report goes to their inbox. If that fails we fall back to
     // returning it so the page can show it, rather than dead-ending the
@@ -251,6 +290,7 @@ export default async function handler(req, res) {
       emailedTo: delivery.sent ? verifiedEmail : null,
       leadCaptured: true,
       notified: notify.sent,
+      saved: Boolean(scanId),
     });
   } catch (err) {
     const message = String(err && err.message ? err.message : err).slice(0, 200);

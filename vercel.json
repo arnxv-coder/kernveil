@@ -26,6 +26,9 @@
     },
     "api/health.js": {
       "maxDuration": 5
+    },
+    "api/admin.js": {
+      "maxDuration": 30
     }
   }
 }

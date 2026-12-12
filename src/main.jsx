@@ -33,6 +33,8 @@ const DemoNotifications = lazy(() => import("./pages/demo/DemoNotifications.jsx"
 const DemoReports = lazy(() => import("./pages/demo/DemoReports.jsx"));
 const DemoPlans = lazy(() => import("./pages/demo/DemoPlans.jsx"));
 const DemoFindingDetail = lazy(() => import("./pages/demo/DemoFindingDetail.jsx"));
+// Internal admin: never part of the public bundle for ordinary visitors.
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
 function BodyClass() {
   const location = useLocation();
@@ -70,6 +72,7 @@ function App() {
               <Route path="/demo-reports" element={<DemoLayout page="reports"><DemoReports /></DemoLayout>} />
               <Route path="/demo-plans" element={<DemoLayout page="plans"><DemoPlans /></DemoLayout>} />
               <Route path="/demo-finding" element={<DemoLayout page="finding-detail"><DemoFindingDetail /></DemoLayout>} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

@@ -1,0 +1,243 @@
+/* ============================================================
+   Kernveil - internal admin
+   Reads saved leads and scans from /api/admin. Protected by
+   ADMIN_SECRET, which is kept in sessionStorage only.
+   ============================================================ */
+import { useCallback, useEffect, useState } from "react";
+import "../../styles/admin.css";
+
+const SECRET_KEY = "kv-admin-secret";
+
+async function adminFetch(secret, path, options = {}) {
+  const res = await fetch(path, {
+    ...options,
+    headers: { "x-admin-secret": secret, "Content-Type": "application/json", ...(options.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+function when(value) {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "-" : d.toLocaleString();
+}
+
+function Score({ score, grade }) {
+  if (score === null || score === undefined) return <span className="admin-muted">-</span>;
+  return (
+    <span className="admin-score">
+      {score} <span className="admin-grade">{grade}</span>
+    </span>
+  );
+}
+
+function ScanDetail({ scan, onClose }) {
+  return (
+    <div className="admin-detail">
+      <div className="admin-detail-head">
+        <div>
+          <h2>{scan.host}</h2>
+          <p className="admin-muted">
+            {when(scan.created_at)} · <Score score={scan.score} grade={scan.grade} />
+          </p>
+        </div>
+        <button className="admin-btn" type="button" onClick={onClose}>Close</button>
+      </div>
+      <ul className="admin-checks">
+        {(scan.checks || []).map((c, i) => (
+          <li key={i} className={`admin-check admin-check-${c.status}`}>
+            <div className="admin-check-top">
+              <span className={`admin-chip admin-chip-${c.status}`}>{c.status}</span>
+              <strong>{c.title}</strong>
+            </div>
+            <p>{c.summary}</p>
+            {c.fix && <p className="admin-fix">Fix: {c.fix}</p>}
+            {c.evidence && c.evidence.length > 0 && (
+              <details>
+                <summary>Evidence</summary>
+                <ul>
+                  {c.evidence.map((e, j) => (
+                    <li key={j}><b>{e.key}:</b> {e.value}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function AdminPage() {
+  const [secret, setSecret] = useState(() => sessionStorage.getItem(SECRET_KEY) || "");
+  const [authed, setAuthed] = useState(false);
+  const [tab, setTab] = useState("leads");
+  const [leads, setLeads] = useState([]);
+  const [scans, setScans] = useState([]);
+  const [detail, setDetail] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [rescanHost, setRescanHost] = useState("");
+  const [rescanNote, setRescanNote] = useState("");
+
+  const load = useCallback(
+    async (which = tab, givenSecret = secret) => {
+      setLoading(true);
+      setError("");
+      try {
+        if (which === "leads") {
+          const data = await adminFetch(givenSecret, "/api/admin?resource=leads&limit=100");
+          setLeads(data.leads || []);
+        } else {
+          const data = await adminFetch(givenSecret, "/api/admin?resource=scans&limit=100");
+          setScans(data.scans || []);
+        }
+        setAuthed(true);
+        sessionStorage.setItem(SECRET_KEY, givenSecret);
+      } catch (e) {
+        setError(e.message);
+        setAuthed(false);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [tab, secret]
+  );
+
+  useEffect(() => {
+    if (authed) load(tab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  const openScan = async (id) => {
+    setError("");
+    try {
+      const data = await adminFetch(secret, `/api/admin?resource=scan&id=${encodeURIComponent(id)}`);
+      setDetail(data.scan);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const rescan = async (e) => {
+    e.preventDefault();
+    if (!rescanHost.trim()) return;
+    setRescanNote("Scanning…");
+    setError("");
+    try {
+      const data = await adminFetch(secret, "/api/admin", { method: "POST", body: JSON.stringify({ host: rescanHost }) });
+      setRescanNote(`${data.host}: ${data.score}/100 (${data.grade}) - ${data.totals.fail} fail, ${data.totals.warn} warn${data.saved ? ", saved" : ""}`);
+      load("scans");
+    } catch (err) {
+      setRescanNote("");
+      setError(err.message);
+    }
+  };
+
+  if (!authed) {
+    return (
+      <main className="admin-shell">
+        <form
+          className="admin-login"
+          onSubmit={(e) => {
+            e.preventDefault();
+            load("leads");
+          }}
+        >
+          <h1>Kernveil admin</h1>
+          <p className="admin-muted">Enter the ADMIN_SECRET to read saved leads and scans.</p>
+          <input
+            type="password"
+            value={secret}
+            onChange={(e) => setSecret(e.target.value)}
+            placeholder="Admin secret"
+            autoFocus
+          />
+          <button className="admin-btn admin-btn-primary" type="submit" disabled={loading || !secret}>
+            {loading ? "Checking…" : "Unlock"}
+          </button>
+          {error && <p className="admin-error">{error}</p>}
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <main className="admin-shell admin-wide">
+      <header className="admin-head">
+        <h1>Kernveil admin</h1>
+        <div className="admin-actions">
+          <button className="admin-btn" type="button" onClick={() => load(tab)} disabled={loading}>Refresh</button>
+          <button
+            className="admin-btn"
+            type="button"
+            onClick={() => {
+              sessionStorage.removeItem(SECRET_KEY);
+              setSecret("");
+              setAuthed(false);
+            }}
+          >
+            Lock
+          </button>
+        </div>
+      </header>
+
+      {error && <p className="admin-error">{error}</p>}
+
+      <form className="admin-rescan" onSubmit={rescan}>
+        <input value={rescanHost} onChange={(e) => setRescanHost(e.target.value)} placeholder="example.com" />
+        <button className="admin-btn admin-btn-primary" type="submit" disabled={loading}>Re-scan</button>
+        {rescanNote && <span className="admin-muted">{rescanNote}</span>}
+      </form>
+
+      <nav className="admin-tabs">
+        <button className={tab === "leads" ? "active" : ""} type="button" onClick={() => setTab("leads")}>Leads ({leads.length})</button>
+        <button className={tab === "scans" ? "active" : ""} type="button" onClick={() => setTab("scans")}>Scans ({scans.length})</button>
+      </nav>
+
+      {tab === "leads" ? (
+        <table className="admin-table">
+          <thead>
+            <tr><th>Email</th><th>Host</th><th>Score</th><th>Source</th><th>When</th></tr>
+          </thead>
+          <tbody>
+            {leads.map((l) => (
+              <tr key={l.id}>
+                <td>{l.email}</td>
+                <td>{l.host}</td>
+                <td><Score score={l.score} grade={l.grade} /></td>
+                <td>{l.ref || <span className="admin-muted">direct</span>}</td>
+                <td>{when(l.created_at)}</td>
+              </tr>
+            ))}
+            {!leads.length && <tr><td colSpan={5} className="admin-muted">No leads yet.</td></tr>}
+          </tbody>
+        </table>
+      ) : (
+        <table className="admin-table">
+          <thead>
+            <tr><th>Host</th><th>Score</th><th>Findings</th><th>When</th><th /></tr>
+          </thead>
+          <tbody>
+            {scans.map((s) => (
+              <tr key={s.id}>
+                <td>{s.host}</td>
+                <td><Score score={s.score} grade={s.grade} /></td>
+                <td className="admin-muted">
+                  {Object.entries(s.totals || {}).map(([k, v]) => `${v} ${k}`).join(" · ")}
+                </td>
+                <td>{when(s.created_at)}</td>
+                <td><button className="admin-btn admin-btn-sm" type="button" onClick={() => openScan(s.id)}>View</button></td>
+              </tr>
+            ))}
+            {!scans.length && <tr><td colSpan={5} className="admin-muted">No scans saved yet.</td></tr>}
+          </tbody>
+        </table>
+      )}
+
+      {detail && <ScanDetail scan={detail} onClose={() => setDetail(null)} />}
+    </main>
+  );
+}

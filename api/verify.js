@@ -11,6 +11,8 @@
 import { validateEmail } from "./lib/emailGuard.js";
 import { send, canReachVisitors } from "./lib/mailer.js";
 import { issueToken, cookieHeader, newCode } from "./lib/verifyToken.js";
+import { hasDb } from "./lib/db.js";
+import { hitLimit } from "./lib/store.js";
 
 const MAX_SENDS_PER_IP_HOUR = 5;
 const MAX_SENDS_PER_ADDRESS_HOUR = 3;
@@ -47,6 +49,18 @@ function hit(map, key, limit) {
   list.push(now);
   map.set(key, list);
   return { blocked: false };
+}
+
+/** Hourly limit shared across instances when a database is available. */
+async function hourlyLimit(map, key, limit) {
+  if (hasDb()) {
+    try {
+      return await hitLimit(key, limit, 3600_000);
+    } catch (e) {
+      console.warn(`[verify] shared rate limit unavailable: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+    }
+  }
+  return hit(map, key, limit);
 }
 
 function clientIp(req) {
@@ -86,7 +100,8 @@ export default async function handler(req, res) {
     });
   }
 
-  const ipLimit = hit(ipHits, clientIp(req), MAX_SENDS_PER_IP_HOUR);
+  const ipKey = `verify:ip:${clientIp(req)}`;
+  const ipLimit = await hourlyLimit(ipHits, ipKey, MAX_SENDS_PER_IP_HOUR);
   if (ipLimit.blocked) {
     return res.status(429).json({
       error: `Too many verification emails from this network. Try again in ${ipLimit.retryMins} minute${ipLimit.retryMins > 1 ? "s" : ""}.`,
@@ -95,15 +110,29 @@ export default async function handler(req, res) {
 
   // A code was just sent: a second email within a minute would only confuse
   // people, and the first code is still valid.
-  const lastSend = (addrHits.get(check.email) || []).at(-1) || 0;
-  if (Date.now() - lastSend < RESEND_AFTER_MS) {
-    const wait = Math.ceil((RESEND_AFTER_MS - (Date.now() - lastSend)) / 1000);
-    return res.status(429).json({
-      error: `A code was just sent to that address. Try again in ${wait} second${wait > 1 ? "s" : ""}.`,
-    });
+  const addrKey = `verify:addr:${check.email}`;
+  let sharedCooldown = null;
+  if (hasDb()) {
+    try {
+      sharedCooldown = await hitLimit(`verify:cooldown:${check.email}`, 1, RESEND_AFTER_MS);
+    } catch {
+      sharedCooldown = null;
+    }
+  }
+  if (sharedCooldown && sharedCooldown.blocked) {
+    return res.status(429).json({ error: "A code was just sent to that address. Try again in a minute." });
+  }
+  if (!sharedCooldown) {
+    const lastSend = (addrHits.get(addrKey) || []).at(-1) || 0;
+    if (Date.now() - lastSend < RESEND_AFTER_MS) {
+      const wait = Math.ceil((RESEND_AFTER_MS - (Date.now() - lastSend)) / 1000);
+      return res.status(429).json({
+        error: `A code was just sent to that address. Try again in ${wait} second${wait > 1 ? "s" : ""}.`,
+      });
+    }
   }
 
-  const addrLimit = hit(addrHits, check.email, MAX_SENDS_PER_ADDRESS_HOUR);
+  const addrLimit = await hourlyLimit(addrHits, addrKey, MAX_SENDS_PER_ADDRESS_HOUR);
   if (addrLimit.blocked) {
     return res.status(429).json({
       error: `We already sent several codes to that address. Try again in ${addrLimit.retryMins} minute${addrLimit.retryMins > 1 ? "s" : ""}, or use a different address.`,

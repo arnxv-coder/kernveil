@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /demo
 Disallow: /demo-
+Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://kernveil.vercel.app/sitemap.xml

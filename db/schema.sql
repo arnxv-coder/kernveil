@@ -1,0 +1,34 @@
+-- Kernveil schema. Run with: npm run db:migrate (needs DATABASE_URL).
+-- Every statement is idempotent, so running it twice is safe.
+
+create table if not exists scans (
+  id uuid primary key default gen_random_uuid(),
+  host text not null,
+  score int,
+  grade text,
+  totals jsonb not null default '{}'::jsonb,
+  checks jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists scans_host_created_idx on scans (host, created_at desc);
+create index if not exists scans_created_idx on scans (created_at desc);
+
+create table if not exists leads (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  host text not null,
+  scan_id uuid references scans(id) on delete set null,
+  ref text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists leads_created_idx on leads (created_at desc);
+create index if not exists leads_email_idx on leads (email);
+
+-- Shared rate-limit buckets: one row per key, reset when the window lapses.
+create table if not exists rate_limits (
+  key text primary key,
+  window_start timestamptz not null,
+  count int not null
+);
