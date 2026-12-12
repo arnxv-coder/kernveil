@@ -56,6 +56,7 @@ api/
   verify.js                 POST /api/verify - request the 6-digit code
   health.js                 GET  /api/health - configuration check (booleans only)
   admin.js                  GET/POST /api/admin - leads, scans and re-scan (ADMIN_SECRET)
+  vitals.js                 POST /api/vitals - anonymous Core Web Vitals samples
   lib/scanCore.js           Scanner engine (dependency-free)
   lib/verifyToken.js        Signed, attempt-limited verification tokens
   lib/mailer.js             Brevo / Resend transport
@@ -69,6 +70,7 @@ scripts/db-migrate.mjs      Applies db/schema.sql (npm run db:migrate)
 src/
   main.jsx                  Router + body-class + error boundary + motion notice
   lib/web.js                Shared helpers + motion-preference system (React)
+  lib/rum.js                Anonymous Core Web Vitals collection
   lib/data.js               All seeded demo data (fictional Acme Retail)
   lib/anim.jsx              GSAP registration + shared dashboard kit + icons
   hooks/useMarketingFx.js   Marketing page animations (GSAP + ScrollTrigger + Motion)
@@ -85,6 +87,7 @@ src/
 tests/                      Vitest suites (scanner core, SSRF guard, tokens, mailer, handlers)
 .github/workflows/ci.yml    Lint + test + build on every push
 styles/
+  fonts.css                 Self-hosted Inter / JetBrains Mono (variable, latin)
   tokens.css                Design tokens (color, type, spacing, radius, shadow, motion)
   base.css                  Reset + shared atoms (buttons, badges, severity, reveals, modals)
   marketing.css             Marketing site styles
@@ -178,6 +181,38 @@ bundle): it lists leads and scans, opens a full stored report, and can re-scan a
 `ADMIN_SECRET` is required for `/api/admin`; without it the endpoint returns 401, and
 without a database it returns 503. Saving is best-effort: a database outage never
 blocks a visitor's scan or email.
+
+### Performance
+
+The app is a client-rendered SPA, so the work that matters is what the browser
+downloads and when:
+
+- **Self-hosted fonts** (`styles/fonts.css`): two variable woff2 files (latin) served
+  from `/fonts` with a one-year immutable cache and preloaded in `index.html`. No font
+  CDN and no third-party origins remain.
+- **Per-route JavaScript**: demo and admin pages are lazy `import()`s; vendor code is
+  split into gsap / motion / react / vendor chunks (`vite.config.js`) for long-lived
+  caching.
+- **Loading skeletons** on `/scan` and `/admin` instead of blank waits, and the
+  scanner sends the report email and writes the database rows concurrently.
+- **Request discipline**: double submits are ignored, a reset ignores late responses,
+  a stale admin response cannot overwrite a newer tab, and every outbound call has a
+  timeout (scanner 6s, mail 8s).
+- **Admin lists page** with `limit`/`offset` instead of loading everything.
+- **Compression, CDN and load balancing** are handled by Vercel's edge for static
+  files and functions; hashed `/assets` and `/fonts` are cached as immutable.
+- **Real-user monitoring**: `src/lib/rum.js` collects LCP, INP, CLS, FCP and TTFB and
+  beacons them to `/api/vitals` (always 204). Samples are stored only when a database
+  is configured and summarized under the Vitals tab in `/admin`.
+- **Keep functions near the database**: set the Vercel function region to the Neon
+  region (Project → Settings → Functions) so queries do not cross the ocean.
+
+Not applicable here, and why: no server-side rendering (Vite SPA - prerendering the
+marketing page would need an extra build step), no background queue (the only slow
+work is one email, bounded by the function's 30s maxDuration), no Redis (nothing is
+read often enough to deserve a cache - the Postgres rate-limit buckets are the only
+hot rows), no long lists to virtualize (admin lists are capped at 200 per page), and
+no OpenTelemetry (Vercel's function logs and `/admin` cover a product this size).
 
 ### ⚠️ Before email works for real visitors: verify a sender
 

@@ -6,7 +6,7 @@ vi.mock("../api/lib/db.js", () => ({
 }));
 
 import { query } from "../api/lib/db.js";
-import { hitLimit, saveScan } from "../api/lib/store.js";
+import { hitLimit, listScans, saveScan, saveVital } from "../api/lib/store.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -55,5 +55,29 @@ describe("saveScan", () => {
     expect(sql).toContain("$4::jsonb");
     expect(params[3]).toBe('{"pass":8}');
     expect(params[4]).toBe('[{"id":"tls"}]');
+  });
+});
+
+describe("listScans", () => {
+  it("passes pagination through to Postgres", async () => {
+    query.mockResolvedValue([]);
+
+    await listScans(50, 100);
+
+    const [sql, params] = query.mock.calls[0];
+    expect(sql).toContain("limit $1 offset $2");
+    expect(params).toEqual([50, 100]);
+  });
+});
+
+describe("saveVital", () => {
+  it("stores one anonymous sample", async () => {
+    query.mockResolvedValue([]);
+
+    await saveVital({ name: "LCP", value: 1234.5, path: "/scan", vp: "mobile" });
+
+    const [sql, params] = query.mock.calls[0];
+    expect(sql).toContain("insert into vitals");
+    expect(params).toEqual(["LCP", 1234.5, "/scan", "mobile"]);
   });
 });

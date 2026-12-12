@@ -10,7 +10,7 @@
    ============================================================ */
 import { isAdmin } from "./lib/adminAuth.js";
 import { hasDb } from "./lib/db.js";
-import { getScan, listLeads, listScans, saveScan } from "./lib/store.js";
+import { getScan, listLeads, listScans, saveScan, vitalSummary } from "./lib/store.js";
 import { scanHost } from "./lib/scanCore.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,9 +61,11 @@ export default async function handler(req, res) {
     const url = new URL(req.url || "/", "http://localhost");
     const resource = url.searchParams.get("resource") || "leads";
     const limit = clampLimit(url.searchParams.get("limit"));
+    const offset = Math.min(1_000_000, Math.max(0, Math.floor(Number(url.searchParams.get("offset")) || 0)));
 
-    if (resource === "leads") return res.status(200).json({ leads: await listLeads(limit) });
-    if (resource === "scans") return res.status(200).json({ scans: await listScans(limit) });
+    if (resource === "leads") return res.status(200).json({ leads: await listLeads(limit, offset) });
+    if (resource === "scans") return res.status(200).json({ scans: await listScans(limit, offset) });
+    if (resource === "vitals") return res.status(200).json({ vitals: await vitalSummary() });
     if (resource === "scan") {
       const id = url.searchParams.get("id") || "";
       if (!UUID.test(id)) return res.status(400).json({ error: "A valid scan id is required." });

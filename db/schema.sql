@@ -25,6 +25,9 @@ create table if not exists leads (
 
 create index if not exists leads_created_idx on leads (created_at desc);
 create index if not exists leads_email_idx on leads (email);
+-- The FK is used when a scan is deleted (on delete set null) and when leads
+-- are joined back to their scan.
+create index if not exists leads_scan_idx on leads (scan_id);
 
 -- Shared rate-limit buckets: one row per key, reset when the window lapses.
 create table if not exists rate_limits (
@@ -32,3 +35,15 @@ create table if not exists rate_limits (
   window_start timestamptz not null,
   count int not null
 );
+
+-- Anonymous real-user Web Vitals samples (no cookies, addresses or ids).
+create table if not exists vitals (
+  id bigserial primary key,
+  name text not null,
+  value double precision not null,
+  path text,
+  viewport text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists vitals_name_created_idx on vitals (name, created_at desc);

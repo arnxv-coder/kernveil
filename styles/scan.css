@@ -670,4 +670,50 @@
   .scan-go:hover:not(:disabled) {
     transform: none;
   }
+
+  .scan-skeleton-block {
+    animation: none;
+  }
+}
+
+/* --- Loading skeleton ------------------------------------- */
+.scan-skeleton {
+  pointer-events: none;
+  user-select: none;
+}
+
+.scan-skeleton-block {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 400% 100%;
+  animation: scan-shimmer 1.4s ease infinite;
+}
+
+.scan-skeleton-grade {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  flex: none;
+}
+
+.scan-skeleton-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@keyframes scan-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
 }

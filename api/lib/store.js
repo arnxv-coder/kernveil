@@ -29,25 +29,25 @@ export async function saveLead({ email, host, scanId, ref }) {
   return rows[0] ? rows[0].id : null;
 }
 
-export async function listLeads(limit = 100) {
+export async function listLeads(limit = 100, offset = 0) {
   if (!hasDb()) return [];
   return query(
     `select l.id, l.email, l.host, l.ref, l.created_at, l.scan_id, s.score, s.grade
      from leads l left join scans s on s.id = l.scan_id
      order by l.created_at desc
-     limit $1`,
-    [limit]
+     limit $1 offset $2`,
+    [limit, offset]
   );
 }
 
-export async function listScans(limit = 100) {
+export async function listScans(limit = 100, offset = 0) {
   if (!hasDb()) return [];
   return query(
     `select id, host, score, grade, totals, created_at
      from scans
      order by created_at desc
-     limit $1`,
-    [limit]
+     limit $1 offset $2`,
+    [limit, offset]
   );
 }
 
@@ -79,4 +79,31 @@ export async function hitLimit(key, max, windowMs) {
   const blocked = Number(row.count) > max;
   const retryMins = blocked ? Math.max(1, Math.ceil((start + windowMs - Date.now()) / 60000)) : 0;
   return { blocked, retryMins };
+}
+
+/** One anonymous Web Vitals sample. */
+export async function saveVital({ name, value, path, vp }) {
+  if (!hasDb()) return null;
+  return query(
+    `insert into vitals (name, value, path, viewport)
+     values ($1, $2, $3, $4)`,
+    [name, value, path, vp]
+  );
+}
+
+/** Per-metric summary for the admin page (default: the last 7 days). */
+export async function vitalSummary(days = 7) {
+  if (!hasDb()) return [];
+  return query(
+    `select name,
+            count(*)::int as samples,
+            round(avg(value)::numeric, 1) as avg,
+            round((percentile_cont(0.75) within group (order by value))::numeric, 1) as p75,
+            round(max(value)::numeric, 1) as max
+     from vitals
+     where created_at > now() - make_interval(days => $1)
+     group by name
+     order by name`,
+    [days]
+  );
 }

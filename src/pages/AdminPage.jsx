@@ -3,7 +3,7 @@
    Reads saved leads and scans from /api/admin. Protected by
    ADMIN_SECRET, which is kept in sessionStorage only.
    ============================================================ */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "../../styles/admin.css";
 
 const SECRET_KEY = "kv-admin-secret";
@@ -76,31 +76,40 @@ export default function AdminPage() {
   const [tab, setTab] = useState("leads");
   const [leads, setLeads] = useState([]);
   const [scans, setScans] = useState([]);
+  const [vitals, setVitals] = useState([]);
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [rescanHost, setRescanHost] = useState("");
   const [rescanNote, setRescanNote] = useState("");
+  // Latest-request-wins: a slow response from an old tab must not overwrite
+  // the list the user is looking at now.
+  const seq = useRef(0);
 
   const load = useCallback(
-    async (which = tab, givenSecret = secret) => {
+    async (which = tab, givenSecret = secret, offset = 0) => {
+      const run = ++seq.current;
       setLoading(true);
       setError("");
       try {
-        if (which === "leads") {
-          const data = await adminFetch(givenSecret, "/api/admin?resource=leads&limit=100");
-          setLeads(data.leads || []);
+        const data = await adminFetch(givenSecret, `/api/admin?resource=${which}&limit=100&offset=${offset}`);
+        if (run !== seq.current) return;
+        if (which === "vitals") {
+          setVitals(data.vitals || []);
+        } else if (which === "leads") {
+          setLeads((prev) => (offset ? [...prev, ...(data.leads || [])] : data.leads || []));
         } else {
-          const data = await adminFetch(givenSecret, "/api/admin?resource=scans&limit=100");
-          setScans(data.scans || []);
+          setScans((prev) => (offset ? [...prev, ...(data.scans || [])] : data.scans || []));
         }
         setAuthed(true);
         sessionStorage.setItem(SECRET_KEY, givenSecret);
       } catch (e) {
-        setError(e.message);
-        setAuthed(false);
+        if (run === seq.current) {
+          setError(e.message);
+          if (!offset) setAuthed(false);
+        }
       } finally {
-        setLoading(false);
+        if (run === seq.current) setLoading(false);
       }
     },
     [tab, secret]
@@ -195,24 +204,59 @@ export default function AdminPage() {
       <nav className="admin-tabs">
         <button className={tab === "leads" ? "active" : ""} type="button" onClick={() => setTab("leads")}>Leads ({leads.length})</button>
         <button className={tab === "scans" ? "active" : ""} type="button" onClick={() => setTab("scans")}>Scans ({scans.length})</button>
+        <button className={tab === "vitals" ? "active" : ""} type="button" onClick={() => setTab("vitals")}>Vitals</button>
       </nav>
 
-      {tab === "leads" ? (
+      {tab === "vitals" ? (
+        <table className="admin-table">
+          <thead>
+            <tr><th>Metric</th><th>Samples</th><th>Average</th><th>p75</th><th>Max</th></tr>
+          </thead>
+          <tbody>
+            {loading && !vitals.length
+              ? Array.from({ length: 4 }).map((_, i) => (
+                  <tr key={`s${i}`} className="admin-skeleton-row">
+                    {Array.from({ length: 5 }).map((__, j) => (
+                      <td key={j}><span className="admin-skeleton-block" /></td>
+                    ))}
+                  </tr>
+                ))
+              : vitals.map((v) => (
+                  <tr key={v.name}>
+                    <td>{v.name}</td>
+                    <td>{v.samples}</td>
+                    <td>{v.avg}</td>
+                    <td>{v.p75}</td>
+                    <td>{v.max}</td>
+                  </tr>
+                ))}
+            {!loading && !vitals.length && <tr><td colSpan={5} className="admin-muted">No vitals samples yet.</td></tr>}
+          </tbody>
+        </table>
+      ) : tab === "leads" ? (
         <table className="admin-table">
           <thead>
             <tr><th>Email</th><th>Host</th><th>Score</th><th>Source</th><th>When</th></tr>
           </thead>
           <tbody>
-            {leads.map((l) => (
-              <tr key={l.id}>
-                <td>{l.email}</td>
-                <td>{l.host}</td>
-                <td><Score score={l.score} grade={l.grade} /></td>
-                <td>{l.ref || <span className="admin-muted">direct</span>}</td>
-                <td>{when(l.created_at)}</td>
-              </tr>
-            ))}
-            {!leads.length && <tr><td colSpan={5} className="admin-muted">No leads yet.</td></tr>}
+            {loading && !leads.length
+              ? Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={`s${i}`} className="admin-skeleton-row">
+                    {Array.from({ length: 5 }).map((__, j) => (
+                      <td key={j}><span className="admin-skeleton-block" /></td>
+                    ))}
+                  </tr>
+                ))
+              : leads.map((l) => (
+                  <tr key={l.id}>
+                    <td>{l.email}</td>
+                    <td>{l.host}</td>
+                    <td><Score score={l.score} grade={l.grade} /></td>
+                    <td>{l.ref || <span className="admin-muted">direct</span>}</td>
+                    <td>{when(l.created_at)}</td>
+                  </tr>
+                ))}
+            {!loading && !leads.length && <tr><td colSpan={5} className="admin-muted">No leads yet.</td></tr>}
           </tbody>
         </table>
       ) : (
@@ -221,23 +265,42 @@ export default function AdminPage() {
             <tr><th>Host</th><th>Score</th><th>Findings</th><th>When</th><th /></tr>
           </thead>
           <tbody>
-            {scans.map((s) => (
-              <tr key={s.id}>
-                <td>{s.host}</td>
-                <td><Score score={s.score} grade={s.grade} /></td>
-                <td className="admin-muted">
-                  {Object.entries(s.totals || {}).map(([k, v]) => `${v} ${k}`).join(" · ")}
-                </td>
-                <td>{when(s.created_at)}</td>
-                <td><button className="admin-btn admin-btn-sm" type="button" onClick={() => openScan(s.id)}>View</button></td>
-              </tr>
-            ))}
-            {!scans.length && <tr><td colSpan={5} className="admin-muted">No scans saved yet.</td></tr>}
+            {loading && !scans.length
+              ? Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={`s${i}`} className="admin-skeleton-row">
+                    {Array.from({ length: 5 }).map((__, j) => (
+                      <td key={j}><span className="admin-skeleton-block" /></td>
+                    ))}
+                  </tr>
+                ))
+              : scans.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.host}</td>
+                    <td><Score score={s.score} grade={s.grade} /></td>
+                    <td className="admin-muted">
+                      {Object.entries(s.totals || {}).map(([k, v]) => `${v} ${k}`).join(" · ")}
+                    </td>
+                    <td>{when(s.created_at)}</td>
+                    <td><button className="admin-btn admin-btn-sm" type="button" onClick={() => openScan(s.id)}>View</button></td>
+                  </tr>
+                ))}
+            {!loading && !scans.length && <tr><td colSpan={5} className="admin-muted">No scans saved yet.</td></tr>}
           </tbody>
         </table>
       )}
 
       {detail && <ScanDetail scan={detail} onClose={() => setDetail(null)} />}
+
+      {(tab === "leads" ? leads.length : tab === "scans" ? scans.length : 0) >= 100 && (
+        <button
+          className="admin-btn admin-loadmore"
+          type="button"
+          disabled={loading}
+          onClick={() => load(tab, secret, tab === "leads" ? leads.length : scans.length)}
+        >
+          {loading ? "Loading…" : "Load more"}
+        </button>
+      )}
     </main>
   );
 }

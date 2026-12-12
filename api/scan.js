@@ -229,6 +229,13 @@ export default async function handler(req, res) {
       checks: result.checks,
     };
 
+    // The report email and the database writes do not depend on each other,
+    // so they run at the same time instead of one after the other.
+    const deliveryPromise = deliverReport({ email: verifiedEmail, report }).catch((e) => ({
+      sent: false,
+      reason: String(e && e.message ? e.message : e).slice(0, 240),
+    }));
+
     // Best-effort memory: a database outage must never cost the visitor
     // their report, and a failed save must never be silent.
     let scanId = null;
@@ -252,10 +259,7 @@ export default async function handler(req, res) {
     // The report goes to their inbox. If that fails we fall back to
     // returning it so the page can show it, rather than dead-ending the
     // visitor on a send failure they cannot act on.
-    const delivery = await deliverReport({ email: verifiedEmail, report }).catch((e) => ({
-      sent: false,
-      reason: String(e && e.message ? e.message : e).slice(0, 240),
-    }));
+    const delivery = await deliveryPromise;
 
     if (!delivery.sent) {
       console.warn(`[scan] report email to ${verifiedEmail} failed: ${delivery.reason}`);

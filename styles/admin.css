@@ -261,3 +261,38 @@
 .admin-chip-warn { background: var(--amber-dim); color: var(--amber); }
 .admin-chip-pass { background: var(--green-dim); color: var(--green); }
 .admin-chip-unknown { background: var(--slate-dim); color: var(--slate); }
+
+/* --- Loading skeleton ------------------------------------- */
+.admin-skeleton-block {
+  display: block;
+  height: 12px;
+  width: min(180px, 80%);
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 400% 100%;
+  animation: admin-shimmer 1.4s ease infinite;
+}
+
+.admin-loadmore {
+  align-self: flex-start;
+}
+
+@keyframes admin-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton-block {
+    animation: none;
+  }
+}

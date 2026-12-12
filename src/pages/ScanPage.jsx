@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../components/Icons.jsx";
 import { getRef } from "../lib/attribution.js";
@@ -16,6 +16,38 @@ function gradeWord(grade) {
   return { A: "Strong", B: "Good", C: "Needs work", D: "Weak", F: "At risk" }[grade] || "Unknown";
 }
 
+// The full report is the heaviest part of the page; memo keeps typing in the
+// host/email fields from re-rendering every check row.
+const ChecksList = memo(function ChecksList({ checks }) {
+  return (
+    <ul className="scan-checks">
+      {checks.map((c) => {
+        const meta = STATUS_META[c.status] || STATUS_META.unknown;
+        return (
+          <li key={c.rule} className="scan-check" data-tone={meta.tone}>
+            <div className="scan-check-head">
+              <span className="scan-check-title">{c.title}</span>
+              <span className="scan-badge" data-tone={meta.tone}>{meta.label}</span>
+            </div>
+            <p className="scan-check-summary">{c.summary}</p>
+            {c.evidence && c.evidence.length > 0 && (
+              <dl className="scan-evidence">
+                {c.evidence.map((e, i) => (
+                  <div key={i} className="scan-evidence-row">
+                    <dt>{e.key}</dt>
+                    <dd>{e.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {c.fix && <p className="scan-fix"><strong>Fix:</strong> {c.fix}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+});
+
 export default function ScanPage() {
   const [host, setHost] = useState("");
   const [email, setEmail] = useState("");
@@ -31,6 +63,11 @@ export default function ScanPage() {
   const [sendingCode, setSendingCode] = useState(false);
   const [fieldError, setFieldError] = useState(null);
   const resultRef = useRef(null);
+  // Guards against double submits (Enter twice) and against a late response
+  // from a scan that was reset while it was still running.
+  const inFlight = useRef(false);
+  const codeInFlight = useRef(false);
+  const runSeq = useRef(0);
 
   useEffect(() => {
     const el = resultRef.current;
@@ -47,11 +84,14 @@ export default function ScanPage() {
   }, [preview, report]);
 
   const runScan = useCallback(async (withEmail) => {
+    if (inFlight.current) return;
     const value = host.trim();
     if (!value) {
       setError("Enter a domain to scan.");
       return;
     }
+    inFlight.current = true;
+    const run = ++runSeq.current;
     setError(null);
     setNotice(null);
     setBusy(true);
@@ -68,6 +108,7 @@ export default function ScanPage() {
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (run !== runSeq.current) return; // reset while the request was running
       if (!res.ok) {
         if (data.needsCode) setCodeSent(true);
         setFieldError(data.field === "code" ? "code" : data.field === "email" ? "email" : null);
@@ -87,8 +128,9 @@ export default function ScanPage() {
         setError(data.message);
       }
     } catch {
-      setError("Network error — the scan could not be reached.");
+      if (run === runSeq.current) setError("Network error — the scan could not be reached.");
     } finally {
+      inFlight.current = false;
       setBusy(false);
       setUnlocking(false);
     }
@@ -100,12 +142,14 @@ export default function ScanPage() {
   };
 
   const sendCode = async () => {
+    if (codeInFlight.current) return;
     const value = email.trim();
     if (!value) {
       setFieldError("email");
       setError("Enter your email address first.");
       return;
     }
+    codeInFlight.current = true;
     setError(null);
     setFieldError(null);
     setSendingCode(true);
@@ -127,6 +171,7 @@ export default function ScanPage() {
     } catch {
       setError("Network error — we could not reach the server.");
     } finally {
+      codeInFlight.current = false;
       setSendingCode(false);
     }
   };
@@ -141,6 +186,7 @@ export default function ScanPage() {
   };
 
   const reset = () => {
+    runSeq.current += 1; // ignore any response still in flight
     setPreview(null);
     setReport(null);
     setSentTo(null);
@@ -200,6 +246,26 @@ export default function ScanPage() {
 
         {notice && (
           <div className="scan-alert scan-alert-ok" role="status">{notice}</div>
+        )}
+
+        {busy && !preview && (
+          <section className="scan-result scan-skeleton" aria-hidden="true">
+            <div className="scan-score">
+              <span className="scan-skeleton-block scan-skeleton-grade" />
+              <div className="scan-score-meta">
+                <span className="scan-skeleton-block" style={{ width: "140px" }} />
+                <span className="scan-skeleton-block" style={{ width: "220px" }} />
+              </div>
+            </div>
+            <ul className="scan-checks">
+              {[0, 1, 2, 3].map((i) => (
+                <li key={i} className="scan-check scan-skeleton-row">
+                  <span className="scan-skeleton-block" style={{ width: `${52 - i * 6}%` }} />
+                  <span className="scan-skeleton-block" style={{ width: `${88 - i * 4}%` }} />
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {preview && preview.resolvable && (
@@ -324,31 +390,7 @@ export default function ScanPage() {
                   </div>
                 </div>
 
-                <ul className="scan-checks">
-                  {report.checks.map((c) => {
-                    const meta = STATUS_META[c.status] || STATUS_META.unknown;
-                    return (
-                      <li key={c.rule} className="scan-check" data-tone={meta.tone}>
-                        <div className="scan-check-head">
-                          <span className="scan-check-title">{c.title}</span>
-                          <span className="scan-badge" data-tone={meta.tone}>{meta.label}</span>
-                        </div>
-                        <p className="scan-check-summary">{c.summary}</p>
-                        {c.evidence && c.evidence.length > 0 && (
-                          <dl className="scan-evidence">
-                            {c.evidence.map((e, i) => (
-                              <div key={i} className="scan-evidence-row">
-                                <dt>{e.key}</dt>
-                                <dd>{e.value}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        )}
-                        {c.fix && <p className="scan-fix"><strong>Fix:</strong> {c.fix}</p>}
-                      </li>
-                    );
-                  })}
-                </ul>
+                <ChecksList checks={report.checks} />
 
                 <div className="scan-cta">
                   <div>

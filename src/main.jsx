@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
+import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/marketing.css";
@@ -9,6 +10,7 @@ import "../styles/scan.css";
 import "../styles/dashboard.css";
 
 import { captureRef } from "./lib/attribution.js";
+import { initRum } from "./lib/rum.js";
 import { WorkspaceProvider } from "./context/WorkspaceContext.jsx";
 import MotionNotice from "./components/MotionNotice.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
@@ -84,6 +86,9 @@ function App() {
 
 // Remember ?ref= (e.g. the Instagram bio link /?ref=ig) for this session.
 captureRef();
+
+// Real-user vitals, best-effort and never blocking.
+initRum();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
