@@ -117,3 +117,39 @@ export function providerStatus() {
     leadsEmail: Boolean(process.env.LEADS_EMAIL),
   };
 }
+
+/**
+ * Ask Brevo what it thinks of the configured key and sender, so a failed
+ * send can be told apart from a mistyped sender without opening the
+ * dashboard. Booleans only - never the key, never the address - so
+ * /api/health can stay public. null means "could not determine".
+ */
+export async function brevoDiagnostics() {
+  const key = process.env.BREVO_API_KEY;
+  if (!key) return { keyValid: null, senderConfigured: false, senderVerified: null };
+
+  const from = (process.env.BREVO_FROM || "").trim();
+  const m = from.match(/^(.*)<([^>]+)>$/);
+  const sender = (m ? m[2] : from).trim().toLowerCase();
+
+  try {
+    const res = await fetch("https://api.brevo.com/v3/senders", {
+      headers: { "api-key": key, Accept: "application/json" },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!res.ok) {
+      return { keyValid: false, senderConfigured: Boolean(sender), senderVerified: null };
+    }
+    const data = await res.json().catch(() => ({}));
+    const senders = Array.isArray(data.senders)
+      ? data.senders.map((s) => String(s.email || "").trim().toLowerCase())
+      : [];
+    return {
+      keyValid: true,
+      senderConfigured: Boolean(sender),
+      senderVerified: sender ? senders.includes(sender) : false,
+    };
+  } catch {
+    return { keyValid: null, senderConfigured: Boolean(sender), senderVerified: null };
+  }
+}

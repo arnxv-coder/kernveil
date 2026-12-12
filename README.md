@@ -187,7 +187,10 @@ scanner still works — visitors still get their full report — but no code can
 emailed, lead alerts are skipped, and a warning is written to the function logs.
 
 `GET /api/health` reports which pieces are configured as booleans only (never the
-keys themselves): `{ ok, mail: { brevo, resend, leadsEmail }, verifySecret, commit }`.
+keys or addresses themselves): `{ ok, mail: { brevo, resend, leadsEmail, keyValid,
+senderConfigured, senderVerified }, verifySecret, commit }`. `keyValid` and
+`senderVerified` come from asking Brevo - `senderVerified: false` means the address
+in `BREVO_FROM` is not a verified sender, which is why a code would not send.
 
 ## Honest-marketing rules used here
 
