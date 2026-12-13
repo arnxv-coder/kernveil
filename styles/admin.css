@@ -223,7 +223,7 @@
 .admin-check {
   padding: var(--sp-3) var(--sp-4);
   border: 1px solid var(--border-faint);
-  border-left: 3px solid var(--slate);
+  border-left: 1px solid var(--slate);
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
@@ -311,4 +311,110 @@
   .admin-skeleton-block {
     animation: none;
   }
+}
+
+/* --- Revamp: precision instrument language ----------------- */
+
+.admin-shell {
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(92, 224, 168, 0.035), transparent 70%),
+    var(--bg);
+}
+
+.admin-login {
+  border-radius: var(--r-xl);
+  background: var(--surface-1);
+  border-color: var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.admin-login h1,
+.admin-head h1 {
+  font-weight: 640;
+}
+
+.admin-btn {
+  border-radius: var(--r-sm);
+  background: var(--inset);
+  border-color: var(--border-strong);
+  font-size: 0.76rem;
+  font-weight: 500;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+
+.admin-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--slate);
+}
+
+.admin-btn-primary {
+  background: var(--teal);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.admin-btn-primary:hover:not(:disabled) {
+  background: var(--teal-bright);
+}
+
+.admin-shell input {
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.admin-tabs button {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.admin-tabs button.active {
+  color: var(--text-1);
+}
+
+.admin-tab-thumb {
+  height: 1px;
+  border-radius: 0;
+}
+
+.admin-table th {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.admin-table td {
+  font-size: 0.82rem;
+}
+
+.admin-grade {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.admin-detail {
+  border-radius: var(--r-xl);
+  background: var(--surface-1);
+}
+
+.admin-check {
+  border-radius: var(--r-sm);
+  background: var(--surface-1);
+  border-left-width: 1px;
+}
+
+.admin-chip {
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.admin-skeleton-block {
+  border-radius: 2px;
 }

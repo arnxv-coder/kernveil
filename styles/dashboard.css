@@ -3005,7 +3005,7 @@ body.demo-body {
   gap: 0.5rem;
   padding: 0.8rem 0.9rem;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--teal);
+  border-left: 1px solid var(--teal);
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
@@ -3087,7 +3087,7 @@ body.demo-body {
 }
 
 .notif-entry.is-new {
-  border-left: 3px solid var(--amber);
+  border-left: 1px solid var(--amber);
 }
 
 .notif-entry-head {
@@ -3175,7 +3175,7 @@ body.demo-body {
   gap: 0.15rem;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--slate);
+  border-left: 1px solid var(--slate);
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
@@ -3720,7 +3720,7 @@ body.demo-body {
 }
 
 .rpt-list-live {
-  border-left: 3px solid var(--teal);
+  border-left: 1px solid var(--teal);
 }
 
 .rpt-list-head {
@@ -4098,11 +4098,11 @@ body.demo-body {
 }
 
 .rpt-finding-row[data-sev="critical"] {
-  border-left: 3px solid var(--red);
+  border-left: 1px solid var(--red);
 }
 
 .rpt-finding-row[data-sev="high"] {
-  border-left: 3px solid var(--orange);
+  border-left: 1px solid var(--orange);
 }
 
 .rpt-finding-hero {
@@ -4858,4 +4858,370 @@ body.demo-body {
   .pl-matrix-head { display: none; }
   .pl-usage-head { flex-direction: column; align-items: flex-start; }
   .pl-current-banner { flex-direction: column; }
+}
+
+/* ============================================================
+   Revamp layer - "precision instrument" workspace
+   Harmonises the demo shell and shared primitives with the
+   marketing/scanner language: ink surfaces, hairlines, mono
+   metadata, squared geometry, one signal accent.
+   Visual properties only - no layout changes.
+   ============================================================ */
+
+/* --- shell chrome ------------------------------------------ */
+
+.demo-topbar {
+  background: rgba(8, 9, 10, 0.96);
+  border-bottom-color: var(--border-faint);
+}
+
+.workspace-switcher {
+  border-radius: var(--r-sm);
+  background: var(--inset);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 450;
+  letter-spacing: 0.02em;
+}
+
+.workspace-switcher:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.workspace-switcher .chv {
+  color: var(--text-3);
+}
+
+.avatar {
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-1);
+}
+
+.avatar:hover {
+  box-shadow: 0 0 0 3px var(--teal-dim);
+  transform: none;
+}
+
+.account-menu {
+  background: var(--surface-1);
+  border-radius: var(--r-md);
+  border-color: var(--border-strong);
+}
+
+.account-menu-head strong {
+  font-size: 0.88rem;
+}
+
+.account-menu-head span {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.topbar-filter,
+.topbar-help {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar-toggle {
+  border-radius: var(--r-sm);
+}
+
+.demo-sidebar {
+  background: var(--bg-deep);
+}
+
+.sidebar-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  color: var(--text-3);
+}
+
+.sidebar-link {
+  border-radius: var(--r-sm);
+  font-size: 0.84rem;
+  font-weight: 450;
+}
+
+.sidebar-link.is-active {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-faint);
+}
+
+.sidebar-link.is-active::before {
+  width: 2px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sidebar-link .nav-count {
+  border-radius: var(--r-xs);
+  background: var(--inset);
+  border: 1px solid var(--border-faint);
+  font-size: 0.64rem;
+}
+
+.sidebar-banner {
+  background: var(--surface-1);
+  border-radius: var(--r-md);
+}
+
+/* --- page scaffolding -------------------------------------- */
+
+.demo-main {
+  padding-top: clamp(1.6rem, 3vw, 2.4rem);
+}
+
+.page-head {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-faint);
+  margin-bottom: 1.4rem;
+}
+
+.page-title {
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+
+.page-sub {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+/* --- KPI + panels ------------------------------------------ */
+
+.kpi {
+  background: var(--surface-1);
+  border-radius: var(--r-md);
+}
+
+.kpi::after {
+  height: 1px;
+  opacity: 0.9;
+}
+
+.kpi-val {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.panel {
+  background: var(--surface-1);
+  border-radius: var(--r-lg);
+}
+
+.panel-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+}
+
+.sev-bar-track {
+  height: 6px;
+  border-radius: 0;
+  background: var(--inset);
+  border: 1px solid var(--border-faint);
+}
+
+.sev-bar {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sev-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  box-shadow: none;
+}
+
+.activity-time {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+}
+
+.recommend-action {
+  background: rgba(92, 224, 168, 0.05);
+  border-color: rgba(92, 224, 168, 0.22);
+  border-radius: var(--r-md);
+}
+
+.recommend-action li::before {
+  border-radius: var(--r-xs);
+}
+
+.recommend-explainer {
+  border-radius: var(--r-sm);
+}
+
+/* --- shared surfaces --------------------------------------- */
+
+.list-card,
+.chart-panel,
+.queue-panel,
+.notif-card,
+.conn-card,
+.ra-card,
+.rpt-list-card,
+.health-panel,
+.status-panel,
+.next-panel {
+  border-radius: var(--r-lg);
+}
+
+.table th {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.table td {
+  border-bottom: 1px solid var(--border-faint);
+  font-size: 0.86rem;
+}
+
+.table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.chip {
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 450;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+}
+
+.chip.is-active {
+  background: var(--teal-dim);
+  border-color: rgba(92, 224, 168, 0.35);
+  color: var(--teal);
+}
+
+.status-badge {
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.seg {
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--inset);
+}
+
+.empty-state {
+  border: 1px dashed var(--border);
+  border-radius: var(--r-lg);
+  background: transparent;
+}
+
+.dropzone {
+  border-radius: var(--r-lg);
+  border-style: dashed;
+}
+
+.entry-card {
+  border-radius: var(--r-xl);
+  background: var(--surface-1);
+}
+
+.entry-glow-a,
+.entry-glow-b {
+  opacity: 0.45;
+}
+
+.entry-submit {
+  border-radius: var(--r-sm);
+}
+
+.entry-form input {
+  border-radius: var(--r-sm);
+  background: var(--inset);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+
+.entry-form input:focus-visible {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-dim);
+}
+
+.switch {
+  border: 1px solid var(--border);
+}
+
+.demo-main input[type="text"],
+.demo-main input[type="search"],
+.demo-main input[type="email"],
+.demo-main input[type="password"],
+.demo-main input[type="number"],
+.demo-main select,
+.demo-main textarea {
+  border-radius: var(--r-sm);
+}
+
+.demo-main :focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.pl-meter-track,
+.pl-meter-fill,
+.pl-status-badge,
+.pl-chip {
+  border-radius: var(--r-xs);
+}
+
+.pl-usage-card,
+.pl-tier-card,
+.pl-error {
+  border-radius: var(--r-lg);
+}
+
+.pl-skeleton-card {
+  border-radius: var(--r-lg);
 }

@@ -158,32 +158,42 @@ samp,
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
-  color: var(--teal);
-  background: var(--teal-dim);
-  border: 1px solid rgba(99, 210, 169, 0.24);
-  padding: 0.38rem 0.75rem;
-  border-radius: var(--r-full);
-  margin-bottom: 1.35rem;
+  color: var(--text-3);
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--teal);
+  box-shadow: 0 0 10px var(--teal-glow);
+  flex-shrink: 0;
 }
 
 .eyebrow .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: pulse-dot 2.6s var(--ease-inout) infinite;
+  display: none;
 }
 
 .eyebrow.neutral {
-  color: var(--slate);
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--border);
+  color: var(--text-3);
+  background: none;
+  border-color: transparent;
+}
+
+.eyebrow.neutral::before {
+  background: var(--slate);
+  box-shadow: none;
 }
 
 @keyframes pulse-dot {
@@ -192,15 +202,17 @@ samp,
 }
 
 .section-title {
-  font-size: var(--fs-3xl);
+  font-size: var(--fs-4xl);
+  font-weight: 600;
   letter-spacing: var(--tracking-tight);
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.15rem;
 }
 
 .section-lede {
   font-size: var(--fs-lg);
   line-height: var(--lh-loose);
   color: var(--text-2);
+  max-width: 60ch;
 }
 
 /* ============================================================
@@ -215,12 +227,12 @@ samp,
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  min-height: 46px;
-  padding: 0.68rem 1.4rem;
+  min-height: 44px;
+  padding: 0.65rem 1.35rem;
   font-family: var(--font-body);
-  font-size: var(--fs-base);
-  font-weight: 550;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-md);
+  font-weight: 560;
+  letter-spacing: -0.012em;
   color: var(--btn-color);
   background: var(--btn-bg);
   border: 1px solid var(--btn-border);
@@ -279,22 +291,26 @@ samp,
   --btn-bg: var(--teal);
   --btn-color: var(--inverse-text);
   --btn-border: var(--teal);
-  font-weight: 600;
+  font-weight: 620;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(92, 224, 168, 0.08);
 }
 
 .btn-primary:hover {
   --btn-bg: var(--teal-bright);
+  --btn-border: var(--teal-bright);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 24px rgba(92, 224, 168, 0.18);
 }
 
 .btn-secondary {
   --btn-color: var(--text-1);
   --btn-border: var(--border-strong);
   background: rgba(255, 255, 255, 0.02);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .btn-secondary:hover {
-  --btn-border: rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.05);
+  --btn-border: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .btn-ghost {
@@ -333,21 +349,23 @@ samp,
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.72rem;
-  font-weight: 550;
-  letter-spacing: 0.045em;
-  padding: 0.28rem 0.62rem;
-  border-radius: var(--r-full);
+  gap: 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.5rem;
+  border-radius: var(--r-sm);
   border: 1px solid transparent;
   white-space: nowrap;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .badge .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
   background: currentColor;
   flex-shrink: 0;
 }

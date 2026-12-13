@@ -1,52 +1,58 @@
 /* ============================================================
-   Kernveil — Design tokens
-   Neutral charcoal foundation. Cool green accent.
+   Kernveil - Design tokens
+   "Precision instrument" system: deep ink, hairlines, mono
+   metadata, one signal accent. Sharp geometry, quiet surfaces.
    ============================================================ */
 
 :root {
   /* --- Color: surfaces & backgrounds ------------------------- */
-  --bg: #0a0a0b;
-  --bg-deep: #060607;
-  --bg-elevated: #111113;
-  --surface-1: #161618;
-  --surface-2: #1c1c1f;
-  --surface-3: #242427;
-  --surface-hover: #28282c;
-  --inset: #0e0e10;
-  --overlay: rgba(10, 10, 11, 0.72);
-  --overlay-solid: #0a0a0b;
+  --bg: #08090a;
+  --bg-deep: #040506;
+  --bg-elevated: #0c0e0f;
+  --surface-1: #0f1112;
+  --surface-2: #141718;
+  --surface-3: #1b1f20;
+  --surface-hover: #202526;
+  --inset: #0a0c0d;
+  --overlay: rgba(8, 9, 10, 0.72);
+  --overlay-solid: #08090a;
 
   /* --- Color: borders --------------------------------------- */
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.145);
   --border-faint: rgba(255, 255, 255, 0.04);
 
   /* --- Color: text ------------------------------------------- */
-  --text-1: #f0f0f2;
-  --text-2: #a0a0a8;
-  --text-3: #7f7f87;
-  --text-disabled: #44444a;
-  --inverse-text: #0a0a0b;
+  --text-1: #f2f4f3;
+  --text-2: #a2aaa8;
+  --text-3: #79817f;
+  --text-disabled: #454b4a;
+  --inverse-text: #060807;
 
   /* --- Color: brand ------------------------------------------ */
-  --teal: #63d2a9;
-  --teal-bright: #7fe0bd;
-  --teal-dim: rgba(99, 210, 169, 0.12);
-  --teal-glow: rgba(99, 210, 169, 0.35);
-  --cyan: #6cc8d4;
-  --cyan-dim: rgba(108, 200, 212, 0.12);
+  --teal: #5ce0a8;
+  --teal-bright: #7ff0c3;
+  --teal-dim: rgba(92, 224, 168, 0.1);
+  --teal-glow: rgba(92, 224, 168, 0.3);
+  --cyan: #57c8e8;
+  --cyan-dim: rgba(87, 200, 232, 0.1);
 
   /* --- Color: severity & state -------------------------------- */
-  --amber: #e6b45e;
-  --amber-dim: rgba(230, 180, 94, 0.14);
-  --orange: #e58a5e;
-  --orange-dim: rgba(229, 138, 94, 0.14);
-  --red: #e0646e;
-  --red-dim: rgba(224, 100, 110, 0.14);
-  --green: #56c98f;
-  --green-dim: rgba(86, 201, 143, 0.14);
-  --slate: #8494a7;
-  --slate-dim: rgba(132, 148, 167, 0.12);
+  --amber: #f6c453;
+  --amber-dim: rgba(246, 196, 83, 0.12);
+  --orange: #ff9057;
+  --orange-dim: rgba(255, 144, 87, 0.12);
+  --red: #ff646e;
+  --red-dim: rgba(255, 100, 110, 0.12);
+  --green: #4dd88f;
+  --green-dim: rgba(77, 216, 143, 0.12);
+  --slate: #8b98a5;
+  --slate-dim: rgba(139, 152, 165, 0.1);
+
+  /* --- Texture ------------------------------------------------ */
+  --grid-line: rgba(255, 255, 255, 0.028);
+  --dot: rgba(255, 255, 255, 0.11);
+  --noise: rgba(255, 255, 255, 0.015);
 
   /* --- Typography -------------------------------------------- */
   --font-display: "Inter", system-ui, -apple-system, sans-serif;
@@ -61,18 +67,19 @@
   --fs-lg: 1.125rem;
   --fs-xl: 1.375rem;
   --fs-2xl: 1.75rem;
-  --fs-3xl: clamp(1.875rem, 3vw + 0.5rem, 2.5rem);
-  --fs-4xl: clamp(2.25rem, 4.5vw + 0.5rem, 3.5rem);
+  --fs-3xl: clamp(1.9rem, 3vw + 0.5rem, 2.6rem);
+  --fs-4xl: clamp(2.4rem, 4.5vw + 0.5rem, 3.9rem);
+  --fs-display: clamp(2.7rem, 5.4vw, 4.6rem);
 
-  --lh-tight: 1.15;
-  --lh-snug: 1.3;
+  --lh-tight: 1.08;
+  --lh-snug: 1.28;
   --lh-normal: 1.55;
-  --lh-loose: 1.7;
+  --lh-loose: 1.68;
 
-  --tracking-tight: -0.025em;
-  --tracking-body: -0.01em;
-  --tracking-wide: 0.06em;
-  --tracking-widest: 0.14em;
+  --tracking-tight: -0.03em;
+  --tracking-body: -0.011em;
+  --tracking-wide: 0.07em;
+  --tracking-widest: 0.16em;
 
   /* --- Spacing scale ----------------------------------------- */
   --sp-1: 0.25rem;
@@ -87,38 +94,38 @@
   --sp-10: 5rem;
   --sp-11: 7rem;
 
-  --container: 1140px;
-  --container-wide: 1280px;
+  --container: 1160px;
+  --container-wide: 1320px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
 
   /* --- Radius ------------------------------------------------- */
-  --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 12px;
-  --r-xl: 16px;
-  --r-2xl: 20px;
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-xl: 8px;
+  --r-2xl: 12px;
   --r-full: 999px;
 
   /* --- Elevation ---------------------------------------------- */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --shadow-xs: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
 
   /* --- Motion ------------------------------------------------- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-inout: cubic-bezier(0.83, 0, 0.17, 1);
   --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
-  --dur-fast: 0.15s;
-  --dur: 0.3s;
-  --dur-slow: 0.5s;
+  --dur-fast: 0.14s;
+  --dur: 0.24s;
+  --dur-slow: 0.42s;
 
   /* --- Layout ------------------------------------------------- */
-  --header-h: 64px;
-  --sidebar-w: 240px;
-  --topbar-h: 56px;
+  --header-h: 60px;
+  --sidebar-w: 232px;
+  --topbar-h: 52px;
 }
 
 @media (prefers-reduced-motion: reduce) {
