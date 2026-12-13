@@ -120,13 +120,13 @@
   display: flex;
   gap: var(--sp-1);
   border-bottom: 1px solid var(--border);
+  position: relative;
 }
 
 .admin-tabs button {
   padding: 0.6rem 0.9rem;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
   color: var(--text-2);
   font: inherit;
   font-size: var(--fs-sm);
@@ -135,7 +135,23 @@
 
 .admin-tabs button.active {
   color: var(--text-1);
-  border-bottom-color: var(--teal);
+}
+
+.admin-tab-thumb {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--teal);
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-tab-thumb {
+    transition: none;
+  }
 }
 
 .admin-table {

@@ -517,7 +517,7 @@ export default function MarketingPage() {
               <p className="section-lede">Kernveil is designed around the systems growing companies actually run on.</p>
             </div>
 
-            <ul className="coverage-strip" data-reveal>
+            <ul className="coverage-strip">
               {COVERAGE_ITEMS.map((item) => (
                 <li className="coverage-item" key={item.name}>
                   <span className="coverage-ic" aria-hidden="true">{item.icon}</span>

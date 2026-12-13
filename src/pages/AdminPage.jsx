@@ -3,7 +3,7 @@
    Reads saved leads and scans from /api/admin. Protected by
    ADMIN_SECRET, which is kept in sessionStorage only.
    ============================================================ */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../../styles/admin.css";
 
 const SECRET_KEY = "kv-admin-secret";
@@ -85,6 +85,23 @@ export default function AdminPage() {
   // Latest-request-wins: a slow response from an old tab must not overwrite
   // the list the user is looking at now.
   const seq = useRef(0);
+  // Sliding underline for the tab bar: measured from the active button so it
+  // glides between tabs instead of blinking.
+  const tabsRef = useRef(null);
+  const [thumb, setThumb] = useState({ left: 0, width: 0 });
+
+  useLayoutEffect(() => {
+    const nav = tabsRef.current;
+    if (!nav) return;
+    const update = () => {
+      const active = nav.querySelector('[aria-selected="true"]');
+      if (active) setThumb({ left: active.offsetLeft, width: active.offsetWidth });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    nav.querySelectorAll("button").forEach((b) => ro.observe(b));
+    return () => ro.disconnect();
+  }, [tab]);
 
   const load = useCallback(
     async (which = tab, givenSecret = secret, offset = 0) => {
@@ -201,10 +218,15 @@ export default function AdminPage() {
         {rescanNote && <span className="admin-muted">{rescanNote}</span>}
       </form>
 
-      <nav className="admin-tabs">
-        <button className={tab === "leads" ? "active" : ""} type="button" onClick={() => setTab("leads")}>Leads ({leads.length})</button>
-        <button className={tab === "scans" ? "active" : ""} type="button" onClick={() => setTab("scans")}>Scans ({scans.length})</button>
-        <button className={tab === "vitals" ? "active" : ""} type="button" onClick={() => setTab("vitals")}>Vitals</button>
+      <nav className="admin-tabs" ref={tabsRef} role="tablist" aria-label="Admin data">
+        <span
+          className="admin-tab-thumb"
+          aria-hidden="true"
+          style={{ transform: `translateX(${thumb.left}px)`, width: thumb.width }}
+        />
+        <button className={tab === "leads" ? "active" : ""} aria-selected={tab === "leads"} role="tab" type="button" onClick={() => setTab("leads")}>Leads ({leads.length})</button>
+        <button className={tab === "scans" ? "active" : ""} aria-selected={tab === "scans"} role="tab" type="button" onClick={() => setTab("scans")}>Scans ({scans.length})</button>
+        <button className={tab === "vitals" ? "active" : ""} aria-selected={tab === "vitals"} role="tab" type="button" onClick={() => setTab("vitals")}>Vitals</button>
       </nav>
 
       {tab === "vitals" ? (

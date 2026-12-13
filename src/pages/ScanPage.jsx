@@ -12,6 +12,45 @@ const STATUS_META = {
 
 const GRADE_TONE = { A: "ok", B: "ok", C: "warn", D: "bad", F: "bad" };
 
+const MIX_ORDER = ["bad", "warn", "ok", "none"];
+const MIX_LABEL = { bad: "Failing", warn: "Needs work", ok: "Passed", none: "Not checked" };
+
+// ECharts-style summary: one glanceable bar plus a text legend, so the result
+// is never conveyed by color alone.
+function ScanMix({ checks }) {
+  const counts = { ok: 0, warn: 0, bad: 0, none: 0 };
+  checks.forEach((c) => {
+    counts[(STATUS_META[c.status] || STATUS_META.unknown).tone] += 1;
+  });
+  const total = checks.length;
+  if (!total) return null;
+  const parts = MIX_ORDER.filter((t) => counts[t] > 0);
+  const summary = parts.map((t) => `${counts[t]} ${MIX_LABEL[t].toLowerCase()}`).join(", ");
+  return (
+    <div className="scan-mix">
+      <p className="scan-mix-title">Results at a glance</p>
+      <div className="scan-mix-bar" role="img" aria-label={`Check results: ${summary}`}>
+        {parts.map((t) => (
+          <span
+            key={t}
+            className="scan-mix-seg"
+            data-tone={t}
+            style={{ width: `${(counts[t] / total) * 100}%`, "--d": parts.indexOf(t) * 90 }}
+          />
+        ))}
+      </div>
+      <ul className="scan-mix-legend">
+        {parts.map((t) => (
+          <li key={t} data-tone={t}>
+            <i aria-hidden="true" />
+            {MIX_LABEL[t]} <span className="mono">{counts[t]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function gradeWord(grade) {
   return { A: "Strong", B: "Good", C: "Needs work", D: "Weak", F: "At risk" }[grade] || "Unknown";
 }
@@ -21,10 +60,10 @@ function gradeWord(grade) {
 const ChecksList = memo(function ChecksList({ checks }) {
   return (
     <ul className="scan-checks">
-      {checks.map((c) => {
+      {checks.map((c, i) => {
         const meta = STATUS_META[c.status] || STATUS_META.unknown;
         return (
-          <li key={c.rule} className="scan-check" data-tone={meta.tone}>
+          <li key={c.rule} className="scan-check" data-tone={meta.tone} style={{ "--i": Math.min(i, 14) }}>
             <div className="scan-check-head">
               <span className="scan-check-title">{c.title}</span>
               <span className="scan-badge" data-tone={meta.tone}>{meta.label}</span>
@@ -404,6 +443,8 @@ export default function ScanPage() {
                     <span>{gradeWord(report.grade)} — {report.score}/100</span>
                   </div>
                 </div>
+
+                <ScanMix checks={report.checks} />
 
                 <ChecksList checks={report.checks} />
 

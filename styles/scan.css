@@ -484,6 +484,92 @@
   border-color: rgba(224, 100, 110, 0.3);
 }
 
+/* --- Results at a glance (severity mix) --- */
+.scan-mix {
+  margin-bottom: 1.25rem;
+}
+
+.scan-mix-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.scan-mix-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.scan-mix-seg {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+  animation: scanMixIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.scan-mix-seg[data-tone="ok"] { background: var(--green); }
+.scan-mix-seg[data-tone="warn"] { background: var(--amber); }
+.scan-mix-seg[data-tone="bad"] { background: var(--red); }
+.scan-mix-seg[data-tone="none"] { background: var(--border-strong); }
+
+@keyframes scanMixIn {
+  from { transform: scaleX(0); opacity: 0.5; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+.scan-mix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+}
+
+.scan-mix-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.scan-mix-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.scan-mix-legend li[data-tone="ok"] i { background: var(--green); }
+.scan-mix-legend li[data-tone="warn"] i { background: var(--amber); }
+.scan-mix-legend li[data-tone="bad"] i { background: var(--red); }
+
+/* Check rows cascade in when a report lands. */
+.scan-full .scan-check {
+  animation: scanRowIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes scanRowIn {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-mix-seg,
+  .scan-full .scan-check {
+    animation: none;
+  }
+}
+
 .scan-check-summary {
   margin: 0;
   font-size: var(--fs-md);

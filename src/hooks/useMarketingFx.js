@@ -216,6 +216,24 @@ export function useMarketingFx(rootRef) {
           }
         );
       }
+      // Coverage items fan out from the center of the strip (Anime.js-style
+      // grid stagger) instead of the whole strip fading in as one block.
+      const strip = root.querySelector(".coverage-strip");
+      if (strip) {
+        gsap.fromTo(
+          $$(".coverage-item", strip),
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: { each: 0.07, from: "center" },
+            scrollTrigger: { trigger: strip, start: "top 85%", once: true },
+          }
+        );
+      }
+
       $$(".sev-bar[data-h]").forEach((bar) => {
         gsap.to(bar, {
           width: bar.getAttribute("data-h") + "%",
