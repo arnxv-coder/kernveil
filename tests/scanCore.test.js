@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyMx, isBlockedAddress, normalizeHost, parseMx, readCapped, securityTxtLooksValid, toPreview } from "../api/lib/scanCore.js";
+import { classifyMx, isBlockedAddress, normalizeHost, parseMx, readCapped, securityTxtLooksValid, toPreview } from "../api/_lib/scanCore.js";
 
 describe("normalizeHost", () => {
   it("normalises URLs to a bare lowercase hostname", () => {

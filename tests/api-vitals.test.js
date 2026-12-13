@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/lib/store.js", () => ({ saveVital: vi.fn(async () => null) }));
+vi.mock("../api/_lib/store.js", () => ({ saveVital: vi.fn(async () => null) }));
 
 import vitalsHandler from "../api/vitals.js";
-import { saveVital } from "../api/lib/store.js";
+import { saveVital } from "../api/_lib/store.js";
 
 const env = { ...process.env };
 

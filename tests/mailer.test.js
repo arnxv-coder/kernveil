@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { canReachVisitors, providerStatus } from "../api/lib/mailer.js";
+import { canReachVisitors, providerStatus } from "../api/_lib/mailer.js";
 
 const KEYS = ["BREVO_API_KEY", "RESEND_API_KEY", "LEADS_EMAIL"];
 const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));

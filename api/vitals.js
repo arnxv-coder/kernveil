@@ -4,8 +4,8 @@
    when a database is configured. Always answers 204: a monitoring
    endpoint must never surface an error to a visitor.
    ============================================================ */
-import { hasDb } from "./lib/db.js";
-import { saveVital } from "./lib/store.js";
+import { hasDb } from "./_lib/db.js";
+import { saveVital } from "./_lib/store.js";
 
 const METRICS = new Set(["LCP", "INP", "CLS", "FCP", "TTFB"]);
 const MAX_BODY = 1024;

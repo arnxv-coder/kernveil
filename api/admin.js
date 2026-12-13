@@ -8,10 +8,10 @@
    GET  ?resource=scan&id=<uuid>
    POST { host }   -> re-scan now (also saved)
    ============================================================ */
-import { isAdmin } from "./lib/adminAuth.js";
-import { hasDb } from "./lib/db.js";
-import { getScan, hitLimit, listLeads, listScans, saveScan, vitalSummary } from "./lib/store.js";
-import { scanHost } from "./lib/scanCore.js";
+import { isAdmin } from "./_lib/adminAuth.js";
+import { hasDb } from "./_lib/db.js";
+import { getScan, hitLimit, listLeads, listScans, saveScan, vitalSummary } from "./_lib/store.js";
+import { scanHost } from "./_lib/scanCore.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

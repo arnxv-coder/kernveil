@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { typoSuggestion, validateEmail } from "../api/lib/emailGuard.js";
+import { typoSuggestion, validateEmail } from "../api/_lib/emailGuard.js";
 
 describe("validateEmail", () => {
   it("accepts a normal address and returns it lowercased", () => {

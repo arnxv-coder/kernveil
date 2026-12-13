@@ -117,7 +117,7 @@ A public, real (not simulated) domain scanner. This is the only part of the app 
 contacts infrastructure over the network, and it is the only part that is a product
 rather than a demo.
 
-**`api/lib/scanCore.js`** — the engine. Dependency-free, runs unchanged on a serverless
+**`api/_lib/scanCore.js`** — the engine. Dependency-free, runs unchanged on a serverless
 function. Eleven checks:
 
 | Check | Method | Honest limits |

@@ -6,7 +6,7 @@ import {
   newCode,
   tokenFromCookie,
   cookieHeader,
-} from "../api/lib/verifyToken.js";
+} from "../api/_lib/verifyToken.js";
 
 afterEach(() => {
   vi.useRealTimers();

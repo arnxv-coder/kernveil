@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReportHtml, buildReportSubject, buildReportText } from "../api/lib/reportEmail.js";
+import { buildReportHtml, buildReportSubject, buildReportText } from "../api/_lib/reportEmail.js";
 
 function makeReport(overrides = {}) {
   return {

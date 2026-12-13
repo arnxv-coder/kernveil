@@ -22,14 +22,14 @@
    SCAN_RATE_MAX, SCAN_EMAIL_RATE_MAX and SCAN_MAX_IN_FLIGHT.
    ============================================================ */
 
-import { scanHost, toPreview } from "./lib/scanCore.js";
-import { buildReportHtml, buildReportText, buildReportSubject } from "./lib/reportEmail.js";
-import { validateEmail } from "./lib/emailGuard.js";
-import { send } from "./lib/mailer.js";
-import { checkToken, tokenFromCookie, cookieHeader } from "./lib/verifyToken.js";
-import { hasDb } from "./lib/db.js";
-import { hitLimit, saveLead, saveScan } from "./lib/store.js";
-import { maskEmail } from "./lib/logSafe.js";
+import { scanHost, toPreview } from "./_lib/scanCore.js";
+import { buildReportHtml, buildReportText, buildReportSubject } from "./_lib/reportEmail.js";
+import { validateEmail } from "./_lib/emailGuard.js";
+import { send } from "./_lib/mailer.js";
+import { checkToken, tokenFromCookie, cookieHeader } from "./_lib/verifyToken.js";
+import { hasDb } from "./_lib/db.js";
+import { hitLimit, saveLead, saveScan } from "./_lib/store.js";
+import { maskEmail } from "./_lib/logSafe.js";
 
 const WINDOW_MS = 60 * 60 * 1000;
 // The verification cookie lives as long as the code it carries.

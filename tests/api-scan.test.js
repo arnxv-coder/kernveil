@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { issueToken } from "../api/lib/verifyToken.js";
+import { issueToken } from "../api/_lib/verifyToken.js";
 
 const realFetch = globalThis.fetch;
 

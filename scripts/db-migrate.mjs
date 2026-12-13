@@ -1,7 +1,7 @@
 /* Applies db/schema.sql to the database in DATABASE_URL.
    Usage: npm run db:migrate  (or: node scripts/db-migrate.mjs) */
 import { readFileSync } from "node:fs";
-import { hasDb, query } from "../api/lib/db.js";
+import { hasDb, query } from "../api/_lib/db.js";
 
 if (!hasDb()) {
   console.error("DATABASE_URL (or POSTGRES_URL) is not set. Run `vercel env pull` first.");

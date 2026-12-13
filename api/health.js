@@ -1,4 +1,4 @@
-import { providerStatus, brevoDiagnostics } from "./lib/mailer.js";
+import { providerStatus, brevoDiagnostics } from "./_lib/mailer.js";
 
 /**
  * Liveness + configuration check. Booleans only: it says whether email is

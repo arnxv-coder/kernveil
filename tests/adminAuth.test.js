@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { isAdmin } from "../api/lib/adminAuth.js";
+import { isAdmin } from "../api/_lib/adminAuth.js";
 
 const env = { ...process.env };
 

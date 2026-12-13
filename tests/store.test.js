@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/lib/db.js", () => ({
+vi.mock("../api/_lib/db.js", () => ({
   hasDb: vi.fn(() => true),
   query: vi.fn(),
 }));
 
-import { query } from "../api/lib/db.js";
-import { hitLimit, listScans, saveScan, saveVital } from "../api/lib/store.js";
+import { query } from "../api/_lib/db.js";
+import { hitLimit, listScans, saveScan, saveVital } from "../api/_lib/store.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
