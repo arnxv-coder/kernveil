@@ -564,6 +564,10 @@
 }
 
 .hud-more {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.85rem;
+  margin-block: -0.85rem;
   color: var(--teal);
   font-size: var(--fs-2xs);
   font-weight: 600;
@@ -1738,6 +1742,17 @@
   font-size: var(--fs-xs);
 }
 
+/* On touch screens every footer link gets a finger-sized hit area (44px). */
+@media (pointer: coarse) {
+  .footer-col a,
+  .footer-link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 10px;
+  }
+}
+
 /* ============================================================
    Modals
    ============================================================ */
@@ -2020,9 +2035,9 @@
     font-size: 12px;
   }
 
-  .hud-more,
   .link-arrow,
-  .footer-col a {
-    padding-block: 6px;
+  .footer-col a,
+  .footer-link-btn {
+    padding-block: 8px;
   }
 }
