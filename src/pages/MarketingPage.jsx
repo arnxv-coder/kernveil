@@ -139,43 +139,7 @@ export default function MarketingPage() {
         <section className="hero" id="hero">
           <div className="hero-bg" data-hero-bg aria-hidden="true">
             <div className="hero-grid" aria-hidden="true"></div>
-            <div className="hero-network" data-hero-network aria-hidden="true">
-              <svg className="network-svg" viewBox="0 0 700 560" fill="none" preserveAspectRatio="xMidYMid slice">
-                <defs>
-                  <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stopColor="rgba(62, 207, 142, 0)" />
-                    <stop offset="0.5" stopColor="rgba(62, 207, 142, 0.4)" />
-                    <stop offset="1" stopColor="rgba(62, 207, 142, 0)" />
-                  </linearGradient>
-                </defs>
-                <g className="edges" stroke="url(#edgeGrad)" strokeWidth="1">
-                  <line x1="120" y1="120" x2="330" y2="90" className="edge" />
-                  <line x1="330" y1="90" x2="540" y2="150" className="edge" />
-                  <line x1="120" y1="120" x2="190" y2="300" className="edge" />
-                  <line x1="330" y1="90" x2="300" y2="260" className="edge" />
-                  <line x1="540" y1="150" x2="430" y2="300" className="edge" />
-                  <line x1="300" y1="260" x2="190" y2="300" className="edge" />
-                  <line x1="300" y1="260" x2="430" y2="300" className="edge" />
-                  <line x1="190" y1="300" x2="120" y2="440" className="edge" />
-                  <line x1="480" y1="300" x2="430" y2="300" className="edge" />
-                  <line x1="540" y1="150" x2="620" y2="320" className="edge" />
-                  <line x1="620" y1="320" x2="430" y2="300" className="edge" />
-                  <line x1="330" y1="90" x2="150" y2="40" className="edge" />
-                </g>
-                <g className="nodes">
-                  <circle cx="120" cy="120" r="5" /><circle cx="330" cy="90" r="7" className="hub" />
-                  <circle cx="540" cy="150" r="5" /><circle cx="190" cy="300" r="4.5" />
-                  <circle cx="300" cy="260" r="6" className="hub" /><circle cx="430" cy="300" r="5" />
-                  <circle cx="120" cy="440" r="4" /><circle cx="620" cy="320" r="4.5" />
-                  <circle cx="150" cy="40" r="4" />
-                </g>
-                <g className="pulses">
-                  <circle r="3" fill="#63e6ab" className="pulse-dot" />
-                </g>
-              </svg>
-            </div>
-            <div className="hero-glow hero-glow-a" aria-hidden="true"></div>
-            <div className="hero-glow hero-glow-b" aria-hidden="true"></div>
+            <div className="hero-scanline" aria-hidden="true"></div>
           </div>
 
           <div className="container hero-inner">
@@ -204,112 +168,30 @@ export default function MarketingPage() {
               <p className="hero-note" data-hero-note>
                 Free scan of your own domain. No account, no signup.
               </p>
+              <ul className="hero-meta mono">
+                <li>Live DNS + HTTP</li>
+                <li>No account</li>
+                <li>Plain-English report</li>
+              </ul>
             </div>
 
-            {/* ============ HERO PRODUCT VISUAL ============ */}
-            <div className="hero-visual" data-hero-visual aria-label="Interactive preview of the Kernveil demo workspace">
-              <div className="hud-card" data-hud>
-                <header className="hud-head">
-                  <div className="hud-brand">
-                    <BrandMark small />
-                    <span className="hud-title">Kernveil</span>
-                  </div>
-                  <div className="hud-pills">
-                    <span className="badge badge-teal"><span className="dot"></span>Demo workspace</span>
-                    <span className="badge badge-ghost hud-status"><span className="dots" aria-hidden="true"><i></i><i></i><i></i></span>Monitoring</span>
-                  </div>
-                </header>
-
-                <div className="hud-body">
-                  <div className="hud-top">
-                    <div className="risk-gauge" data-gauge>
-                      <svg viewBox="0 0 120 120" className="gauge" aria-hidden="true">
-                        <defs>
-                          <linearGradient id="gaugeGrad" x1="0" y1="1" x2="1" y2="0">
-                            <stop offset="0" stopColor="#ff646e" />
-                            <stop offset="0.45" stopColor="#f6c453" />
-                            <stop offset="1" stopColor="#3ecf8e" />
-                          </linearGradient>
-                        </defs>
-                        <circle className="gauge-track" cx="60" cy="60" r="50" />
-                        <circle className="gauge-value" id="gaugeArc" cx="60" cy="60" r="50"
-                          pathLength="100" stroke="url(#gaugeGrad)" />
-                      </svg>
-                      <div className="gauge-center">
-                        <span className="gauge-num mono" data-count="74">0</span>
-                        <span className="gauge-label">risk score</span>
-                      </div>
-                    </div>
-
-                    <div className="hud-metrics">
-                      <div className="metric">
-                        <span className="metric-val mono" data-count="2">0</span>
-                        <span className="metric-label"><span className="sev sev-critical">Critical</span></span>
-                      </div>
-                      <div className="metric">
-                        <span className="metric-val mono" data-count="9">0</span>
-                        <span className="metric-label"><span className="sev sev-high">High</span></span>
-                      </div>
-                      <div className="metric">
-                        <span className="metric-val mono" data-count="14">0</span>
-                        <span className="metric-label">Assets monitored</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="hud-trend">
-                    <div className="hud-block-head">
-                      <span>Risk trend</span>
-                      <span className="mono hud-trend-delta">-6% this month</span>
-                    </div>
-                    <svg className="trend-chart" viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0" stopColor="rgba(62, 207, 142, 0.24)" />
-                          <stop offset="1" stopColor="rgba(62, 207, 142, 0)" />
-                        </linearGradient>
-                      </defs>
-                      <path className="trend-area" d="M0,52 L34,44 L68,48 L102,38 L136,42 L170,30 L204,34 L238,22 L272,26 L300,16 L300,74 L0,74 Z" fill="url(#trendFill)" />
-                      <path className="trend-line" id="trendLine" d="M0,52 L34,44 L68,48 L102,38 L136,42 L170,30 L204,34 L238,22 L272,26 L300,16" />
-                    </svg>
-                  </div>
-
-                  <div className="hud-findings">
-                    <div className="hud-block-head">
-                      <span>Recent findings</span>
-                      <Link to="/demo-findings" className="hud-more">View all</Link>
-                    </div>
-                    <ul className="hud-findings-list">
-                      <li className="hud-finding">
-                        <span className="sev sev-critical">Critical</span>
-                        <span className="hud-finding-text">Publicly exposed storage resource</span>
-                        <span className="hud-finding-asset mono">prod-web-01</span>
-                      </li>
-                      <li className="hud-finding">
-                        <span className="sev sev-high">High</span>
-                        <span className="hud-finding-text">Open database port on shared host</span>
-                        <span className="hud-finding-asset mono">db-main</span>
-                      </li>
-                      <li className="hud-finding">
-                        <span className="sev sev-medium">Medium</span>
-                        <span className="hud-finding-text">Overly permissive access policy</span>
-                        <span className="hud-finding-asset mono">billing-app</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
-                <footer className="hud-foot">
-                  <span className="hud-foot-item"><span className="status-dot" aria-hidden="true"></span> Continuous monitoring</span>
-                  <span className="hud-foot-item mono">Last checked 2m ago</span>
-                </footer>
-
-                {/* ambient effects over the card */}
-                <div className="hud-scan" aria-hidden="true"></div>
-                <div className="hud-sweep" aria-hidden="true"></div>
-                <div className="hud-corner-glow" aria-hidden="true"></div>
-              </div>
+            <div className="hero-console mono" aria-hidden="true">
+              <span className="hero-prompt">$ kernveil scan yourdomain.com</span>
+              <span className="hero-run">running 11 checks<span className="hero-caret"></span></span>
             </div>
+          </div>
+
+          <div className="hero-ledger mono">
+            <span className="hero-ledger-label">Checks run</span>
+            <ul className="hero-ledger-list">
+              <li>TLS / HTTPS</li>
+              <li>Certificate</li>
+              <li>Security headers</li>
+              <li>SPF / DKIM / DMARC</li>
+              <li>DNSSEC / CAA</li>
+              <li>security.txt</li>
+              <li>Exposed files</li>
+            </ul>
           </div>
         </section>
 
@@ -417,7 +299,7 @@ export default function MarketingPage() {
                 </p>
                 <ul className="scan-promo-list">
                   <li>Real DNS and HTTP checks, not generated noise</li>
-                  <li>Seven checks with the exact record we found</li>
+                  <li>Every check, with the exact record we found</li>
                   <li>Plain-English fixes for everything that fails</li>
                 </ul>
                 <div className="scan-promo-actions">
@@ -429,26 +311,17 @@ export default function MarketingPage() {
                 </div>
               </div>
               <div className="scan-promo-sample" aria-hidden="true">
-                <div className="scan-promo-row">
-                  <span className="scan-promo-host">stripe.com</span>
-                  <span className="scan-promo-grade">A</span>
+                <div className="term-head">
+                  <span className="term-dot"></span><span className="term-dot"></span><span className="term-dot"></span>
+                  <span className="term-title mono">kernveil scan yourdomain.com</span>
                 </div>
-                <div className="scan-promo-bar"><i style={{ width: "100%" }}></i></div>
-                <div className="scan-promo-row">
-                  <span className="scan-promo-host">github.com</span>
-                  <span className="scan-promo-grade">A</span>
+                <div className="term-body mono">
+                  <p><span className="term-ok">ok</span> https + certificate <span className="term-meta">A</span></p>
+                  <p><span className="term-ok">ok</span> security headers <span className="term-meta">4 of 6</span></p>
+                  <p><span className="term-warn">warn</span> email authentication <span className="term-meta">SPF missing</span></p>
+                  <p><span className="term-bad">fail</span> exposed files <span className="term-meta">/.env reachable</span></p>
+                  <p className="term-sum"><span className="term-cursor"></span>3 findings - report sent to your inbox</p>
                 </div>
-                <div className="scan-promo-bar"><i style={{ width: "96%" }}></i></div>
-                <div className="scan-promo-row">
-                  <span className="scan-promo-host">wikipedia.org</span>
-                  <span className="scan-promo-grade">B</span>
-                </div>
-                <div className="scan-promo-bar"><i style={{ width: "88%" }}></i></div>
-                <div className="scan-promo-row">
-                  <span className="scan-promo-host">example.com</span>
-                  <span className="scan-promo-grade">B</span>
-                </div>
-                <div className="scan-promo-bar"><i style={{ width: "81%" }}></i></div>
               </div>
             </div>
           </div>
