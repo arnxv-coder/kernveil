@@ -1148,6 +1148,7 @@
 
 .showcase-topline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
@@ -2006,5 +2007,22 @@
 
   .evidence-grant {
     margin-left: 0;
+  }
+
+  /* Readability + touch targets on small phones: the micro labels inside the
+     HUD card were 11px, and inline text links had ~20px tall hit areas. */
+  .hud-card .hud-block-head span,
+  .hud-card .hud-block-head a,
+  .hud-card .hud-finding-asset,
+  .hud-card .hud-foot-item,
+  .hud-card .gauge-label,
+  .eyebrow {
+    font-size: 12px;
+  }
+
+  .hud-more,
+  .link-arrow,
+  .footer-col a {
+    padding-block: 6px;
   }
 }

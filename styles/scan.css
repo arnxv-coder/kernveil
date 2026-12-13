@@ -753,6 +753,10 @@
   .scan-check-head {
     align-items: flex-start;
   }
+
+  .scan-back {
+    padding: 8px 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
