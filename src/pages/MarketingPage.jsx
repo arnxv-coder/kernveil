@@ -143,9 +143,9 @@ export default function MarketingPage() {
               <svg className="network-svg" viewBox="0 0 700 560" fill="none" preserveAspectRatio="xMidYMid slice">
                 <defs>
                   <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stopColor="rgba(92,224,168,0)" />
-                    <stop offset="0.5" stopColor="rgba(92,224,168,0.4)" />
-                    <stop offset="1" stopColor="rgba(92,224,168,0)" />
+                    <stop offset="0" stopColor="rgba(62, 207, 142, 0)" />
+                    <stop offset="0.5" stopColor="rgba(62, 207, 142, 0.4)" />
+                    <stop offset="1" stopColor="rgba(62, 207, 142, 0)" />
                   </linearGradient>
                 </defs>
                 <g className="edges" stroke="url(#edgeGrad)" strokeWidth="1">
@@ -170,7 +170,7 @@ export default function MarketingPage() {
                   <circle cx="150" cy="40" r="4" />
                 </g>
                 <g className="pulses">
-                  <circle r="3" fill="#7ff0c8" className="pulse-dot" />
+                  <circle r="3" fill="#63e6ab" className="pulse-dot" />
                 </g>
               </svg>
             </div>
@@ -228,7 +228,7 @@ export default function MarketingPage() {
                           <linearGradient id="gaugeGrad" x1="0" y1="1" x2="1" y2="0">
                             <stop offset="0" stopColor="#ff646e" />
                             <stop offset="0.45" stopColor="#f6c453" />
-                            <stop offset="1" stopColor="#5ce0a8" />
+                            <stop offset="1" stopColor="#3ecf8e" />
                           </linearGradient>
                         </defs>
                         <circle className="gauge-track" cx="60" cy="60" r="50" />
@@ -265,8 +265,8 @@ export default function MarketingPage() {
                     <svg className="trend-chart" viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true">
                       <defs>
                         <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0" stopColor="rgba(92,224,168,0.24)" />
-                          <stop offset="1" stopColor="rgba(92,224,168,0)" />
+                          <stop offset="0" stopColor="rgba(62, 207, 142, 0.24)" />
+                          <stop offset="1" stopColor="rgba(62, 207, 142, 0)" />
                         </linearGradient>
                       </defs>
                       <path className="trend-area" d="M0,52 L34,44 L68,48 L102,38 L136,42 L170,30 L204,34 L238,22 L272,26 L300,16 L300,74 L0,74 Z" fill="url(#trendFill)" />

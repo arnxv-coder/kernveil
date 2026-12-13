@@ -35,7 +35,7 @@ function sourceOf(f) {
 
 const SRC_META = {
   github: { label: "GitHub", dot: "var(--slate)" },
-  cloud: { label: "Cloud", dot: "var(--teal)" },
+  cloud: { label: "Cloud", dot: "var(--accent)" },
   website: { label: "Website", dot: "var(--cyan)" },
   backup: { label: "Backup", dot: "var(--green)" },
   identity: { label: "Identity", dot: "var(--orange)" },
@@ -169,11 +169,11 @@ function TrendChart() {
         <defs>
           <linearGradient id="chartGrad" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#6cc8d4" />
-            <stop offset="1" stopColor="#63d2a9" />
+            <stop offset="1" stopColor="#3ecf8e" />
           </linearGradient>
           <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="rgba(99,210,169,0.22)" />
-            <stop offset="1" stopColor="rgba(99,210,169,0)" />
+            <stop offset="0" stopColor="rgba(62, 207, 142, 0.22)" />
+            <stop offset="1" stopColor="rgba(62, 207, 142, 0)" />
           </linearGradient>
         </defs>
         {G.grid.map((g, i) => (
@@ -443,7 +443,7 @@ export default function DemoOverview() {
       ) : (
         <>
           <div className="kpi-grid" data-reveal-group>
-            <div className="kpi" style={{ "--kpi-c": "var(--teal)" }}>
+            <div className="kpi" style={{ "--kpi-c": "var(--accent)" }}>
               <span className="kpi-val" data-count={o.risk}>0</span>
               <span className="kpi-label">Risk score <span className="kpi-delta">▼ 6 this month</span></span>
             </div>
@@ -474,7 +474,7 @@ export default function DemoOverview() {
                       <linearGradient id="dashGauge" x1="0" y1="1" x2="1" y2="0">
                         <stop offset="0" stopColor="#e0646e" />
                         <stop offset="0.45" stopColor="#e6b45e" />
-                        <stop offset="1" stopColor="#63d2a9" />
+                        <stop offset="1" stopColor="#3ecf8e" />
                       </linearGradient>
                     </defs>
                     <circle className="gauge-track" cx="60" cy="60" r="50" />
@@ -527,7 +527,7 @@ export default function DemoOverview() {
               <div className="remed-ring">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <circle className="gauge-track" cx="60" cy="60" r="50" pathLength="100" />
-                  <circle className="gauge-value dash-remed" cx="60" cy="60" r="50" pathLength="100" stroke="var(--teal)" data-offset={100 - o.resolved} />
+                  <circle className="gauge-value dash-remed" cx="60" cy="60" r="50" pathLength="100" stroke="var(--accent)" data-offset={100 - o.resolved} />
                 </svg>
                 <span className="gauge-center">
                   <span className="gauge-num mono" data-count={o.resolved}>0</span>
@@ -539,7 +539,7 @@ export default function DemoOverview() {
                 <div className="remed-row"><span className="remed-dot" style={{ background: "var(--red)" }}></span><span>Proposed</span><b className="mono">{statusCounts.open}</b></div>
                 <div className="remed-row"><span className="remed-dot" style={{ background: "var(--amber)" }}></span><span>Awaiting approval</span><b className="mono">{statusCounts["awaiting-approval"]}</b></div>
                 <div className="remed-row"><span className="remed-dot" style={{ background: "var(--cyan)" }}></span><span>Approved</span><b className="mono">{statusCounts.approved}</b></div>
-                <div className="remed-row"><span className="remed-dot" style={{ background: "var(--teal)" }}></span><span>In progress</span><b className="mono">{statusCounts["in-progress"]}</b></div>
+                <div className="remed-row"><span className="remed-dot" style={{ background: "var(--accent)" }}></span><span>In progress</span><b className="mono">{statusCounts["in-progress"]}</b></div>
                 <div className="remed-row"><span className="remed-dot" style={{ background: "var(--orange)" }}></span><span>Failed</span><b className="mono">{statusCounts.failed}</b></div>
                 <div className="remed-row"><span className="remed-dot" style={{ background: "var(--green)" }}></span><span>Completed</span><b className="mono">{statusCounts.completed}</b></div>
               </div>

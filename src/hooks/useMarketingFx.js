@@ -141,7 +141,7 @@ export function useMarketingFx(rootRef) {
       const dots = FLOWS.map((f, i) => {
         const c = document.createElementNS(NS, "circle");
         c.setAttribute("r", String(2.2 + (i % 2) * 1.2));
-        c.setAttribute("fill", i % 2 ? "#6cc8d4" : "#7fe0bd");
+        c.setAttribute("fill", i % 2 ? "#6cc8d4" : "#63e6ab");
         c.style.opacity = "0";
         g.appendChild(c);
         return { el: c, f, dur: 3.2 + i * 1.1, delay: i * 1.7 };
@@ -288,7 +288,7 @@ export function useMarketingFx(rootRef) {
       const controls = [];
       dots.forEach((d, i) => {
         controls.push(
-          animate(d, { backgroundColor: "rgba(99,210,169,1)" }, { duration: 1.2, repeat: Infinity, repeatType: "mirror", delay: i * 0.18, ease: "easeInOut" })
+          animate(d, { backgroundColor: "rgba(62, 207, 142, 1)" }, { duration: 1.2, repeat: Infinity, repeatType: "mirror", delay: i * 0.18, ease: "easeInOut" })
         );
       });
       return () => {

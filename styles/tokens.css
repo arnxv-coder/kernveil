@@ -1,21 +1,22 @@
 /* ============================================================
    Kernveil - Design tokens
-   "Precision instrument" system: deep ink, hairlines, mono
-   metadata, one signal accent. Sharp geometry, quiet surfaces.
+   "Precision instrument" system: neutral graphite ink, bone
+   text, hairlines, mono metadata, one emerald signal accent.
+   Sharp geometry, quiet surfaces.
    ============================================================ */
 
 :root {
   /* --- Color: surfaces & backgrounds ------------------------- */
-  --bg: #08090a;
-  --bg-deep: #040506;
-  --bg-elevated: #0c0e0f;
-  --surface-1: #0f1112;
-  --surface-2: #141718;
-  --surface-3: #1b1f20;
-  --surface-hover: #202526;
-  --inset: #0a0c0d;
-  --overlay: rgba(8, 9, 10, 0.72);
-  --overlay-solid: #08090a;
+  --bg: #0a0a0c;
+  --bg-deep: #060607;
+  --bg-elevated: #101012;
+  --surface-1: #141416;
+  --surface-2: #1a1a1d;
+  --surface-3: #212125;
+  --surface-hover: #29292e;
+  --inset: #0c0c0e;
+  --overlay: rgba(10, 10, 12, 0.72);
+  --overlay-solid: #0a0a0c;
 
   /* --- Color: borders --------------------------------------- */
   --border: rgba(255, 255, 255, 0.075);
@@ -23,17 +24,17 @@
   --border-faint: rgba(255, 255, 255, 0.04);
 
   /* --- Color: text ------------------------------------------- */
-  --text-1: #f2f4f3;
-  --text-2: #a2aaa8;
-  --text-3: #79817f;
-  --text-disabled: #454b4a;
-  --inverse-text: #060807;
+  --text-1: #ececee;
+  --text-2: #b3b6bc;
+  --text-3: #82868e;
+  --text-disabled: #4c5057;
+  --inverse-text: #04120c;
 
   /* --- Color: brand ------------------------------------------ */
-  --teal: #5ce0a8;
-  --teal-bright: #7ff0c3;
-  --teal-dim: rgba(92, 224, 168, 0.1);
-  --teal-glow: rgba(92, 224, 168, 0.3);
+  --accent: #3ecf8e;
+  --accent-bright: #63e6ab;
+  --accent-dim: rgba(62, 207, 142, 0.1);
+  --accent-glow: rgba(62, 207, 142, 0.24);
   --cyan: #57c8e8;
   --cyan-dim: rgba(87, 200, 232, 0.1);
 
