@@ -36,6 +36,14 @@ create table if not exists rate_limits (
   count int not null
 );
 
+-- Who is on which plan. Rows are set by scripts/set-plan.mjs (or directly in
+-- the Neon SQL console); there is no billing integration yet.
+create table if not exists subscribers (
+  email text primary key,
+  plan text not null default 'free',
+  updated_at timestamptz not null default now()
+);
+
 -- Anonymous real-user Web Vitals samples (no cookies, addresses or ids).
 create table if not exists vitals (
   id bigserial primary key,

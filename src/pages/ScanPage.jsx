@@ -106,6 +106,8 @@ export default function ScanPage() {
   // "standard" runs the 11 core checks; "deep" adds subdomain enumeration,
   // the redirect chain, HTTP method probing and a longer exposed-file list.
   const [depth, setDepth] = useState("standard");
+  // The server's weekly deep-scan allowance for this visitor, when known.
+  const [quota, setQuota] = useState(null);
   const resultRef = useRef(null);
   // Guards against double submits (Enter twice) and against a late response
   // from a scan that was reset while it was still running.
@@ -155,6 +157,7 @@ export default function ScanPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (run !== runSeq.current) return; // reset while the request was running
+      if (data.quota) setQuota(data.quota);
       if (!res.ok) {
         if (data.needsCode) setCodeSent(true);
         setFieldError(data.field === "code" ? "code" : data.field === "email" ? "email" : null);
@@ -308,6 +311,14 @@ export default function ScanPage() {
                 : "The 11 core checks, in a few seconds."}
             </span>
           </div>
+          {quota && depth === "deep" && (
+            <p className="scan-quota" data-empty={quota.remaining <= 0}>
+              {quota.remaining > 0
+                ? `Deep scans this week: ${quota.remaining} of ${quota.limit} left (${quota.planName} plan).`
+                : `No deep scans left this week on the ${quota.planName} plan.`}{" "}
+              <a href="/#pricing">See plans</a>
+            </p>
+          )}
           <div className="scan-trap" aria-hidden="true">
             <label htmlFor="scan-website">Website</label>
             <input

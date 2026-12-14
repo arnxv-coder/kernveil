@@ -69,6 +69,15 @@ const STEPS = [
   },
 ];
 
+// Kept in sync with api/_lib/plans.js - the server is the source of truth for
+// the actual allowance; this list is only what the page shows.
+const PLANS = [
+  { id: "free", name: "Free", price: 0, deep: 2 },
+  { id: "essential", name: "Essential", price: 299, deep: 7, featured: true },
+  { id: "premium", name: "Premium", price: 399, deep: 25 },
+  { id: "elite", name: "Elite", price: 499, deep: 50 },
+];
+
 /* ============================================================
    MarketingPage
    ============================================================ */
@@ -170,6 +179,7 @@ export default function MarketingPage() {
           <nav className="nav-desktop" aria-label="Primary">
             <a href="#how-it-works" className="nav-link">How it works</a>
             <a href="#example-finding" className="nav-link">Example report</a>
+            <a href="#pricing" className="nav-link">Pricing</a>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
           </nav>
 
@@ -198,6 +208,7 @@ export default function MarketingPage() {
           <nav className="mobile-menu-nav" aria-label="Mobile">
             <a href="#how-it-works" className="mm-link" onClick={() => setMobileOpen(false)}>How it works</a>
             <a href="#example-finding" className="mm-link" onClick={() => setMobileOpen(false)}>Example report</a>
+            <a href="#pricing" className="mm-link" onClick={() => setMobileOpen(false)}>Pricing</a>
             <Link className="mm-link" to="/demo-entry" onClick={() => setMobileOpen(false)}>Demo</Link>
           </nav>
           <div className="mobile-menu-actions">
@@ -450,6 +461,49 @@ export default function MarketingPage() {
           </div>
         </section>
 
+        {/* ============ PRICING ============ */}
+        <section className="pricing" id="pricing" aria-labelledby="pricing-title">
+          <div className="container">
+            <div className="section-head" data-reveal>
+              <span className="eyebrow">Plans</span>
+              <h2 className="section-title" id="pricing-title">
+                Deep scans, metered honestly.
+              </h2>
+              <p className="section-lede">
+                Every plan runs the same scanner. The standard scan stays free and unlimited;
+                deep scans are the expensive ones, so they are metered per week.
+              </p>
+            </div>
+
+            <div className="plan-grid" data-reveal>
+              {PLANS.map((p) => (
+                <article className={`plan-card${p.featured ? " is-featured" : ""}`} key={p.id}>
+                  <header className="plan-head">
+                    <h3 className="plan-name">{p.name}</h3>
+                    {p.featured && <span className="plan-tag">Most popular</span>}
+                  </header>
+                  <p className="plan-price">
+                    <span className="plan-amount">{p.price === 0 ? "₹0" : `₹${p.price}`}</span>
+                    <span className="plan-period">{p.price === 0 ? "forever" : "/ month"}</span>
+                  </p>
+                  <ul className="plan-list">
+                    <li><strong>{p.deep}</strong> deep scans per week</li>
+                    <li>Unlimited standard scans</li>
+                    <li>Full report by email</li>
+                  </ul>
+                  <Link className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`} to="/scan">
+                    Start scanning
+                  </Link>
+                </article>
+              ))}
+            </div>
+
+            <p className="plan-note mono" data-reveal>
+              Prices in INR. Deep-scan allowances reset every 7 days. Upgrades are arranged by email for now.
+            </p>
+          </div>
+        </section>
+
         {/* ============ FINAL CTA ============ */}
         <section className="final-cta" id="cta">
           <div className="grain" aria-hidden="true"></div>
@@ -490,6 +544,7 @@ export default function MarketingPage() {
             <a href="#how-it-works">How it works</a>
             <a href="#example-finding">Example report</a>
             <a href="#safeguards">Safeguards</a>
+            <a href="#pricing">Pricing</a>
             <Link to="/scan">Free scan</Link>
           </nav>
 

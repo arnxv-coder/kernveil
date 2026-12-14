@@ -6,7 +6,7 @@ vi.mock("../api/_lib/db.js", () => ({
 }));
 
 import { query } from "../api/_lib/db.js";
-import { hitLimit, listScans, saveScan, saveVital } from "../api/_lib/store.js";
+import { getPlan, hitLimit, listScans, saveScan, saveVital, setPlan } from "../api/_lib/store.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -18,7 +18,7 @@ describe("hitLimit", () => {
 
     const result = await hitLimit("scan:ip:1.2.3.4", 3, 3600_000);
 
-    expect(result).toEqual({ blocked: false, retryMins: 0 });
+    expect(result).toEqual({ blocked: false, retryMins: 0, count: 2, max: 3 });
     expect(query).toHaveBeenCalledOnce();
     const [sql, params] = query.mock.calls[0];
     // One atomic upsert keeps the counter correct across instances.
@@ -79,5 +79,34 @@ describe("saveVital", () => {
     const [sql, params] = query.mock.calls[0];
     expect(sql).toContain("insert into vitals");
     expect(params).toEqual(["LCP", 1234.5, "/scan", "mobile"]);
+  });
+});
+
+describe("getPlan", () => {
+  it("returns the stored plan for an address", async () => {
+    query.mockResolvedValue([{ plan: "premium" }]);
+
+    await expect(getPlan("a@example.com")).resolves.toBe("premium");
+
+    const [sql, params] = query.mock.calls[0];
+    expect(sql).toContain("from subscribers");
+    expect(params).toEqual(["a@example.com"]);
+  });
+
+  it("returns null when the address has no plan", async () => {
+    query.mockResolvedValue([]);
+    await expect(getPlan("b@example.com")).resolves.toBeNull();
+  });
+});
+
+describe("setPlan", () => {
+  it("upserts the plan for an address", async () => {
+    query.mockResolvedValue([{ email: "a@example.com", plan: "elite" }]);
+
+    await expect(setPlan("a@example.com", "elite")).resolves.toEqual({ email: "a@example.com", plan: "elite" });
+
+    const [sql, params] = query.mock.calls[0];
+    expect(sql).toContain("on conflict (email) do update");
+    expect(params).toEqual(["a@example.com", "elite"]);
   });
 });

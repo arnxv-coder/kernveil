@@ -76,9 +76,38 @@ export async function hitLimit(key, max, windowMs) {
   );
   const row = rows[0] || { count: 1, window_start: new Date() };
   const start = row.window_start instanceof Date ? row.window_start.getTime() : Date.parse(row.window_start);
-  const blocked = Number(row.count) > max;
+  const count = Number(row.count) || 1;
+  const blocked = count > max;
   const retryMins = blocked ? Math.max(1, Math.ceil((start + windowMs - Date.now()) / 60000)) : 0;
-  return { blocked, retryMins };
+  return { blocked, retryMins, count, max };
+}
+
+/** The plan attached to a subscriber email, or null when there is none. */
+export async function getPlan(email) {
+  if (!hasDb()) return null;
+  const rows = await query(`select plan from subscribers where email = $1`, [email]);
+  return rows[0] ? rows[0].plan : null;
+}
+
+/** Creates or changes a subscriber's plan. Used by scripts/set-plan.mjs. */
+export async function setPlan(email, plan) {
+  if (!hasDb()) return null;
+  const rows = await query(
+    `insert into subscribers (email, plan, updated_at)
+     values ($1, $2, now())
+     on conflict (email) do update set plan = excluded.plan, updated_at = now()
+     returning email, plan`,
+    [email, plan]
+  );
+  return rows[0] || null;
+}
+
+export async function listSubscribers(limit = 100, offset = 0) {
+  if (!hasDb()) return [];
+  return query(
+    `select email, plan, updated_at from subscribers order by updated_at desc limit $1 offset $2`,
+    [limit, offset]
+  );
 }
 
 /** One anonymous Web Vitals sample. */

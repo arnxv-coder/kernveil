@@ -167,6 +167,36 @@ Rate limiting is best-effort. With `DATABASE_URL` set, the hourly limits are sha
 buckets in Postgres, so they hold across instances; without it they are in-memory and
 reset on cold start. The scanner's per-IP in-flight cap is always per-instance.
 
+### Deep scans and plans
+
+`POST /api/scan` also accepts `"depth": "deep"`. A deep scan adds subdomain exposure
+(12 common names, sensitive ones probed behind the same private-address guard),
+the redirect chain, HTTP method/stack disclosure, and 13 more exposed-file paths.
+
+Deep scans are metered per 7 days because they cost roughly twice a standard scan:
+
+| Plan | Price (INR) | Deep scans / week |
+| --- | --- | --- |
+| Free | 0 | 2 |
+| Essential | 299 | 7 |
+| Premium | 399 | 25 |
+| Elite | 499 | 50 |
+
+The allowance belongs to the identity behind the scan: a verified email address when
+there is one, otherwise the network. With no database everyone is on Free.
+
+Plans live in the `subscribers` table and are assigned with:
+
+```
+node scripts/set-plan.mjs you@example.com premium
+```
+
+There is no payment integration yet. Collecting money (Razorpay or similar) and
+flipping the plan automatically is the remaining piece.
+
+Deep responses include `quota: { plan, planName, limit, used, remaining, resetsInMins }`,
+and an exhausted allowance answers `429` with `code: "DEEP_QUOTA"`.
+
 ### Saved scans and the admin page
 
 When `DATABASE_URL` is set (Vercel Postgres / Neon), every verified scan is saved with

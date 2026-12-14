@@ -4,6 +4,7 @@
 
    POST { host }                     -> redacted preview (score + issue count)
    POST { host, depth: "deep" }     -> same, with the extra deep-scan checks
+                                        (metered per week by plan)
    POST { host, email, code }        -> verified; report emailed to the visitor
                                         and the lead is emailed to the owner
 
@@ -29,8 +30,10 @@ import { validateEmail } from "./_lib/emailGuard.js";
 import { send } from "./_lib/mailer.js";
 import { checkToken, tokenFromCookie, cookieHeader } from "./_lib/verifyToken.js";
 import { hasDb } from "./_lib/db.js";
-import { hitLimit, saveLead, saveScan } from "./_lib/store.js";
+import { getPlan, hitLimit, saveLead, saveScan } from "./_lib/store.js";
 import { maskEmail } from "./_lib/logSafe.js";
+import { PLANS, deepLimitFor, planFor } from "./_lib/plans.js";
+import { takeDeepQuota } from "./_lib/deepQuota.js";
 
 const WINDOW_MS = 60 * 60 * 1000;
 // The verification cookie lives as long as the code it carries.
@@ -205,6 +208,39 @@ export default async function handler(req, res) {
     });
   }
 
+  // Deep scans are metered per week: 2 on the free plan, more on paid plans.
+  // The identity is the verified email when there is one, otherwise the
+  // network. With no database everyone is on the free plan.
+  let quota = null;
+  if (depth === "deep") {
+    const identity = verifiedEmail ? `email:${verifiedEmail}` : `ip:${clientKey(req)}`;
+    let planId = "free";
+    if (verifiedEmail && hasDb()) {
+      try {
+        planId = planFor(await getPlan(verifiedEmail));
+      } catch (e) {
+        console.warn(`[scan] plan lookup failed: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+      }
+    }
+    const limit = deepLimitFor(planId);
+    const used = await takeDeepQuota(`deep:${identity}`, limit);
+    quota = {
+      plan: planId,
+      planName: PLANS[planId].name,
+      limit,
+      used: used.count,
+      remaining: Math.max(0, limit - used.count),
+      resetsInMins: used.retryMins,
+    };
+    if (used.blocked) {
+      return res.status(429).json({
+        error: `Deep scan limit reached (${limit} per week on ${PLANS[planId].name}). Upgrade your plan or try again in ${used.retryMins} minutes.`,
+        code: "DEEP_QUOTA",
+        quota,
+      });
+    }
+  }
+
   if (inFlight >= MAX_IN_FLIGHT) {
     res.setHeader("Retry-After", "10");
     return res.status(503).json({ error: "The scanner is busy right now. Try again in a moment." });
@@ -220,6 +256,7 @@ export default async function handler(req, res) {
         preview: toPreview(result),
         report: null,
         message: "That domain has no public DNS records, so there is nothing to scan.",
+        ...(quota ? { quota } : {}),
       });
     }
 
@@ -228,6 +265,7 @@ export default async function handler(req, res) {
         preview: toPreview(result),
         report: null,
         gated: true,
+        ...(quota ? { quota } : {}),
       });
     }
 
@@ -307,6 +345,7 @@ export default async function handler(req, res) {
       leadCaptured: true,
       notified: notify.sent,
       saved: Boolean(scanId),
+      ...(quota ? { quota } : {}),
     });
   } catch (err) {
     const message = String(err && err.message ? err.message : err).slice(0, 200);

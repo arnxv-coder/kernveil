@@ -269,6 +269,23 @@
   color: var(--text-3);
 }
 
+.scan-quota {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.scan-quota[data-empty="true"] {
+  color: var(--sev-high, #e0646e);
+}
+
+.scan-quota a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
 .scan-hint {
   margin: 0.7rem 0 0;
   font-family: var(--font-mono);
