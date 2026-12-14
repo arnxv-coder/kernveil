@@ -177,7 +177,6 @@ samp,
   width: 5px;
   height: 5px;
   background: var(--accent);
-  box-shadow: 0 0 10px var(--accent-glow);
   flex-shrink: 0;
 }
 
@@ -194,11 +193,6 @@ samp,
 .eyebrow.neutral::before {
   background: var(--slate);
   box-shadow: none;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.75); }
 }
 
 .section-title {
@@ -410,7 +404,6 @@ samp,
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  animation: pulse-dot 2.6s var(--ease-inout) infinite;
 }
 
 /* ============================================================

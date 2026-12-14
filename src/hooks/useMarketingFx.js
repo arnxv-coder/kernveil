@@ -34,23 +34,45 @@ export function useMarketingFx(rootRef) {
     }
 
     /* ---------- 1. Hero entrance timeline ---------- */
+    // The headline lands first and holds; everything else follows after it.
     function heroIntro() {
       gsap
         .timeline({ delay: 0.15 })
         .fromTo(
-          "[data-hero-copy] [data-reveal], [data-hero-sub], [data-hero-cta], [data-hero-note], .hero-console, .hero-ledger",
-          { opacity: 0, y: 24, filter: "blur(8px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, ease: "power3.out", stagger: 0.09 },
+          "[data-hero-copy] .hero-title .line",
+          { yPercent: 34, opacity: 0, rotate: 0.001 },
+          { yPercent: 0, opacity: 1, duration: 1.1, ease: "power4.out", stagger: 0.14, clearProps: "transform" },
           0
         )
         .fromTo(
-          "[data-hero-copy] .hero-title .line",
-          { yPercent: 34, opacity: 0, rotate: 0.001 },
-          { yPercent: 0, opacity: 1, duration: 1.05, ease: "power4.out", stagger: 0.13, clearProps: "transform" },
-          0.05
-        );
+          "[data-hero-sub], [data-hero-cta], [data-hero-note], .hero-console, .hero-ledger",
+          { opacity: 0, y: 24, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, ease: "power3.out", stagger: 0.1 },
+          0.55
+        )
+        .fromTo(".hero-bg", { opacity: 0 }, { opacity: 0.85, duration: 0.8, ease: "power1.out" }, 0.4);
+    }
 
-      gsap.fromTo(".hero-bg", { opacity: 0 }, { opacity: 0.85, duration: 0.8, ease: "power1.out", delay: 0.55 });
+    /* ---------- 1b. Hero pointer parallax (depth, x-axis only) ---------- */
+    function heroParallax() {
+      if (!finePointer) return () => {};
+      const hero = root.querySelector(".hero");
+      if (!hero) return () => {};
+      const targets = [
+        [root.querySelector(".hero-grid"), 16],
+        [root.querySelector(".hero-console"), -8],
+      ]
+        .filter(([el]) => el)
+        .map(([el, depth]) => ({ x: gsap.quickTo(el, "x", { duration: 0.6, ease: "power2.out" }), depth }));
+      if (!targets.length) return () => {};
+
+      const onMove = (e) => {
+        const r = hero.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        targets.forEach((t) => t.x(nx * t.depth));
+      };
+      hero.addEventListener("pointermove", onMove);
+      return () => hero.removeEventListener("pointermove", onMove);
     }
 
     /* ---------- 2. Scroll choreography ---------- */
@@ -100,11 +122,13 @@ export function useMarketingFx(rootRef) {
       heroIntro();
       scrollFX();
     }, root);
+    const disposeParallax = heroParallax();
 
     requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
       disposeHeader && disposeHeader();
+      disposeParallax();
       ctx.revert();
     };
   }, [rootRef]);

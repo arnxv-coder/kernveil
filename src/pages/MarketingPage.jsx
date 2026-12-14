@@ -100,7 +100,6 @@ export default function MarketingPage() {
           <div className="header-actions">
             <Link className="btn btn-primary btn-sm" to="/scan">
               Free scan
-              <ArrowIcon />
             </Link>
             <button
               className="mobile-toggle"
@@ -128,7 +127,6 @@ export default function MarketingPage() {
           <div className="mobile-menu-actions">
             <Link className="btn btn-primary" to="/scan" onClick={() => setMobileOpen(false)}>
               Check if your site is secure
-              <ArrowIcon />
             </Link>
           </div>
         </div>
@@ -140,13 +138,11 @@ export default function MarketingPage() {
           <div className="hero-bg" data-hero-bg aria-hidden="true">
             <div className="hero-grid" aria-hidden="true"></div>
             <div className="hero-scanline" aria-hidden="true"></div>
+            <div className="grain" aria-hidden="true"></div>
           </div>
 
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
-              <span className="eyebrow" data-reveal>
-                Free website security check
-              </span>
               <h1 className="hero-title">
                 <span className="line" data-hero-line>See what your website exposes.</span>
                 <span className="line line-accent" data-hero-line>Fix what matters first.</span>
@@ -170,7 +166,7 @@ export default function MarketingPage() {
               </p>
               <ul className="hero-meta mono">
                 <li>Live DNS + HTTP</li>
-                <li>No account</li>
+                <li>Evidence per check</li>
                 <li>Plain-English report</li>
               </ul>
             </div>
@@ -329,7 +325,7 @@ export default function MarketingPage() {
 
         {/* ============ FINAL CTA ============ */}
         <section className="final-cta" id="cta">
-          <div className="final-cta-glow" aria-hidden="true"></div>
+          <div className="grain" aria-hidden="true"></div>
           <div className="container">
             <div className="final-cta-inner" data-reveal>
               <h2 className="final-cta-title">Know what matters before it becomes a problem.</h2>
