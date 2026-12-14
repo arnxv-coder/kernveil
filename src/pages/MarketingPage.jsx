@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { flushSync } from "react-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 
@@ -83,6 +84,7 @@ const PLANS = [
    ============================================================ */
 export default function MarketingPage() {
   const rootRef = useRef(null);
+  const navigate = useNavigate();
   const [modalKey, setModalKey] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -164,6 +166,17 @@ export default function MarketingPage() {
 
   const lastFocus = useRef(null);
 
+  // Continuity instead of a hard cut: the hero button becomes the scan
+  // heading (both carry view-transition-name: scan-cta). Falls back to a
+  // normal navigation where the View Transition API is unavailable.
+  function smoothScan(e) {
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    document.startViewTransition(() => {
+      flushSync(() => navigate("/scan"));
+    });
+  }
+
   return (
     <div ref={rootRef} className="marketing-page">
       <a className="skip-link" href="#main">Skip to content</a>
@@ -240,7 +253,7 @@ export default function MarketingPage() {
                 and tells you what to fix first.
               </p>
               <div className="hero-cta" data-hero-cta>
-                <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic>
+                <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic viewTransition onClick={smoothScan}>
                   Check if your site is secure
                   <ArrowIcon />
                 </Link>
