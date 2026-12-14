@@ -13,6 +13,10 @@ const USER_AGENT = "Kernveil-Scanner/1.0 (+https://kernveil.vercel.app)";
 const HTTP_TIMEOUT_MS = 6000;
 const DNS_TIMEOUT_MS = 4000;
 const OVERALL_DEADLINE_MS = 9000;
+// A deep scan runs roughly twice the checks (subdomain enumeration, redirect
+// chain, HTTP methods, a longer exposed-file list), so it gets its own budget.
+// The /api/scan function allows 30s on Vercel; this stays comfortably under it.
+const DEEP_DEADLINE_MS = 22000;
 
 /* ---------- host normalisation ---------- */
 
@@ -797,13 +801,32 @@ async function probeForFile(host, targetPath, baseline, rootFingerprint) {
   };
 }
 
-async function checkExposedFiles(host) {
+// Extra paths only probed by a deep scan: credential stores, dumps and
+// debug endpoints that are expensive to check but worth checking thoroughly.
+const DEEP_EXPOSED_PATHS = [
+  { path: "/.env.local", label: "Local environment file", why: "Local env files often hold live credentials." },
+  { path: "/.env.production", label: "Production environment file", why: "A leaked production env exposes live keys." },
+  { path: "/.aws/credentials", label: "AWS credentials", why: "Leaked cloud credentials can be used to take over your account." },
+  { path: "/.ssh/id_rsa", label: "SSH private key", why: "A leaked private key gives shell access to your servers." },
+  { path: "/id_rsa", label: "SSH private key (root)", why: "A leaked private key gives shell access to your servers." },
+  { path: "/config.json", label: "Config file", why: "Stray config files leak API keys and internal endpoints." },
+  { path: "/secrets.json", label: "Secrets file", why: "A file literally named secrets.json must never be public." },
+  { path: "/database.sql", label: "Database dump", why: "A database dump exposes all of your data." },
+  { path: "/dump.sql", label: "Database dump", why: "A database dump exposes all of your data." },
+  { path: "/backup.zip", label: "Backup archive", why: "Archives of the site leak source code and configuration." },
+  { path: "/phpinfo.php", label: "PHP info page", why: "phpinfo leaks server versions, paths and configuration." },
+  { path: "/server-status", label: "Server status page", why: "Apache's status page leaks traffic and internal hostnames." },
+  { path: "/.svn/entries", label: "SVN metadata", why: "Exposed VCS metadata leaks source code and history." },
+];
+
+async function checkExposedFiles(host, depth = "standard") {
   const exposedPaths = [
     { path: "/.env", label: "Environment file", why: "A leaked .env exposes database passwords and API keys." },
     { path: "/.git/config", label: "Git metadata", why: "An exposed .git directory leaks source code and history." },
     { path: "/backup.sql", label: "Database backup", why: "A stray database dump exposes all of your data." },
     { path: "/wp-config.php.bak", label: "WordPress config backup", why: "Backup files of config files leak credentials." },
     { path: "/.DS_Store", label: "macOS directory file", why: "Leaks folder structure and sometimes filenames." },
+    ...(depth === "deep" ? DEEP_EXPOSED_PATHS : []),
   ];
 
   // A path that cannot exist on any real host.
@@ -873,6 +896,227 @@ async function checkExposedFiles(host) {
   };
 }
 
+/* ---------- deep-scan checks (opt-in) ---------- */
+
+// Common service names probed during a deep scan. www and cdn are ordinary;
+// the rest are the ones attackers try first.
+const COMMON_SUBDOMAINS = ["www", "mail", "api", "admin", "dev", "staging", "test", "vpn", "ftp", "cdn", "portal", "dashboard"];
+// Names that should never be publicly reachable without protection.
+const SENSITIVE_SUBDOMAINS = new Set(["admin", "dev", "staging", "test", "portal", "dashboard"]);
+
+/** Splits an Allow header into an upper-case method list. */
+export function parseAllowHeader(value) {
+  return String(value || "")
+    .split(",")
+    .map((m) => m.trim().toUpperCase())
+    .filter(Boolean);
+}
+
+async function checkHttpMethods(host) {
+  const evidence = [];
+  let traceEnabled = false;
+  let disclosure = null;
+
+  try {
+    const res = await timedFetch(`https://${host}/`, { method: "OPTIONS" });
+    evidence.push({ key: "OPTIONS response", value: String(res.status) });
+    const allow = res.headers.get("allow");
+    evidence.push({ key: "Allow", value: allow || "not advertised" });
+    if (parseAllowHeader(allow).includes("TRACE")) traceEnabled = true;
+    const server = res.headers.get("server");
+    const powered = res.headers.get("x-powered-by");
+    if (server) evidence.push({ key: "Server", value: server.slice(0, 120) });
+    if (powered) evidence.push({ key: "X-Powered-By", value: powered.slice(0, 120) });
+    if (server && /\d+\.\d+/.test(server)) disclosure = `The Server banner discloses a version (${server.slice(0, 80)})`;
+    if (powered) disclosure = `X-Powered-By discloses the stack (${powered.slice(0, 80)})`;
+  } catch (err) {
+    evidence.push({ key: "OPTIONS error", value: String(err && err.message ? err.message : err).slice(0, 160) });
+  }
+
+  try {
+    const res = await timedFetch(`https://${host}/`, { method: "TRACE" });
+    evidence.push({ key: "TRACE response", value: String(res.status) });
+    if (res.status >= 200 && res.status < 300) traceEnabled = true;
+  } catch {
+    evidence.push({ key: "TRACE response", value: "refused" });
+  }
+
+  if (traceEnabled) {
+    return {
+      rule: "http-methods",
+      status: "fail",
+      summary: "The HTTP TRACE method is enabled, which can echo cookies and headers back to an attacker (cross-site tracing).",
+      evidence,
+      weight: 6,
+    };
+  }
+  if (disclosure) {
+    return {
+      rule: "http-methods",
+      status: "warn",
+      summary: `${disclosure}. Hiding it slows down targeted attacks.`,
+      evidence,
+      weight: 2,
+    };
+  }
+  return {
+    rule: "http-methods",
+    status: "pass",
+    summary: "Dangerous HTTP methods are not enabled and the server does not disclose its stack.",
+    evidence,
+    weight: 0,
+  };
+}
+
+async function checkRedirectChain(host) {
+  const chain = [];
+  let url = `http://${host}/`;
+  for (let hop = 0; hop < 5; hop++) {
+    let res;
+    try {
+      res = await timedFetch(url, { method: "GET" });
+    } catch (err) {
+      chain.push({ url, status: "error", location: String(err && err.message ? err.message : err).slice(0, 120) });
+      break;
+    }
+    const location = res.headers.get("location");
+    chain.push({ url, status: res.status, location: location || null });
+    if (res.status >= 300 && res.status < 400 && location) {
+      try {
+        url = new URL(location, url).toString();
+      } catch {
+        break;
+      }
+    } else break;
+  }
+
+  const evidence = chain.map((c, i) => ({
+    key: `Hop ${i + 1}`,
+    value: `${c.url} -> ${c.status}${c.location ? ` (${c.location})` : ""}`,
+  }));
+
+  const finalUrl = url;
+  let finalHost = host;
+  try {
+    finalHost = new URL(finalUrl).hostname;
+  } catch {
+    /* keep the scanned host */
+  }
+
+  if (!finalUrl.startsWith("https://")) {
+    return {
+      rule: "redirect-chain",
+      status: "fail",
+      summary: "The redirect chain never reaches HTTPS, so visitors stay on an unencrypted connection.",
+      evidence,
+      weight: 5,
+    };
+  }
+  const downgrade = chain.slice(1).find((c) => String(c.url).startsWith("http://"));
+  if (downgrade) {
+    return {
+      rule: "redirect-chain",
+      status: "fail",
+      summary: "A redirect sends visitors back to plain HTTP in the middle of the chain.",
+      evidence,
+      weight: 5,
+    };
+  }
+  const bareFinal = finalHost.replace(/^www\./, "");
+  if (bareFinal !== host) {
+    return {
+      rule: "redirect-chain",
+      status: "warn",
+      summary: `Redirects end at a different hostname (${finalHost}), so cookies and HSTS may not carry over.`,
+      evidence,
+      weight: 3,
+    };
+  }
+  if (chain.length > 2) {
+    return {
+      rule: "redirect-chain",
+      status: "warn",
+      summary: `${chain.length} hops before reaching the final page - each one costs a round trip.`,
+      evidence,
+      weight: 1,
+    };
+  }
+  return {
+    rule: "redirect-chain",
+    status: "pass",
+    summary: "Redirects go straight to HTTPS on the same host.",
+    evidence,
+    weight: 0,
+  };
+}
+
+async function checkSubdomains(host) {
+  const found = [];
+  await Promise.all(
+    COMMON_SUBDOMAINS.map(async (label) => {
+      const name = `${label}.${host}`;
+      const res = await dohQuery("A", name).catch(() => ({}));
+      const addresses = (res.Answer || []).filter((r) => r.type === 1).map((r) => r.data);
+      if (addresses.length) found.push({ label, name, addresses });
+    })
+  );
+  found.sort((a, b) => COMMON_SUBDOMAINS.indexOf(a.label) - COMMON_SUBDOMAINS.indexOf(b.label));
+
+  // Probe only the sensitive names, and only after the same public-address
+  // guard the main scan uses - a subdomain must never point us at a private IP.
+  const sensitive = found.filter((f) => SENSITIVE_SUBDOMAINS.has(f.label)).slice(0, 4);
+  const probes = await Promise.all(
+    sensitive.map(async (f) => {
+      const dns = await resolvePublicHost(f.name);
+      if (dns.blocked) return { ...f, probe: "resolves to a private address - not probed" };
+      if (!dns.addresses.length) return { ...f, probe: "no public address" };
+      try {
+        const res = await timedFetch(`https://${f.name}/`);
+        return { ...f, probe: `answered HTTP ${res.status}`, httpStatus: res.status };
+      } catch {
+        return { ...f, probe: "no HTTPS answer" };
+      }
+    })
+  );
+
+  const evidence = found.map((f) => ({
+    key: f.name,
+    value: `resolves (${f.addresses.slice(0, 3).join(", ")})`,
+  }));
+  for (const p of probes) evidence.push({ key: `Probe ${p.name}`, value: p.probe });
+
+  const open = probes.filter((p) => p.httpStatus === 200);
+  if (open.length) {
+    return {
+      rule: "subdomains",
+      status: "fail",
+      summary: `Sensitive subdomains answer publicly without a login: ${open.map((p) => p.name).join(", ")}.`,
+      evidence,
+      weight: 8,
+    };
+  }
+  const silent = probes.filter((p) => !p.httpStatus);
+  if (silent.length) {
+    return {
+      rule: "subdomains",
+      status: "warn",
+      summary: `${silent.map((p) => p.name).join(", ")} resolve${silent.length === 1 ? "s" : ""} in DNS but did not answer over HTTPS - confirm ${silent.length === 1 ? "it is" : "they are"} intentional.`,
+      evidence,
+      weight: 3,
+    };
+  }
+  const protectedOnes = probes.filter((p) => p.httpStatus === 401 || p.httpStatus === 403);
+  return {
+    rule: "subdomains",
+    status: "pass",
+    summary: found.length
+      ? `No sensitive subdomain is openly reachable (${found.length} of ${COMMON_SUBDOMAINS.length} common names resolve${protectedOnes.length ? "; admin-style names require auth" : ""}).`
+      : `None of the ${COMMON_SUBDOMAINS.length} common subdomain names resolve.`,
+    evidence,
+    weight: 0,
+  };
+}
+
 /* ---------- orchestration ---------- */
 
 const RULE_TITLES = {
@@ -887,6 +1131,9 @@ const RULE_TITLES = {
   mx: "Mail routing (MX)",
   "security-txt": "security.txt",
   "exposed-files": "Exposed sensitive files",
+  "http-methods": "HTTP methods & stack disclosure",
+  "redirect-chain": "Redirect chain",
+  subdomains: "Subdomain exposure",
 };
 
 const FIXES = {
@@ -901,10 +1148,13 @@ const FIXES = {
   mx: "Point MX records at mail hosts that still exist, and remove or publish a null MX for lapsed services.",
   "security-txt": "Publish /.well-known/security.txt with a Contact line so researchers know how to report issues.",
   "exposed-files": "Remove or block these files at the web server and rotate any credentials that were exposed.",
+  "http-methods": "Disable TRACE at the web server or CDN and strip version banners from Server and X-Powered-By.",
+  "redirect-chain": "Redirect HTTP straight to HTTPS on the canonical hostname in one hop, and keep HSTS on the final host.",
+  subdomains: "Retire unused subdomains, and put authentication in front of admin, dev, staging and portal names.",
 };
 
 /** Caps a single check so one slow host can never stall the whole scan. */
-function withDeadline(promise, rule) {
+function withDeadline(promise, rule, deadlineMs = OVERALL_DEADLINE_MS) {
   let timer;
   const timeout = new Promise((resolve) => {
     timer = setTimeout(
@@ -916,13 +1166,15 @@ function withDeadline(promise, rule) {
           evidence: [],
           weight: 0,
         }),
-      OVERALL_DEADLINE_MS
+      deadlineMs
     );
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-export async function scanHost(rawHost) {
+export async function scanHost(rawHost, options = {}) {
+  const depth = options.depth === "deep" ? "deep" : "standard";
+  const deadline = depth === "deep" ? DEEP_DEADLINE_MS : OVERALL_DEADLINE_MS;
   const host = normalizeHost(rawHost);
 
   const dns = await resolvePublicHost(host);
@@ -932,6 +1184,7 @@ export async function scanHost(rawHost) {
   if (!dns.addresses.length) {
     return {
       host,
+      depth,
       scannedAt: new Date().toISOString(),
       dnsOk: false,
       checks: [],
@@ -941,19 +1194,26 @@ export async function scanHost(rawHost) {
     };
   }
 
-  const checks = await Promise.all([
-    withDeadline(checkHttps(host), "https-enforced"),
-    withDeadline(checkTlsCertificate(host), "tls-certificate"),
-    withDeadline(checkSecurityHeaders(host), "security-headers"),
-    withDeadline(checkSpf(host), "spf"),
-    withDeadline(checkDkim(host), "dkim"),
-    withDeadline(checkDmarc(host), "dmarc"),
-    withDeadline(checkDnssec(host), "dnssec"),
-    withDeadline(checkCaa(host), "caa"),
-    withDeadline(checkMx(host), "mx"),
-    withDeadline(checkSecurityTxt(host), "security-txt"),
-    withDeadline(checkExposedFiles(host), "exposed-files"),
-  ]);
+  const standardChecks = [
+    withDeadline(checkHttps(host), "https-enforced", deadline),
+    withDeadline(checkTlsCertificate(host), "tls-certificate", deadline),
+    withDeadline(checkSecurityHeaders(host), "security-headers", deadline),
+    withDeadline(checkSpf(host), "spf", deadline),
+    withDeadline(checkDkim(host), "dkim", deadline),
+    withDeadline(checkDmarc(host), "dmarc", deadline),
+    withDeadline(checkDnssec(host), "dnssec", deadline),
+    withDeadline(checkCaa(host), "caa", deadline),
+    withDeadline(checkMx(host), "mx", deadline),
+    withDeadline(checkSecurityTxt(host), "security-txt", deadline),
+    withDeadline(checkExposedFiles(host, depth), "exposed-files", deadline),
+  ];
+  const deepChecks = [
+    withDeadline(checkHttpMethods(host), "http-methods", deadline),
+    withDeadline(checkRedirectChain(host), "redirect-chain", deadline),
+    withDeadline(checkSubdomains(host), "subdomains", deadline),
+  ];
+
+  const checks = await Promise.all(depth === "deep" ? [...standardChecks, ...deepChecks] : standardChecks);
 
   const scored = checks.map((c) => ({
     rule: c.rule,
@@ -980,6 +1240,7 @@ export async function scanHost(rawHost) {
 
   return {
     host,
+    depth,
     scannedAt: new Date().toISOString(),
     dnsOk: true,
     addresses: dns.addresses.slice(0, 3),
@@ -993,10 +1254,11 @@ export async function scanHost(rawHost) {
 /** Reduced payload shown before the visitor submits an email address. */
 export function toPreview(result) {
   if (!result || !result.dnsOk) {
-    return { host: result?.host, resolvable: false, score: null, grade: null, totals: null };
+    return { host: result?.host, depth: result?.depth || "standard", resolvable: false, score: null, grade: null, totals: null };
   }
   return {
     host: result.host,
+    depth: result.depth || "standard",
     resolvable: true,
     score: result.score,
     grade: result.grade,

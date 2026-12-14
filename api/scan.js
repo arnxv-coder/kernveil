@@ -3,6 +3,7 @@
    Public domain scanner.
 
    POST { host }                     -> redacted preview (score + issue count)
+   POST { host, depth: "deep" }     -> same, with the extra deep-scan checks
    POST { host, email, code }        -> verified; report emailed to the visitor
                                         and the lead is emailed to the owner
 
@@ -152,17 +153,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Use POST." });
   }
 
-  const key = `scan:ip:${clientKey(req)}`;
-  if (await overLimit(key)) {
-    return res.status(429).json({
-      error: "Too many scans from this network. Try again later, or email us and we will run it for you.",
-    });
-  }
-
   let host;
   let email;
   let code;
   let ref = "";
+  let depth = "standard";
   try {
     const raw = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     // Honeypot: this field is hidden from people, so anything in it is a bot.
@@ -170,6 +165,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Malformed request." });
     }
     host = raw.host;
+    // Deep is the only alternative; anything else falls back to standard.
+    depth = raw.depth === "deep" ? "deep" : "standard";
     email = typeof raw.email === "string" ? raw.email.trim().toLowerCase() : "";
     code = typeof raw.code === "string" ? raw.code.trim() : "";
     // Campaign source from the bio link (?ref=ig). Cosmetic, so sanitize
@@ -177,6 +174,15 @@ export default async function handler(req, res) {
     ref = typeof raw.ref === "string" ? raw.ref.trim().toLowerCase().slice(0, 32).replace(/[^a-z0-9_-]/g, "") : "";
   } catch {
     return res.status(400).json({ error: "Malformed request." });
+  }
+
+  // A deep scan runs roughly twice the checks and probes many more paths, so
+  // it gets a tighter network budget than a standard scan.
+  const ipMax = depth === "deep" ? Math.max(4, Math.floor(MAX_PER_WINDOW / 3)) : MAX_PER_WINDOW;
+  if (await overLimit(`scan:ip:${clientKey(req)}`, ipMax)) {
+    return res.status(429).json({
+      error: "Too many scans from this network. Try again later, or email us and we will run it for you.",
+    });
   }
 
   // An address alone is not proof of anything. Without a correct code we
@@ -206,7 +212,7 @@ export default async function handler(req, res) {
 
   inFlight += 1;
   try {
-    const result = await scanHost(host);
+    const result = await scanHost(host, { depth });
     const wantsFull = Boolean(verifiedEmail);
 
     if (!result.dnsOk) {
@@ -227,6 +233,7 @@ export default async function handler(req, res) {
 
     const report = {
       host: result.host,
+      depth: result.depth,
       scannedAt: result.scannedAt,
       score: result.score,
       grade: result.grade,

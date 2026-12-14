@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyMx, isBlockedAddress, normalizeHost, parseMx, readCapped, securityTxtLooksValid, toPreview } from "../api/_lib/scanCore.js";
+import { classifyMx, isBlockedAddress, normalizeHost, parseAllowHeader, parseMx, readCapped, securityTxtLooksValid, toPreview } from "../api/_lib/scanCore.js";
 
 describe("normalizeHost", () => {
   it("normalises URLs to a bare lowercase hostname", () => {
@@ -83,6 +83,7 @@ describe("toPreview", () => {
   it("reports an unresolvable host", () => {
     expect(toPreview({ host: "example.com", dnsOk: false })).toEqual({
       host: "example.com",
+      depth: "standard",
       resolvable: false,
       score: null,
       grade: null,
@@ -107,6 +108,7 @@ describe("toPreview", () => {
     });
     expect(preview).toEqual({
       host: "example.com",
+      depth: "standard",
       resolvable: true,
       score: 72,
       grade: "C",
@@ -114,6 +116,30 @@ describe("toPreview", () => {
       issues: 3,
     });
     expect(preview).not.toHaveProperty("checks");
+  });
+
+  it("carries the scan depth through", () => {
+    const preview = toPreview({
+      host: "example.com",
+      depth: "deep",
+      dnsOk: true,
+      score: 90,
+      grade: "A",
+      totals: { fail: 0, warn: 0, pass: 14, unknown: 0 },
+      checks: [{ status: "pass" }],
+    });
+    expect(preview.depth).toBe("deep");
+  });
+});
+
+describe("parseAllowHeader", () => {
+  it("splits and upper-cases the Allow header", () => {
+    expect(parseAllowHeader("GET, post , OPTIONS")).toEqual(["GET", "POST", "OPTIONS"]);
+  });
+
+  it("returns an empty list for a missing header", () => {
+    expect(parseAllowHeader(undefined)).toEqual([]);
+    expect(parseAllowHeader("")).toEqual([]);
   });
 });
 

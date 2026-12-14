@@ -222,6 +222,53 @@
   box-shadow: none;
 }
 
+/* Scan depth toggle: standard vs deep. */
+.scan-depth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 0.7rem;
+}
+
+.scan-depth-opt {
+  height: 30px;
+  padding: 0 0.8rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.scan-depth-opt:hover {
+  color: var(--text-1);
+  border-color: var(--slate);
+}
+
+.scan-depth-opt[data-active="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.scan-depth-opt:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.scan-depth-note {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+
 .scan-hint {
   margin: 0.7rem 0 0;
   font-family: var(--font-mono);

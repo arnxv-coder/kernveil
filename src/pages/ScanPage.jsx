@@ -103,6 +103,9 @@ export default function ScanPage() {
   const [code, setCode] = useState("");
   const [sendingCode, setSendingCode] = useState(false);
   const [fieldError, setFieldError] = useState(null);
+  // "standard" runs the 11 core checks; "deep" adds subdomain enumeration,
+  // the redirect chain, HTTP method probing and a longer exposed-file list.
+  const [depth, setDepth] = useState("standard");
   const resultRef = useRef(null);
   // Guards against double submits (Enter twice) and against a late response
   // from a scan that was reset while it was still running.
@@ -144,6 +147,7 @@ export default function ScanPage() {
         credentials: "same-origin", // carries the signed verification cookie
         body: JSON.stringify({
           host: value,
+          ...(depth === "deep" ? { depth: "deep" } : {}),
           ...(withEmail ? { email: email.trim(), code: code.trim() } : {}),
           ...(getRef() ? { ref: getRef() } : {}),
           ...(trap ? { website: trap } : {}),
@@ -176,7 +180,7 @@ export default function ScanPage() {
       setBusy(false);
       setUnlocking(false);
     }
-  }, [host, email, code, trap]);
+  }, [host, email, code, trap, depth]);
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -279,6 +283,31 @@ export default function ScanPage() {
               {busy && !unlocking ? "Scanning…" : "Scan my domain"}
             </button>
           </div>
+          <div className="scan-depth" role="group" aria-label="Scan depth">
+            <button
+              type="button"
+              className="scan-depth-opt"
+              data-active={depth === "standard"}
+              aria-pressed={depth === "standard"}
+              onClick={() => setDepth("standard")}
+            >
+              Standard
+            </button>
+            <button
+              type="button"
+              className="scan-depth-opt"
+              data-active={depth === "deep"}
+              aria-pressed={depth === "deep"}
+              onClick={() => setDepth("deep")}
+            >
+              Deep scan
+            </button>
+            <span className="scan-depth-note">
+              {depth === "deep"
+                ? "Adds subdomain, redirect and HTTP-method checks, plus 13 more exposed-file paths. Takes longer."
+                : "The 11 core checks, in a few seconds."}
+            </span>
+          </div>
           <div className="scan-trap" aria-hidden="true">
             <label htmlFor="scan-website">Website</label>
             <input
@@ -356,7 +385,7 @@ export default function ScanPage() {
                   </span>
                   <div className="scan-score-meta">
                     <strong>{preview.host}</strong>
-                    <span>{gradeWord(preview.grade)} — {preview.score}/100</span>
+                    <span>{gradeWord(preview.grade)} — {preview.score}/100{preview.depth === "deep" ? " · Deep scan" : ""}</span>
                   </div>
                 </div>
                 <p className="scan-teaser-line">

@@ -160,7 +160,7 @@ export function buildReportHtml(report) {
   <tr><td style="padding:28px 0 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE};">
       <tr><td style="padding-top:18px;font:400 12px/1.7 -apple-system,Segoe UI,Inter,sans-serif;color:${INK_3};">
-        Scanned ${esc(longDate(scannedAt))}. Results are a point-in-time read of publicly reachable data.<br><br>
+        Scanned ${esc(longDate(scannedAt))}${report.depth === "deep" ? " with a deep scan (subdomains, redirects, HTTP methods, extended file checks)" : ""}. Results are a point-in-time read of publicly reachable data.<br><br>
         TLS is inferred from HTTPS reachability and public certificate logs, so cipher-level detail is not included.
         DKIM is only reported when a key exists on a common selector.<br><br>
         You received this because you requested a scan at kernveil.vercel.app.
@@ -206,7 +206,7 @@ export function buildReportText(report) {
     "",
     "Re-scan: https://kernveil.vercel.app/scan",
     "",
-    `Scanned ${longDate(scannedAt)}.`,
+    `Scanned ${longDate(scannedAt)}${report.depth === "deep" ? " (deep scan)" : ""}.`,
     "TLS is inferred from HTTPS reachability and certificate-transparency logs.",
     "You received this because you requested a scan at kernveil.vercel.app."
   );
