@@ -75,6 +75,57 @@ export function useMarketingFx(rootRef) {
       return () => hero.removeEventListener("pointermove", onMove);
     }
 
+    /* ---------- 1c. Hero console loop (typewriter) ---------- */
+    function heroConsole() {
+      const promptEl = root.querySelector(".hero-console .hero-prompt");
+      const statusEl = root.querySelector(".hero-console .hero-status");
+      if (!promptEl || !statusEl) return () => {};
+
+      const domains = ["yourdomain.com", "acme-retail.com", "api.staging.io"];
+      const timers = [];
+      let disposed = false;
+      let index = 0;
+
+      const later = (fn, ms) => {
+        timers.push(
+          setTimeout(() => {
+            if (!disposed) fn();
+          }, ms)
+        );
+      };
+
+      const next = () => {
+        const domain = domains[index % domains.length];
+        index += 1;
+        const base = "$ kernveil scan ";
+        promptEl.textContent = base;
+        statusEl.textContent = "";
+        let n = 0;
+        const typeChar = () => {
+          n += 1;
+          promptEl.textContent = base + domain.slice(0, n);
+          if (n < domain.length) {
+            later(typeChar, 55);
+          } else {
+            later(() => {
+              statusEl.textContent = "running 11 checks";
+            }, 250);
+            later(() => {
+              statusEl.textContent = "3 findings · report sent";
+            }, 1500);
+            later(next, 4200);
+          }
+        };
+        typeChar();
+      };
+
+      next();
+      return () => {
+        disposed = true;
+        timers.forEach(clearTimeout);
+      };
+    }
+
     /* ---------- 2. Scroll choreography ---------- */
     function scrollFX() {
       gsap.to(".hero-bg", {
@@ -123,12 +174,14 @@ export function useMarketingFx(rootRef) {
       scrollFX();
     }, root);
     const disposeParallax = heroParallax();
+    const disposeConsole = heroConsole();
 
     requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
       disposeHeader && disposeHeader();
       disposeParallax();
+      disposeConsole();
       ctx.revert();
     };
   }, [rootRef]);

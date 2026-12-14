@@ -3,11 +3,44 @@ import { Link, useLocation } from "react-router-dom";
 import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 
+const SAFEGUARDS = [
+  {
+    title: "HTTPS only",
+    note: "Strict transport security on every response. Nothing is served over plain HTTP.",
+    path: "M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z",
+  },
+  {
+    title: "One-time codes",
+    note: "HttpOnly cookie, ten-minute expiry, locked after five wrong attempts.",
+    path: "M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z",
+  },
+  {
+    title: "Rate-limited",
+    note: "Scan and code endpoints are capped per IP and per address.",
+    path: "M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+  },
+  {
+    title: "No tracking",
+    note: "No ad pixels, no third-party analytics. One first-party performance beacon.",
+    path: "M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243",
+  },
+  {
+    title: "Private ranges blocked",
+    note: "The scanner refuses internal addresses before it sends a single request.",
+    path: "M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z",
+  },
+  {
+    title: "Delete on request",
+    note: "Reply to any email and we delete your saved address and scans.",
+    path: "M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75",
+  },
+];
+
 const STEPS = [
   {
     num: "01",
     title: "Scan your website",
-    body: "Enter a domain you own. We run live DNS and HTTP checks against it - nothing is generated or guessed.",
+    body: "Enter a domain you own. We run live DNS and HTTP checks against it. Nothing is generated or guessed.",
     list: [
       { done: true, text: "HTTPS and certificate" },
       { done: true, text: "Security headers" },
@@ -17,7 +50,7 @@ const STEPS = [
   {
     num: "02",
     title: "Understand every finding",
-    body: "Each issue comes with what we found, the exact record behind it, and why it matters - written for a founder, not a pentester.",
+    body: "Each issue comes with what we found, the exact record behind it, and why it matters. Written for a founder, not a pentester.",
     list: [
       { done: true, text: "Plain-English explanation" },
       { done: true, text: "The evidence attached" },
@@ -43,6 +76,49 @@ export default function MarketingPage() {
   const rootRef = useRef(null);
   const [modalKey, setModalKey] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Safeguards strip: edge fades while it scrolls, drag-to-scroll with a mouse.
+  const stripRef = useRef(null);
+  const dragState = useRef(null);
+  const [stripEdges, setStripEdges] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    const update = () => {
+      setStripEdges({
+        left: el.scrollLeft > 2,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro?.disconnect();
+    };
+  }, []);
+
+  const onStripPointerDown = (e) => {
+    const el = stripRef.current;
+    if (!el || e.pointerType === "touch" || el.scrollWidth <= el.clientWidth) return;
+    dragState.current = { startX: e.clientX, startLeft: el.scrollLeft };
+    el.setPointerCapture(e.pointerId);
+  };
+
+  const onStripPointerMove = (e) => {
+    const el = stripRef.current;
+    if (!el || !dragState.current) return;
+    el.classList.add("is-dragging");
+    el.scrollLeft = dragState.current.startLeft - (e.clientX - dragState.current.startX);
+  };
+
+  const endStripDrag = () => {
+    dragState.current = null;
+    stripRef.current?.classList.remove("is-dragging");
+  };
 
   const location = useLocation();
   useEffect(() => {
@@ -148,8 +224,8 @@ export default function MarketingPage() {
                 <span className="line line-accent" data-hero-line>Fix what matters first.</span>
               </h1>
               <p className="hero-sub" data-hero-sub>
-                Kernveil runs real checks against your domain - HTTPS, security headers,
-                email authentication, exposed files - explains each finding in plain English,
+                Kernveil runs real checks against your domain (HTTPS, security headers,
+                email authentication, exposed files), explains each finding in plain English,
                 and tells you what to fix first.
               </p>
               <div className="hero-cta" data-hero-cta>
@@ -173,7 +249,7 @@ export default function MarketingPage() {
 
             <div className="hero-console mono" aria-hidden="true">
               <span className="hero-prompt">$ kernveil scan yourdomain.com</span>
-              <span className="hero-run">running 11 checks<span className="hero-caret"></span></span>
+              <span className="hero-run"><span className="hero-status">running 11 checks</span><span className="hero-caret"></span></span>
             </div>
           </div>
 
@@ -289,7 +365,7 @@ export default function MarketingPage() {
                 <h2 className="scan-promo-title">Run a real scan of your own domain.</h2>
                 <p className="scan-promo-sub">
                   Not a sample report. We check your live domain for the misconfigurations
-                  attackers actually use — missing HTTPS enforcement, absent security headers,
+                  attackers actually use: missing HTTPS enforcement, absent security headers,
                   broken email authentication, and publicly exposed files. It takes a few
                   seconds and needs no account.
                 </p>
@@ -308,17 +384,68 @@ export default function MarketingPage() {
               </div>
               <div className="scan-promo-sample" aria-hidden="true">
                 <div className="term-head">
-                  <span className="term-dot"></span><span className="term-dot"></span><span className="term-dot"></span>
                   <span className="term-title mono">kernveil scan yourdomain.com</span>
+                  <span className="term-meta mono">11 checks</span>
                 </div>
                 <div className="term-body mono">
                   <p><span className="term-ok">ok</span> https + certificate <span className="term-meta">A</span></p>
                   <p><span className="term-ok">ok</span> security headers <span className="term-meta">4 of 6</span></p>
                   <p><span className="term-warn">warn</span> email authentication <span className="term-meta">SPF missing</span></p>
                   <p><span className="term-bad">fail</span> exposed files <span className="term-meta">/.env reachable</span></p>
-                  <p className="term-sum"><span className="term-cursor"></span>3 findings - report sent to your inbox</p>
+                  <p className="term-sum"><span className="term-cursor"></span>3 findings · report sent to your inbox</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ SAFEGUARDS ============ */}
+        <section className="safeguards" id="safeguards" aria-labelledby="safeguards-title">
+          <div className="container">
+            <div className="section-head" data-reveal>
+              <span className="eyebrow">Safeguards</span>
+              <h2 className="section-title" id="safeguards-title">
+                Careful by default,
+                <span className="sg-title-accent">quiet by design.</span>
+              </h2>
+              <p className="section-lede">
+                Kernveil is a security product, so we hold ourselves to the same standard we check
+                for you. Here is what that means in practice. No fine print required.
+              </p>
+            </div>
+
+            <div
+              className={`sg-strip-wrap${stripEdges.left ? " fade-left" : ""}${stripEdges.right ? " fade-right" : ""}`}
+              data-reveal
+            >
+              <ul
+                className="sg-strip"
+                ref={stripRef}
+                tabIndex={0}
+                role="region"
+                aria-label="Security safeguards"
+                onPointerDown={onStripPointerDown}
+                onPointerMove={onStripPointerMove}
+                onPointerUp={endStripDrag}
+                onPointerCancel={endStripDrag}
+              >
+                {SAFEGUARDS.map((item) => (
+                  <li className="sg-chip" key={item.title}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d={item.path} />
+                    </svg>
+                    <span className="sg-chip-title">{item.title}</span>
+                    <span className="sg-chip-note">{item.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="sg-actions" data-reveal>
+              <button className="btn btn-secondary" onClick={(e) => openModal("privacy", e.currentTarget)}>
+                Read the privacy policy
+              </button>
+              <Link className="sg-scan-link" to="/scan">Or run the free scan</Link>
             </div>
           </div>
         </section>
@@ -362,6 +489,7 @@ export default function MarketingPage() {
             <span className="footer-col-title">Product</span>
             <a href="#how-it-works">How it works</a>
             <a href="#example-finding">Example report</a>
+            <a href="#safeguards">Safeguards</a>
             <Link to="/scan">Free scan</Link>
           </nav>
 
@@ -423,12 +551,12 @@ const MODAL_CONTENT = {
   privacy: {
     label: "Privacy",
     title: "Privacy",
-    body: "The demo stores nothing: its data is seeded and lives in your browser. If you run a free scan, we use the email you submit only to send your report and to follow up about that scan - we never sell or share it. Your address and the scan report are stored on our side so we can answer follow-ups; reply to any email we send you to have your address deleted. The verification cookie holds a signed, 10-minute code and nothing else, and there are no tracking cookies. Email delivery is handled by our mail provider.",
+    body: "The demo stores nothing: its data is seeded and lives in your browser. If you run a free scan, we use the email you submit only to send your report and to follow up about that scan. We never sell or share it. Your address and the scan report are stored on our side so we can answer follow-ups; reply to any email we send you to have your address deleted. The verification cookie holds a signed, 10-minute code and nothing else, and there are no tracking cookies. Email delivery is handled by our mail provider.",
   },
   terms: {
     label: "Terms",
     title: "Terms of use",
-    body: "The interactive product preview shows fictional example data for illustration. The free scan is an automated, best-effort check of publicly reachable configuration - it is not a professional security assessment and should not be the basis for a security decision. Only scan domains you own or are authorised to test. Reports are provided as-is, without warranty.",
+    body: "The interactive product preview shows fictional example data for illustration. The free scan is an automated, best-effort check of publicly reachable configuration. It is not a professional security assessment and should not be the basis for a security decision. Only scan domains you own or are authorised to test. Reports are provided as-is, without warranty.",
   },
 };
 

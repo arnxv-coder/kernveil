@@ -11,17 +11,20 @@
    1. Local paper world
    ============================================================ */
 .marketing-page {
-  --paper: #f4f3ef;
-  --paper-2: #ecebe5;
-  --paper-3: #e3e1da;
-  --ink: #17181a;
-  --ink-2: #4e514c;
-  --ink-3: #787c75;
-  --rule: rgba(23, 24, 26, 0.16);
-  --rule-soft: rgba(23, 24, 26, 0.08);
-  --stamp: #b3372a;
-  --signal: #0f7a52;
-  --signal-bright: #12996a;
+  /* One identity across marketing, scan and workspace: a dark vault. */
+  --paper: #0a0b0c;
+  --paper-2: #14171a;
+  --paper-3: #1b1f22;
+  --ink: #eef1f0;
+  --ink-2: #adb4b2;
+  --ink-3: #8f9794;
+  --rule: rgba(238, 241, 240, 0.18);
+  --rule-soft: rgba(238, 241, 240, 0.08);
+  --hairline-light: rgba(255, 255, 255, 0.05);
+  --stamp: #ff6d5e;
+  --signal: #4ade9b;
+  --signal-bright: #7df0bd;
+  --inset: #0e1311;
 
   background: var(--paper);
   color: var(--ink);
@@ -105,12 +108,12 @@
 
 .marketing-page .badge-teal {
   color: var(--signal);
-  border-color: rgba(15, 122, 82, 0.35);
+  border-color: rgba(74, 222, 155, 0.38);
 }
 
 .marketing-page .badge-orange {
   color: var(--stamp);
-  border-color: rgba(179, 55, 42, 0.35);
+  border-color: rgba(255, 109, 94, 0.4);
 }
 
 .marketing-page .badge-ghost {
@@ -131,8 +134,8 @@
 }
 
 .marketing-page .sev-critical { color: var(--stamp); }
-.marketing-page .sev-high { color: #9a5a12; }
-.marketing-page .sev-medium { color: #6b6410; }
+.marketing-page .sev-high { color: #f0a54a; }
+.marketing-page .sev-medium { color: #e3cf5a; }
 .marketing-page .sev-low { color: var(--ink-3); }
 .marketing-page .sev-resolved { color: var(--signal); }
 
@@ -167,8 +170,8 @@
 }
 
 .marketing-page .btn-primary:hover {
-  background: #000;
-  border-color: #000;
+  background: #fff;
+  border-color: #fff;
 }
 
 .marketing-page .btn-secondary {
@@ -199,14 +202,14 @@
   inset-inline: 0;
   top: 0;
   z-index: 50;
-  background: rgba(244, 243, 239, 0.82);
+  background: rgba(11, 12, 13, 0.8);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid transparent;
   transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
 }
 
 .site-header.is-solid {
-  background: rgba(244, 243, 239, 0.94);
+  background: rgba(11, 12, 13, 0.93);
   border-bottom-color: var(--rule);
 }
 
@@ -325,7 +328,7 @@
    ============================================================ */
 .hero {
   position: relative;
-  padding-top: calc(var(--header-h) + clamp(48px, 7vw, 92px));
+  padding-top: calc(var(--header-h) + clamp(72px, 10vw, 132px));
   padding-bottom: 0;
 }
 
@@ -340,7 +343,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(90% 70% at 78% 0%, rgba(255, 255, 255, 0.85), transparent 60%);
+  background:
+    radial-gradient(60% 46% at 50% -8%, rgba(74, 222, 155, 0.14), transparent 70%),
+    radial-gradient(90% 70% at 82% 0%, rgba(74, 222, 155, 0.07), transparent 60%);
 }
 
 .hero-grid {
@@ -359,8 +364,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.4;
-  mix-blend-mode: multiply;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
@@ -370,7 +375,7 @@
   inset-inline: 0;
   top: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(15, 122, 82, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(74, 222, 155, 0.3), transparent);
   animation: hero-scan 9s linear infinite;
 }
 
@@ -443,8 +448,8 @@
   flex-wrap: wrap;
   gap: 0;
   list-style: none;
-  margin: 36px 0 0;
-  padding: 14px 0 0;
+  margin: 44px 0 0;
+  padding: 16px 0 0;
   border-top: 1px solid var(--rule);
   font-size: 0.625rem;
   letter-spacing: 0.14em;
@@ -466,14 +471,14 @@
   justify-content: space-between;
   gap: 16px;
   max-width: 720px;
-  margin-top: 34px;
+  margin-top: 40px;
   padding: 13px 18px;
-  background: var(--ink);
+  background: var(--inset);
   color: #d9e5dd;
   font-size: 0.75rem;
   letter-spacing: 0.02em;
-  border: 1px solid var(--ink);
-  box-shadow: 0 24px 48px -28px rgba(23, 24, 26, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
 }
 
 .hero-prompt {
@@ -505,7 +510,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  margin-top: clamp(32px, 5vw, 56px);
+  margin-top: clamp(48px, 7vw, 80px);
   padding-block: 13px;
   padding-inline: var(--gutter);
   border-top: 1px solid var(--ink);
@@ -551,8 +556,9 @@
 .howitsworks,
 .example-finding,
 .scan-promo,
+.safeguards,
 .final-cta {
-  padding-block: clamp(52px, 7vw, 96px);
+  padding-block: clamp(88px, 11vw, 152px);
   border-top: 1px solid var(--rule);
 }
 
@@ -562,7 +568,7 @@
 
 .section-head {
   max-width: 760px;
-  margin-bottom: clamp(28px, 4vw, 44px);
+  margin-bottom: clamp(40px, 6vw, 72px);
 }
 
 .section-head .eyebrow {
@@ -595,7 +601,7 @@
 }
 
 .section-lede {
-  margin-top: 14px;
+  margin-top: 18px;
   max-width: 56ch;
   font-size: 1rem;
   line-height: 1.55;
@@ -688,9 +694,9 @@
    ============================================================ */
 .ef-card {
   position: relative;
-  background: var(--paper);
-  border: 1px solid var(--ink);
-  box-shadow: 7px 7px 0 rgba(23, 24, 26, 0.07);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--hairline-light), 7px 7px 0 rgba(0, 0, 0, 0.4);
 }
 
 .ef-card::before,
@@ -799,8 +805,8 @@
   display: grid;
   gap: 6px;
   padding: 15px 17px 17px;
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--inset);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #cfd8d2;
   font-size: 0.75rem;
 }
@@ -861,9 +867,10 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: clamp(24px, 4vw, 56px);
-  padding: clamp(26px, 4vw, 52px);
-  background: var(--ink);
+  gap: clamp(32px, 5vw, 72px);
+  padding: clamp(32px, 5vw, 64px);
+  background: #0e1713;
+  border: 1px solid rgba(74, 222, 155, 0.2);
   color: #f3efe7;
   align-items: start;
 }
@@ -921,9 +928,12 @@
 }
 
 .scan-promo-list li::before {
-  content: "✓";
-  color: var(--accent);
-  font-size: 0.75rem;
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: 0.45em;
+  flex: 0 0 auto;
+  background: var(--accent);
 }
 
 .scan-promo-actions {
@@ -960,20 +970,13 @@
 .term-head {
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.term-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-}
-
 .term-title {
-  margin-inline-start: 8px;
   font-size: 0.625rem;
   letter-spacing: 0.06em;
   color: rgba(243, 239, 231, 0.5);
@@ -1068,6 +1071,130 @@
 }
 
 /* ============================================================
+   Safeguards - trust strip with edge fades and drag-to-scroll
+   ============================================================ */
+.sg-title-accent {
+  display: block;
+  color: var(--signal);
+}
+
+.sg-strip-wrap {
+  position: relative;
+}
+
+.sg-strip-wrap::before,
+.sg-strip-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 18px;
+  width: 56px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sg-strip-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--paper), transparent);
+}
+
+.sg-strip-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--paper), transparent);
+}
+
+.sg-strip-wrap.fade-left::before,
+.sg-strip-wrap.fade-right::after {
+  opacity: 1;
+}
+
+.sg-strip {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 2px 2px 18px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+}
+
+.sg-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.sg-strip.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.sg-chip {
+  flex: 0 0 auto;
+  width: min(268px, 78vw);
+  padding: 22px 22px 24px;
+  border: 1px solid var(--rule);
+  background: var(--paper-3);
+  box-shadow: inset 0 1px 0 var(--hairline-light);
+  transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.sg-chip:hover {
+  border-color: rgba(238, 241, 240, 0.3);
+  transform: translateY(-2px);
+}
+
+.sg-chip svg {
+  width: 18px;
+  height: 18px;
+  color: var(--signal);
+}
+
+.sg-chip-title {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.sg-chip-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.sg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 36px;
+}
+
+.sg-scan-link {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 2px;
+}
+
+.sg-scan-link:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* ============================================================
    9. Footer
    ============================================================ */
 .site-footer {
@@ -1142,7 +1269,7 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(23, 24, 26, 0.42);
+  background: rgba(0, 0, 0, 0.62);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease-out);
@@ -1162,10 +1289,10 @@
   max-height: calc(100dvh - 64px);
   overflow: auto;
   transform: translate(-50%, -46%);
-  background: var(--paper);
+  background: var(--paper-2);
   color: var(--ink);
-  border: 1px solid var(--ink);
-  box-shadow: 10px 10px 0 rgba(23, 24, 26, 0.08);
+  border: 1px solid var(--rule);
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.45);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
@@ -1352,6 +1479,14 @@
 
   .scan-promo-inner::after {
     inset: 6px;
+  }
+
+  .sg-chip {
+    width: min(240px, 82vw);
+  }
+
+  .sg-actions {
+    gap: 16px;
   }
 
   .footer-inner {
