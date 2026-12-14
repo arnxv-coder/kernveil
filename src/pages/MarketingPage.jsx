@@ -248,9 +248,10 @@ export default function MarketingPage() {
                 <span className="line line-accent" data-hero-line>Fix what matters first.</span>
               </h1>
               <p className="hero-sub" data-hero-sub>
-                Kernveil runs real checks against your domain (HTTPS, security headers,
-                email authentication, exposed files), explains each finding in plain English,
-                and tells you what to fix first.
+                Most sites leak something - especially the ones shipped fast. Kernveil runs
+                real checks against your domain (HTTPS, security headers, email authentication,
+                exposed files), explains each finding in plain English, and tells you what to
+                fix first.
               </p>
               <div className="hero-cta" data-hero-cta>
                 <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic viewTransition onClick={smoothScan}>
@@ -480,11 +481,12 @@ export default function MarketingPage() {
             <div className="section-head" data-reveal>
               <span className="eyebrow">Plans</span>
               <h2 className="section-title" id="pricing-title">
-                Deep scans, metered honestly.
+                Free to check. Cheap to keep watching.
               </h2>
               <p className="section-lede">
-                Every plan runs the same scanner. The standard scan stays free and unlimited;
-                deep scans are the expensive ones, so they are metered per week.
+                The standard scan is free and unlimited. Paid plans add monitoring of your
+                domain - we re-scan and email you when something changes - plus a weekly
+                allowance of deep scans.
               </p>
             </div>
 
@@ -502,17 +504,26 @@ export default function MarketingPage() {
                   <ul className="plan-list">
                     <li><strong>{p.deep}</strong> deep scans per week</li>
                     <li>Unlimited standard scans</li>
-                    <li>Full report by email</li>
+                    <li>{p.price === 0 ? "Full report by email" : "Monitoring alerts by email"}</li>
                   </ul>
-                  <Link className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`} to="/scan">
-                    Start scanning
-                  </Link>
+                  {p.price === 0 ? (
+                    <Link className="btn plan-cta btn-secondary" to="/scan">
+                      Scan free
+                    </Link>
+                  ) : (
+                    <a
+                      className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
+                      href={`mailto:playnav.yt@gmail.com?subject=Kernveil%20${encodeURIComponent(p.name)}%20plan`}
+                    >
+                      Upgrade
+                    </a>
+                  )}
                 </article>
               ))}
             </div>
 
             <p className="plan-note mono" data-reveal>
-              Prices in INR. Deep-scan allowances reset every 7 days. Upgrades are arranged by email for now.
+              Prices in INR, per month. Deep-scan allowances reset every 7 days. Online checkout is being set up - upgrades are invoiced by email for now.
             </p>
           </div>
         </section>
@@ -613,8 +624,8 @@ export default function MarketingPage() {
 const MODAL_CONTENT = {
   contact: {
     label: "Contact",
-    title: "We are still building.",
-    body: "Kernveil is in development and not accepting sign-ups yet. You can explore the interactive product preview now; when accounts open, they will be announced here.",
+    title: "Talk to the people who built it.",
+    body: "The free scan works today. Paid plans and monitoring are set up by hand while online checkout is being built - email playnav.yt@gmail.com with the plan you want and we will send the invoice and onboarding details. The interactive product preview is also open if you want to explore first.",
   },
   privacy: {
     label: "Privacy",

@@ -493,7 +493,7 @@ export default function ScanPage() {
                     <p className="scan-cta-title">Keep watching this automatically</p>
                     <p className="scan-cta-sub">
                       Weekly re-scans, an alert the moment something breaks or a certificate
-                      is about to expire. $29/month, cancel anytime.
+                      is about to expire. From ₹299/month, cancel anytime.
                     </p>
                   </div>
                   <a className="scan-go scan-go-ghost" href="mailto:playnav.yt@gmail.com?subject=Kernveil%20monitoring">

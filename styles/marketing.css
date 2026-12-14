@@ -134,8 +134,8 @@
 }
 
 .marketing-page .sev-critical { color: var(--stamp); }
-.marketing-page .sev-high { color: #f0a54a; }
-.marketing-page .sev-medium { color: #e3cf5a; }
+.marketing-page .sev-high { color: var(--orange); }
+.marketing-page .sev-medium { color: var(--amber); }
 .marketing-page .sev-low { color: var(--ink-3); }
 .marketing-page .sev-resolved { color: var(--signal); }
 
@@ -474,7 +474,7 @@
   margin-top: 40px;
   padding: 13px 18px;
   background: var(--inset);
-  color: #d9e5dd;
+  color: var(--ink-2);
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -486,7 +486,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #f2efe8;
+  color: var(--ink);
 }
 
 .hero-run {
@@ -807,7 +807,7 @@
   padding: 15px 17px 17px;
   background: var(--inset);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #cfd8d2;
+  color: var(--ink-2);
   font-size: 0.75rem;
 }
 
@@ -820,14 +820,14 @@
 }
 
 .evidence-block code {
-  color: #f2efe8;
+  color: var(--ink);
 }
 
 .evidence-loc {
   font-size: 0.5625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #8dbfa8;
+  color: var(--signal);
 }
 
 .evidence-grant {
@@ -869,9 +869,9 @@
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   gap: clamp(32px, 5vw, 72px);
   padding: clamp(32px, 5vw, 64px);
-  background: #0e1713;
+  background: var(--inset);
   border: 1px solid rgba(74, 222, 155, 0.2);
-  color: #f3efe7;
+  color: var(--ink);
   align-items: start;
 }
 
@@ -898,7 +898,7 @@
   font-size: clamp(2rem, 3.6vw, 3.1rem);
   line-height: 1;
   letter-spacing: -0.03em;
-  color: #f8f5ee;
+  color: var(--ink);
 }
 
 .scan-promo-sub {
@@ -948,7 +948,7 @@
 .marketing-page .scan-promo .btn-primary:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #06110c;
+  color: var(--inverse-text);
 }
 
 .scan-promo-note {
