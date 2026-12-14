@@ -20,4 +20,8 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    // The npm package under packages/ has its own node:test suite.
+    exclude: ["node_modules/**", "dist/**", "packages/**"],
+  },
 });

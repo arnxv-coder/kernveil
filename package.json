@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "db:migrate": "node scripts/db-migrate.mjs"
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "sync:scanner": "node scripts/sync-scanner-pkg.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

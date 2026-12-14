@@ -67,6 +67,9 @@ api/
   lib/adminAuth.js          Timing-safe ADMIN_SECRET check
 db/schema.sql               Idempotent schema (scans, leads, rate_limits)
 scripts/db-migrate.mjs      Applies db/schema.sql (npm run db:migrate)
+scripts/sync-scanner-pkg.mjs Copies the scanner engine into the npm package
+packages/kernveil/          The curated checks as a dependency-free npm package
+                            (kernveil: library + CLI; npm run sync:scanner)
 src/
   main.jsx                  Router + body-class + error boundary + motion notice
   lib/web.js                Shared helpers + motion-preference system (React)

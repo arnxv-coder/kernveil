@@ -1119,7 +1119,7 @@ async function checkSubdomains(host) {
 
 /* ---------- orchestration ---------- */
 
-const RULE_TITLES = {
+export const RULE_TITLES = {
   "https-enforced": "HTTPS enforcement",
   "tls-certificate": "TLS certificate",
   "security-headers": "Security headers",

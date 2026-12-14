@@ -1,0 +1,51 @@
+{
+  "name": "kernveil",
+  "version": "0.1.0",
+  "description": "Curated, dependency-free website security checks: HTTPS, TLS, security headers, email authentication, DNS and exposed files.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Kernveil",
+  "homepage": "https://kernveil.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arnxv-coder/kernveil.git",
+    "directory": "packages/kernveil"
+  },
+  "keywords": [
+    "security",
+    "scanner",
+    "security-headers",
+    "https",
+    "tls",
+    "spf",
+    "dkim",
+    "dmarc",
+    "dns",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "kernveil": "./bin/cli.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "prepack": "node --test"
+  }
+}
