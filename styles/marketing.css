@@ -1445,8 +1445,33 @@
     font-size: clamp(2.6rem, 13vw, 3.4rem);
   }
 
+  .hero-cta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
   .hero-cta .btn {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    width: auto;
+  }
+
+  .hero-cta .btn-primary {
+    min-height: 50px;
+    padding-inline: 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.07em;
+  }
+
+  .hero-cta .btn-secondary {
+    min-height: 40px;
+    padding-inline: 0.9rem;
+    font-size: 0.6rem;
+  }
+
+  .marketing-page .btn-sm {
+    min-height: 40px;
+    padding-inline: 0.9rem;
   }
 
   .hero-meta {
