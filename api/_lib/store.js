@@ -29,6 +29,28 @@ export async function saveLead({ email, host, scanId, ref }) {
   return rows[0] ? rows[0].id : null;
 }
 
+/**
+ * Adds one person to the monitoring waitlist. Re-submitting the same address
+ * updates their plan choice, so the table stays one row per person.
+ */
+export async function saveWaitlist({ name, domain, email, plan, billing, ref }) {
+  if (!hasDb()) return null;
+  const rows = await query(
+    `insert into monitoring_waitlist (name, domain, email, plan, billing, ref)
+     values ($1, $2, $3, $4, $5, $6)
+     on conflict (email) do update set
+       name = excluded.name,
+       domain = excluded.domain,
+       plan = excluded.plan,
+       billing = excluded.billing,
+       ref = coalesce(excluded.ref, monitoring_waitlist.ref),
+       updated_at = now()
+     returning id`,
+    [name, domain, email, plan, billing, ref || null]
+  );
+  return rows[0] ? rows[0].id : null;
+}
+
 export async function listLeads(limit = 100, offset = 0) {
   if (!hasDb()) return [];
   return query(

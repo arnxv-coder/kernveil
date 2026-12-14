@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { BrandMark } from "../components/Icons.jsx";
 import { getRef } from "../lib/attribution.js";
 
@@ -57,13 +57,20 @@ function gradeWord(grade) {
 
 // The full report is the heaviest part of the page; memo keeps typing in the
 // host/email fields from re-rendering every check row.
-const ChecksList = memo(function ChecksList({ checks }) {
+const ChecksList = memo(function ChecksList({ checks, fixed, onToggleFixed }) {
   return (
     <ul className="scan-checks">
       {checks.map((c, i) => {
         const meta = STATUS_META[c.status] || STATUS_META.unknown;
+        const canFix = c.status === "fail" || c.status === "warn";
+        const isFixed = Boolean(fixed[c.rule]);
         return (
-          <li key={c.rule} className="scan-check" data-tone={meta.tone} style={{ "--i": Math.min(i, 14) }}>
+          <li
+            key={c.rule}
+            className={`scan-check${isFixed ? " is-fixed" : ""}`}
+            data-tone={meta.tone}
+            style={{ "--i": Math.min(i, 14) }}
+          >
             <div className="scan-check-head">
               <span className="scan-check-title">{c.title}</span>
               <span className="scan-badge" data-tone={meta.tone}>{meta.label}</span>
@@ -80,6 +87,16 @@ const ChecksList = memo(function ChecksList({ checks }) {
               </dl>
             )}
             {c.fix && <p className="scan-fix"><strong>Fix:</strong> {c.fix}</p>}
+            {canFix && (
+              <button
+                type="button"
+                className="scan-mark-fixed"
+                aria-pressed={isFixed}
+                onClick={() => onToggleFixed(c.rule)}
+              >
+                {isFixed ? "Marked fixed - re-scan to verify" : "Mark fixed"}
+              </button>
+            )}
           </li>
         );
       })}
@@ -108,6 +125,10 @@ export default function ScanPage() {
   const [depth, setDepth] = useState("standard");
   // The server's weekly deep-scan allowance for this visitor, when known.
   const [quota, setQuota] = useState(null);
+  // Findings the visitor says they fixed - local only, cleared by a re-scan.
+  const [fixed, setFixed] = useState({});
+  const [searchParams] = useSearchParams();
+  const autoRan = useRef(false);
   const resultRef = useRef(null);
   // Guards against double submits (Enter twice) and against a late response
   // from a scan that was reset while it was still running.
@@ -129,9 +150,9 @@ export default function ScanPage() {
     );
   }, [preview, report]);
 
-  const runScan = useCallback(async (withEmail) => {
+  const runScan = useCallback(async (withEmail, hostOverride) => {
     if (inFlight.current) return;
-    const value = host.trim();
+    const value = String(hostOverride ?? host).trim();
     if (!value) {
       setError("Enter a domain to scan.");
       return;
@@ -184,6 +205,28 @@ export default function ScanPage() {
       setUnlocking(false);
     }
   }, [host, email, code, trap, depth]);
+
+  // A ?domain= arriving from the hero form starts the scan by itself - the
+  // visitor asked for it on the previous page, so they should not have to
+  // press the button twice.
+  useEffect(() => {
+    const domain = searchParams.get("domain");
+    if (!domain || autoRan.current) return;
+    autoRan.current = true;
+    const value = domain.trim().slice(0, 253);
+    if (!value) return;
+    setHost(value);
+    runScan(false, value);
+  }, [searchParams, runScan]);
+
+  const toggleFixed = useCallback((rule) => {
+    setFixed((prev) => {
+      const next = { ...prev };
+      if (next[rule]) delete next[rule];
+      else next[rule] = true;
+      return next;
+    });
+  }, []);
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -245,6 +288,7 @@ export default function ScanPage() {
     setCode("");
     setCodeSent(false);
     setFieldError(null);
+    setFixed({});
   };
 
   return (
@@ -486,7 +530,26 @@ export default function ScanPage() {
 
                 <ScanMix checks={report.checks} />
 
-                <ChecksList checks={report.checks} />
+                <ChecksList checks={report.checks} fixed={fixed} onToggleFixed={toggleFixed} />
+
+                <div className="scan-actions-row">
+                  <button
+                    className="scan-go scan-go-ghost"
+                    type="button"
+                    onClick={() => {
+                      setFixed({});
+                      runScan(false);
+                    }}
+                    disabled={busy}
+                  >
+                    {busy ? "Re-scanning…" : "Re-scan to verify fixes"}
+                  </button>
+                  {Object.keys(fixed).length > 0 && (
+                    <span className="scan-actions-note mono">
+                      {Object.keys(fixed).length} marked fixed - re-scan checks them again
+                    </span>
+                  )}
+                </div>
 
                 <div className="scan-cta">
                   <div>
@@ -496,9 +559,9 @@ export default function ScanPage() {
                       is about to expire. From ₹299/month, cancel anytime.
                     </p>
                   </div>
-                  <a className="scan-go scan-go-ghost" href="mailto:playnav.yt@gmail.com?subject=Kernveil%20monitoring">
-                    Start monitoring
-                  </a>
+                  <Link className="scan-go scan-go-ghost" to="/#pricing">
+                    See monitoring plans
+                  </Link>
                 </div>
 
                 <button className="scan-reset" type="button" onClick={reset}>Scan another domain</button>

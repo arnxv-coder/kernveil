@@ -3,6 +3,8 @@ import { flushSync } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
+import { SELF_SCAN } from "../data/selfScan.js";
+import { getRef } from "../lib/attribution.js";
 
 const SAFEGUARDS = [
   {
@@ -61,7 +63,7 @@ const STEPS = [
   {
     num: "03",
     title: "Fix what matters first",
-    body: "Every finding includes a concrete next step. Fix the top issue, re-scan, and watch your grade improve.",
+    body: "Every finding includes a concrete next step. Mark it fixed, re-scan, and watch your grade improve.",
     list: [
       { done: true, text: "A clear next step" },
       { done: true, text: "Before/after grade" },
@@ -73,11 +75,109 @@ const STEPS = [
 // Kept in sync with api/_lib/plans.js - the server is the source of truth for
 // the actual allowance; this list is only what the page shows.
 const PLANS = [
-  { id: "free", name: "Free", price: 0, deep: 2 },
-  { id: "essential", name: "Essential", price: 299, deep: 7, featured: true },
-  { id: "premium", name: "Premium", price: 399, deep: 25 },
-  { id: "elite", name: "Elite", price: 499, deep: 50 },
+  {
+    id: "free",
+    name: "Free",
+    monthly: 0,
+    blurb: "For a one-off check.",
+    features: [
+      "Unlimited standard scans",
+      "2 deep scans per week",
+      "Every finding with evidence and a fix",
+      "Full report by email",
+    ],
+  },
+  {
+    id: "essential",
+    name: "Essential",
+    monthly: 299,
+    blurb: "One site, watched weekly.",
+    features: [
+      "Everything in Free",
+      "7 deep scans per week",
+      "Weekly monitoring re-scans (private beta)",
+      "Email alerts for changes and expiring certificates",
+    ],
+  },
+  {
+    id: "elite",
+    name: "Elite",
+    monthly: 499,
+    featured: true,
+    blurb: "A whole portfolio, watched closely.",
+    features: [
+      "Everything in Essential",
+      "50 deep scans per week",
+      "Enough depth for many domains",
+      "Same monitoring beta, more headroom",
+    ],
+  },
 ];
+
+const FAQ = [
+  {
+    q: "Is the scan really free?",
+    a: "Yes. Standard scans are free and unlimited, with no account needed. Deep scans - which add subdomain, redirect and HTTP-method checks plus a longer exposed-file list - have a weekly allowance: 2 on the Free plan, more on paid plans.",
+  },
+  {
+    q: "What do you actually check?",
+    a: "HTTPS enforcement and HSTS, the TLS certificate, browser security headers, SPF/DKIM/DMARC, DNSSEC, CAA, MX routing, security.txt and a list of commonly exposed files. Every result comes from a live DNS or HTTP request - nothing is generated.",
+  },
+  {
+    q: "Do you store my domain or report?",
+    a: "A scan without an email stores nothing. If you ask for the full report, we store your address and that scan so we can answer follow-ups - reply to any email and we delete them. No ad pixels, no third-party analytics.",
+  },
+  {
+    q: "Can I fix a finding and re-check it?",
+    a: "Yes. Mark findings as fixed as you work through them, then re-scan: the checks run again against your live domain and the list resets to what the scanner actually sees.",
+  },
+  {
+    q: "Is this a penetration test?",
+    a: "No. It is an automated, best-effort check of publicly reachable configuration - a fast first pass, not a professional security assessment. Only scan domains you own or are authorised to test.",
+  },
+  {
+    q: "When can I get monitoring?",
+    a: "Monitoring is in private beta. The paid plans are waitlist-only right now: join with your name, domain and email and we will write to you when a slot opens. Nothing is charged until then.",
+  },
+  {
+    q: "How is the grade calculated?",
+    a: "Each check carries a weight based on impact - missing DMARC matters more than a missing CAA record. The score deducts for what failed or needs work, and the letter grade is a band of that score.",
+  },
+];
+
+const CHECK_META = {
+  fail: { label: "Failing", sev: "sev-critical" },
+  warn: { label: "Needs work", sev: "sev-high" },
+  unknown: { label: "Not checked", sev: "sev-low" },
+  pass: { label: "Passing", sev: "sev-resolved" },
+};
+
+const CAPTURED_LABEL =
+  new Date(SELF_SCAN.scannedAt)
+    .toLocaleString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "UTC",
+    })
+    .replace(",", "") + " UTC";
+
+const SELF_ISSUES = SELF_SCAN.totals.fail + SELF_SCAN.totals.warn;
+
+const FORBES_URL =
+  "https://www.forbes.com/sites/jodiecook/2026/03/20/vibe-coding-has-a-massive-security-problem/";
+
+/** "https://www.Example.com/path" -> "example.com". */
+function cleanDomainInput(raw) {
+  let v = String(raw || "").trim().toLowerCase();
+  v = v.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+  v = v.split("/")[0].split("?")[0].split("#")[0];
+  return v.replace(/:\d+$/, "").replace(/^www\./, "").replace(/\.$/, "");
+}
+
+const EMPTY_WAITLIST = { name: "", domain: "", email: "", plan: "essential", billing: "monthly", website: "" };
 
 /* ============================================================
    MarketingPage
@@ -87,6 +187,11 @@ export default function MarketingPage() {
   const navigate = useNavigate();
   const [modalKey, setModalKey] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [annual, setAnnual] = useState(false);
+  const [heroDomain, setHeroDomain] = useState("");
+  const [heroError, setHeroError] = useState(null);
+  const [waitlist, setWaitlist] = useState(EMPTY_WAITLIST);
+  const [waitlistState, setWaitlistState] = useState({ busy: false, error: null, field: null, done: false });
 
   // Safeguards strip: edge fades while it scrolls, drag-to-scroll with a mouse.
   const stripRef = useRef(null);
@@ -156,7 +261,7 @@ export default function MarketingPage() {
     if (!modalKey && !mobileOpen) return;
     const onKey = (e) => {
       if (e.key === "Escape") {
-        if (modalKey) setModalKey(null);
+        if (modalKey) closeModal();
         if (mobileOpen) setMobileOpen(false);
       }
     };
@@ -165,16 +270,69 @@ export default function MarketingPage() {
   }, [modalKey, mobileOpen]);
 
   const lastFocus = useRef(null);
+  const modalRef = useRef(null);
+  useFocusTrap(modalRef, modalKey !== null);
 
-  // Continuity instead of a hard cut: the hero button becomes the scan
+  // Continuity instead of a hard cut: the hero scan button becomes the scan
   // heading (both carry view-transition-name: scan-cta). Falls back to a
   // normal navigation where the View Transition API is unavailable.
-  function smoothScan(e) {
-    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function startHeroScan(e) {
     e.preventDefault();
+    const value = cleanDomainInput(heroDomain);
+    if (!value) {
+      setHeroError("Enter your domain to scan it.");
+      return;
+    }
+    setHeroError(null);
+    const target = `/scan?domain=${encodeURIComponent(value)}`;
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      navigate(target);
+      return;
+    }
     document.startViewTransition(() => {
-      flushSync(() => navigate("/scan"));
+      flushSync(() => navigate(target));
     });
+  }
+
+  async function submitWaitlist(e) {
+    e.preventDefault();
+    if (waitlistState.busy) return;
+    setWaitlistState({ busy: true, error: null, field: null, done: false });
+    try {
+      const res = await fetch("/api/monitoring", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: waitlist.name,
+          domain: waitlist.domain,
+          email: waitlist.email,
+          plan: waitlist.plan,
+          billing: waitlist.billing,
+          ...(waitlist.website ? { website: waitlist.website } : {}),
+          ...(getRef() ? { ref: getRef() } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setWaitlistState({ busy: false, error: data.error || "Could not join the waitlist. Try again.", field: data.field || null, done: false });
+        return;
+      }
+      setWaitlistState({ busy: false, error: null, field: null, done: true });
+      setWaitlist((w) => ({ ...EMPTY_WAITLIST, plan: w.plan, billing: w.billing }));
+    } catch {
+      setWaitlistState({ busy: false, error: "Network error - the waitlist could not be reached.", field: null, done: false });
+    }
+  }
+
+  function openWaitlist(planId, opener) {
+    setWaitlist((w) => ({
+      ...w,
+      plan: planId === "elite" || planId === "essential" ? planId : "not-sure",
+      billing: annual ? "annual" : "monthly",
+      website: "",
+    }));
+    setWaitlistState({ busy: false, error: null, field: null, done: false });
+    openModal("monitoring", opener);
   }
 
   return (
@@ -191,8 +349,9 @@ export default function MarketingPage() {
 
           <nav className="nav-desktop" aria-label="Primary">
             <a href="#how-it-works" className="nav-link">How it works</a>
-            <a href="#example-finding" className="nav-link">Example report</a>
+            <a href="#self-scan" className="nav-link">Self-scan</a>
             <a href="#pricing" className="nav-link">Pricing</a>
+            <a href="#faq" className="nav-link">FAQ</a>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
           </nav>
 
@@ -220,8 +379,9 @@ export default function MarketingPage() {
         <div className={`mobile-menu${mobileOpen ? " is-open" : ""}`} id="mobile-menu">
           <nav className="mobile-menu-nav" aria-label="Mobile">
             <a href="#how-it-works" className="mm-link" onClick={() => setMobileOpen(false)}>How it works</a>
-            <a href="#example-finding" className="mm-link" onClick={() => setMobileOpen(false)}>Example report</a>
+            <a href="#self-scan" className="mm-link" onClick={() => setMobileOpen(false)}>Self-scan</a>
             <a href="#pricing" className="mm-link" onClick={() => setMobileOpen(false)}>Pricing</a>
+            <a href="#faq" className="mm-link" onClick={() => setMobileOpen(false)}>FAQ</a>
             <Link className="mm-link" to="/demo-entry" onClick={() => setMobileOpen(false)}>Demo</Link>
           </nav>
           <div className="mobile-menu-actions">
@@ -254,13 +414,40 @@ export default function MarketingPage() {
                 fix first.
               </p>
               <div className="hero-cta" data-hero-cta>
-                <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic viewTransition onClick={smoothScan}>
-                  Check if your site is secure
-                  <ArrowIcon />
-                </Link>
-                <Link className="btn btn-secondary btn-lg" to="/demo-entry" data-magnetic>
-                  Explore the demo
-                </Link>
+                <form className="hero-scan" onSubmit={startHeroScan} noValidate>
+                  <label className="hero-scan-label mono" htmlFor="hero-domain">Your domain</label>
+                  <div className="hero-scan-row">
+                    <input
+                      id="hero-domain"
+                      className="hero-scan-input"
+                      type="text"
+                      inputMode="url"
+                      placeholder="yourdomain.com"
+                      value={heroDomain}
+                      onChange={(e) => { setHeroDomain(e.target.value); setHeroError(null); }}
+                      autoComplete="url"
+                      spellCheck="false"
+                      aria-invalid={heroError ? true : undefined}
+                      aria-describedby={heroError ? "hero-scan-error" : undefined}
+                    />
+                    <button className="btn btn-primary btn-lg hero-scan-btn" type="submit" data-magnetic>
+                      Scan my site
+                      <ArrowIcon />
+                    </button>
+                  </div>
+                  {heroError && (
+                    <p className="hero-scan-error" id="hero-scan-error" role="alert">{heroError}</p>
+                  )}
+                </form>
+                <div className="hero-cta-side">
+                  <Link className="hero-demo-link" to="/demo-entry">
+                    or explore the demo
+                  </Link>
+                  <p className="hero-trust mono">
+                    No tracking <span aria-hidden="true">·</span> One-time codes{" "}
+                    <span aria-hidden="true">·</span> No passwords stored
+                  </p>
+                </div>
               </div>
               <p className="hero-note" data-hero-note>
                 Free scan of your own domain. No account, no signup.
@@ -270,11 +457,6 @@ export default function MarketingPage() {
                 <li>Evidence per check</li>
                 <li>Plain-English report</li>
               </ul>
-            </div>
-
-            <div className="hero-console mono" aria-hidden="true">
-              <span className="hero-prompt">$ kernveil scan yourdomain.com</span>
-              <span className="hero-run"><span className="hero-status">running 11 checks</span><span className="hero-caret"></span></span>
             </div>
           </div>
 
@@ -312,7 +494,9 @@ export default function MarketingPage() {
                   <ul className="step-list">
                     {step.list.map((item) => (
                       <li key={item.text}>
-                        <span className={item.done ? "sev sev-resolved" : "sev sev-low"}>{item.done ? "✓" : "·"}</span>
+                        <span className={`step-mark${item.done ? " is-done" : ""}`} aria-hidden="true">
+                          {item.done ? "✓" : "·"}
+                        </span>
                         {item.text}
                       </li>
                     ))}
@@ -323,61 +507,61 @@ export default function MarketingPage() {
           </div>
         </section>
 
-        {/* ============ EXAMPLE FINDING ============ */}
-        <section className="example-finding" id="example-finding">
+        {/* ============ SELF-SCAN PROOF ============ */}
+        <section className="self-scan" id="self-scan">
           <div className="container">
             <div className="section-head" data-reveal>
-              <span className="eyebrow">A real finding, explained</span>
-              <h2 className="section-title">Findings you can actually understand</h2>
+              <span className="eyebrow">Our own site, scanned</span>
+              <h2 className="section-title">We ran Kernveil on Kernveil.</h2>
               <p className="section-lede">
-                Every finding is written for a founder or generalist first, not for a dedicated
-                security team. Here is an example from the demo workspace.
+                No fictional demo data: this is the real result for {SELF_SCAN.host}, captured{" "}
+                {CAPTURED_LABEL} with the same scanner the free scan uses. We publish it with the
+                issues still open, because that is what an honest security check looks like.
               </p>
             </div>
 
-            <div className="ef-card" data-reveal>
-              <header className="ef-head">
-                <div className="ef-title-wrap">
-                  <div className="ef-sev"><span className="sev sev-critical">Critical</span><span className="badge badge-orange">Open</span></div>
-                  <h3 className="ef-title">Publicly exposed storage resource</h3>
-                  <p className="ef-asset mono">Affected asset · prod-web-01 · us-east-1 / acme-retail-primary</p>
+            <article className="self-card" data-reveal>
+              <header className="self-head">
+                <div className="self-score">
+                  <span className="self-grade" data-grade={SELF_SCAN.grade} aria-hidden="true">{SELF_SCAN.grade}</span>
+                  <div className="self-score-meta">
+                    <strong className="mono">{SELF_SCAN.host}</strong>
+                    <span>
+                      {SELF_SCAN.score}/100 · {SELF_ISSUES} issues · captured {CAPTURED_LABEL}
+                    </span>
+                  </div>
                 </div>
-                <Link className="btn btn-secondary btn-sm" to="/demo-finding?id=publicly-exposed-storage">
-                  Open in demo
+                <Link className="btn btn-secondary btn-sm" to="/scan">
+                  Scan your own domain
                   <ArrowIcon />
                 </Link>
               </header>
 
-              <div className="ef-body">
-                <div className="ef-columns">
-                  <div className="ef-detected">
-                    <h4>What was detected</h4>
-                    <p>The storage resource <code className="mono">acme-retail-primary</code> allows public read access. Its access-control list grants access to <code className="mono">AllUsers</code>, and the resource is reachable from the internet.</p>
-                  </div>
-                  <div className="ef-impact">
-                    <h4>Why it matters</h4>
-                    <p>This resource contains backup data for customer orders. Anyone with internet access could read it. There is no evidence the data has been accessed, but the exposure is open right now.</p>
-                  </div>
-                  <div className="ef-next">
-                    <h4>Recommended next step</h4>
-                    <p>Restrict the access-control list to the application role that owns the resource, verify the change, then re-check for public access.</p>
-                  </div>
-                </div>
+              <ul className="self-checks">
+                {SELF_SCAN.checks.map((c) => {
+                  const meta = CHECK_META[c.status] || CHECK_META.unknown;
+                  return (
+                    <li className="self-check" data-status={c.status} key={c.rule}>
+                      <span className={`sev ${meta.sev}`}>{meta.label}</span>
+                      <div className="self-check-body">
+                        <strong>{c.title}</strong>
+                        <p>{c.summary}</p>
+                        {c.evidence && c.evidence.length > 0 && (
+                          <p className="self-evidence mono">
+                            {c.evidence.map((ev) => `${ev.key}: ${ev.value}`).join(" · ")}
+                          </p>
+                        )}
+                        {c.fix && <p className="self-fix"><strong>Fix:</strong> {c.fix}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
 
-                <div className="ef-evidence">
-                  <h4>Evidence</h4>
-                  <div className="evidence-block mono">
-                    <span className="evidence-loc">ACL</span>
-                    <code>urn:acme:storage:acme-retail-primary</code>
-                    <span className="evidence-grant"><i className="gr-dot" style={{"--c": "var(--red)"}}></i> AllUsers:READ</span>
-                  </div>
-                  <div className="evidence-meta">
-                    <span>First detected <b className="mono">Aug 28, 2026</b></span>
-                    <span>Last checked <b className="mono">2 minutes ago</b></span>
-                  </div>
-                </div>
-              </div>
-            </div>
+              <p className="self-foot mono">
+                Same scanner as the free scan. Grade is weighted by severity, so one failing check can matter more than several warnings.
+              </p>
+            </article>
           </div>
         </section>
 
@@ -409,15 +593,15 @@ export default function MarketingPage() {
               </div>
               <div className="scan-promo-sample" aria-hidden="true">
                 <div className="term-head">
-                  <span className="term-title mono">kernveil scan yourdomain.com</span>
-                  <span className="term-meta mono">11 checks</span>
+                  <span className="term-title mono">kernveil scan {SELF_SCAN.host}</span>
+                  <span className="term-meta mono">real result</span>
                 </div>
                 <div className="term-body mono">
-                  <p><span className="term-ok">ok</span> https + certificate <span className="term-meta">A</span></p>
-                  <p><span className="term-ok">ok</span> security headers <span className="term-meta">4 of 6</span></p>
-                  <p><span className="term-warn">warn</span> email authentication <span className="term-meta">SPF missing</span></p>
-                  <p><span className="term-bad">fail</span> exposed files <span className="term-meta">/.env reachable</span></p>
-                  <p className="term-sum"><span className="term-cursor"></span>3 findings · report sent to your inbox</p>
+                  <p><span className="term-ok">ok</span> https + certificate <span className="term-meta">enforced</span></p>
+                  <p><span className="term-ok">ok</span> security headers <span className="term-meta">all present</span></p>
+                  <p><span className="term-warn">warn</span> email authentication <span className="term-meta">SPF, DMARC missing</span></p>
+                  <p><span className="term-warn">warn</span> DNS hygiene <span className="term-meta">DNSSEC, CAA missing</span></p>
+                  <p className="term-sum"><span className="term-cursor"></span>{SELF_SCAN.grade} · {SELF_SCAN.score}/100 · {SELF_ISSUES} issues - see the full self-scan above</p>
                 </div>
               </div>
             </div>
@@ -447,7 +631,6 @@ export default function MarketingPage() {
                 className="sg-strip"
                 ref={stripRef}
                 tabIndex={0}
-                role="region"
                 aria-label="Security safeguards"
                 onPointerDown={onStripPointerDown}
                 onPointerMove={onStripPointerMove}
@@ -467,7 +650,7 @@ export default function MarketingPage() {
             </div>
 
             <div className="sg-actions" data-reveal>
-              <button className="btn btn-secondary" onClick={(e) => openModal("privacy", e.currentTarget)}>
+              <button className="btn btn-secondary" type="button" onClick={(e) => openModal("privacy", e.currentTarget)}>
                 Read the privacy policy
               </button>
               <Link className="sg-scan-link" to="/scan">Or run the free scan</Link>
@@ -490,41 +673,100 @@ export default function MarketingPage() {
               </p>
             </div>
 
-            <div className="plan-grid" data-reveal>
+            <div className="pricing-toggle-wrap" data-reveal>
+              <div className="pricing-toggle" role="group" aria-label="Billing period">
+                <button
+                  type="button"
+                  className="pricing-toggle-opt"
+                  aria-pressed={!annual}
+                  data-active={!annual}
+                  onClick={() => setAnnual(false)}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  className="pricing-toggle-opt"
+                  aria-pressed={annual}
+                  data-active={annual}
+                  onClick={() => setAnnual(true)}
+                >
+                  Annual
+                  <span className="toggle-save">2 months free</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="plan-grid plan-grid-3" data-reveal>
               {PLANS.map((p) => (
                 <article className={`plan-card${p.featured ? " is-featured" : ""}`} key={p.id}>
                   <header className="plan-head">
                     <h3 className="plan-name">{p.name}</h3>
-                    {p.featured && <span className="plan-tag">Most popular</span>}
+                    {p.featured && <span className="plan-tag">Deepest</span>}
                   </header>
+                  <p className="plan-blurb">{p.blurb}</p>
                   <p className="plan-price">
-                    <span className="plan-amount">{p.price === 0 ? "₹0" : `₹${p.price}`}</span>
-                    <span className="plan-period">{p.price === 0 ? "forever" : "/ month"}</span>
+                    <span className="plan-amount">{p.monthly === 0 ? "₹0" : `₹${annual ? p.monthly * 10 : p.monthly}`}</span>
+                    <span className="plan-period">{p.monthly === 0 ? "forever" : annual ? "/ year" : "/ month"}</span>
                   </p>
+                  {p.monthly > 0 && annual && (
+                    <p className="plan-equiv mono">≈ ₹{Math.round((p.monthly * 10) / 12)}/month billed yearly</p>
+                  )}
                   <ul className="plan-list">
-                    <li><strong>{p.deep}</strong> deep scans per week</li>
-                    <li>Unlimited standard scans</li>
-                    <li>{p.price === 0 ? "Full report by email" : "Monitoring alerts by email"}</li>
+                    {p.features.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
                   </ul>
-                  {p.price === 0 ? (
+                  {p.monthly === 0 ? (
                     <Link className="btn plan-cta btn-secondary" to="/scan">
                       Scan free
                     </Link>
                   ) : (
-                    <a
+                    <button
+                      type="button"
                       className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
-                      href={`mailto:playnav.yt@gmail.com?subject=Kernveil%20${encodeURIComponent(p.name)}%20plan`}
+                      onClick={(e) => openWaitlist(p.id, e.currentTarget)}
                     >
-                      Upgrade
-                    </a>
+                      Join the waitlist
+                    </button>
                   )}
                 </article>
               ))}
             </div>
 
             <p className="plan-note mono" data-reveal>
-              Prices in INR, per month. Deep-scan allowances reset every 7 days. Online checkout is being set up - upgrades are invoiced by email for now.
+              Prices in INR. Monitoring is in private beta: paid plans are waitlist-only and nothing is charged until your slot opens. Deep-scan allowances reset every 7 days.
             </p>
+          </div>
+        </section>
+
+        {/* ============ FAQ ============ */}
+        <section className="faq" id="faq" aria-labelledby="faq-title">
+          <div className="container faq-inner">
+            <div className="section-head" data-reveal>
+              <span className="eyebrow">FAQ</span>
+              <h2 className="section-title" id="faq-title">Questions worth asking</h2>
+              <p className="why-now">
+                <span className="why-now-tag mono">Why now</span>
+                Forbes, March 2026:{" "}
+                <a href={FORBES_URL} target="_blank" rel="noopener noreferrer">
+                  “Vibe Coding Has A Massive Security Problem.”
+                </a>{" "}
+                Apps ship faster than they are checked - a scan takes seconds.
+              </p>
+            </div>
+
+            <div className="faq-list" data-reveal>
+              {FAQ.map((item) => (
+                <details className="faq-item" key={item.q}>
+                  <summary>
+                    <span>{item.q}</span>
+                    <span className="faq-plus" aria-hidden="true">+</span>
+                  </summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -566,9 +808,10 @@ export default function MarketingPage() {
           <nav className="footer-col" aria-label="Product">
             <span className="footer-col-title">Product</span>
             <a href="#how-it-works">How it works</a>
-            <a href="#example-finding">Example report</a>
+            <a href="#self-scan">Self-scan</a>
             <a href="#safeguards">Safeguards</a>
             <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
             <Link to="/scan">Free scan</Link>
           </nav>
 
@@ -582,9 +825,9 @@ export default function MarketingPage() {
 
           <nav className="footer-col" aria-label="Company">
             <span className="footer-col-title">Company</span>
-            <button className="footer-link-btn" onClick={(e) => openModal("contact", e.currentTarget)}>Contact</button>
-            <button className="footer-link-btn" onClick={(e) => openModal("privacy", e.currentTarget)}>Privacy</button>
-            <button className="footer-link-btn" onClick={(e) => openModal("terms", e.currentTarget)}>Terms</button>
+            <button className="footer-link-btn" type="button" onClick={(e) => openModal("contact", e.currentTarget)}>Contact</button>
+            <button className="footer-link-btn" type="button" onClick={(e) => openModal("privacy", e.currentTarget)}>Privacy</button>
+            <button className="footer-link-btn" type="button" onClick={(e) => openModal("terms", e.currentTarget)}>Terms</button>
           </nav>
         </div>
 
@@ -593,16 +836,24 @@ export default function MarketingPage() {
         </div>
       </footer>
 
-      {/* ============ MODALS (contact / legal) ============ */}
+      {/* ============ MODALS (contact / legal / monitoring) ============ */}
       {modalKey && (
         <>
           <div className="modal-backdrop is-open" id="modalBackdrop" onClick={closeModal}></div>
-          <div className="modal is-open" id="modal" role="dialog" aria-modal="true">
+          <div className="modal is-open" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" ref={modalRef}>
             <button className="modal-close" id="modalClose" type="button" aria-label="Close dialog" onClick={closeModal}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>
             <div className="modal-body">
-              <ModalContent key={modalKey} modalKey={modalKey} onClose={closeModal} />
+              <ModalContent
+                key={modalKey}
+                modalKey={modalKey}
+                onClose={closeModal}
+                waitlist={waitlist}
+                setWaitlist={setWaitlist}
+                waitlistState={waitlistState}
+                onSubmit={submitWaitlist}
+              />
             </div>
           </div>
         </>
@@ -639,12 +890,126 @@ const MODAL_CONTENT = {
   },
 };
 
-function ModalContent({ modalKey, onClose }) {
+function ModalContent({ modalKey, onClose, waitlist, setWaitlist, waitlistState, onSubmit }) {
+  if (modalKey === "monitoring") {
+    return (
+      <>
+        <span className="badge badge-teal"><span className="dot"></span>Monitoring</span>
+        <h3 id="modal-title">Get monitoring when it opens.</h3>
+        {waitlistState.done ? (
+          <div className="waitlist-done" role="status">
+            <p>You are on the list.</p>
+            <p className="waitlist-done-sub">
+              We will email you when your monitoring slot opens. Nothing is charged until then.
+            </p>
+            <button className="btn btn-secondary" type="button" onClick={onClose}>
+              Back to the site
+            </button>
+          </div>
+        ) : (
+          <form className="waitlist-form" onSubmit={onSubmit} noValidate>
+            <p className="waitlist-lede">
+              Monitoring is in private beta. Leave your details and we will write to you when a
+              slot opens - no charge, no account.
+            </p>
+            <div className="field">
+              <label htmlFor="wl-name">Name</label>
+              <input
+                id="wl-name"
+                type="text"
+                value={waitlist.name}
+                onChange={(e) => setWaitlist((w) => ({ ...w, name: e.target.value }))}
+                autoComplete="name"
+                required
+                aria-invalid={waitlistState.field === "name" || undefined}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="wl-domain">Domain to watch</label>
+              <input
+                id="wl-domain"
+                type="text"
+                inputMode="url"
+                placeholder="example.com"
+                value={waitlist.domain}
+                onChange={(e) => setWaitlist((w) => ({ ...w, domain: e.target.value }))}
+                autoComplete="url"
+                spellCheck="false"
+                required
+                aria-invalid={waitlistState.field === "domain" || undefined}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="wl-email">Email</label>
+              <input
+                id="wl-email"
+                type="email"
+                placeholder="you@company.com"
+                value={waitlist.email}
+                onChange={(e) => setWaitlist((w) => ({ ...w, email: e.target.value }))}
+                autoComplete="email"
+                required
+                aria-invalid={waitlistState.field === "email" || undefined}
+              />
+            </div>
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="wl-plan">Plan</label>
+                <select
+                  id="wl-plan"
+                  value={waitlist.plan}
+                  onChange={(e) => setWaitlist((w) => ({ ...w, plan: e.target.value }))}
+                >
+                  <option value="essential">Essential - ₹299/mo</option>
+                  <option value="elite">Elite - ₹499/mo</option>
+                  <option value="not-sure">Not sure yet</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="wl-billing">Billing</label>
+                <select
+                  id="wl-billing"
+                  value={waitlist.billing}
+                  onChange={(e) => setWaitlist((w) => ({ ...w, billing: e.target.value }))}
+                >
+                  <option value="monthly">Monthly</option>
+                  <option value="annual">Annual (2 months free)</option>
+                </select>
+              </div>
+            </div>
+            <div className="waitlist-trap" aria-hidden="true">
+              <label htmlFor="wl-website">Website</label>
+              <input
+                id="wl-website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={waitlist.website}
+                onChange={(e) => setWaitlist((w) => ({ ...w, website: e.target.value }))}
+              />
+            </div>
+            {waitlistState.error && (
+              <p className="waitlist-error" role="alert">{waitlistState.error}</p>
+            )}
+            <div className="modal-actions">
+              <button className="btn btn-primary" type="submit" disabled={waitlistState.busy}>
+                {waitlistState.busy ? "Joining…" : "Join the waitlist"}
+              </button>
+              <button className="btn btn-secondary" type="button" onClick={onClose}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+      </>
+    );
+  }
+
   const c = MODAL_CONTENT[modalKey] || MODAL_CONTENT.terms;
   return (
     <>
       <span className="badge badge-teal"><span className="dot"></span>{c.label}</span>
-      <h3>{c.title}</h3>
+      <h3 id="modal-title">{c.title}</h3>
       <p>{c.body}</p>
       <div className="modal-actions">
         <button className="btn btn-secondary" type="button" onClick={onClose}>
@@ -653,4 +1018,51 @@ function ModalContent({ modalKey, onClose }) {
       </div>
     </>
   );
+}
+
+/**
+ * Keeps keyboard focus inside an open dialog: Tab cycles through the
+ * dialog's own controls, Shift+Tab wraps backwards, and focus starts on
+ * the first control instead of the page behind it.
+ */
+function useFocusTrap(ref, active) {
+  useEffect(() => {
+    if (!active || !ref.current) return;
+    const node = ref.current;
+    const selector = [
+      "a[href]",
+      "button:not([disabled])",
+      "input:not([disabled]):not([type='hidden'])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "[tabindex]:not([tabindex='-1'])",
+    ].join(",");
+
+    const visible = () =>
+      Array.from(node.querySelectorAll(selector)).filter(
+        (el) => !el.closest("[aria-hidden='true']") && (el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement)
+      );
+
+    const first = visible()[0];
+    (first || node).focus({ preventScroll: true });
+
+    const onKey = (e) => {
+      if (e.key !== "Tab") return;
+      const items = visible();
+      if (!items.length) return;
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      const current = document.activeElement;
+      if (e.shiftKey && (current === firstEl || !node.contains(current))) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && (current === lastEl || !node.contains(current))) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    };
+
+    node.addEventListener("keydown", onKey);
+    return () => node.removeEventListener("keydown", onKey);
+  }, [ref, active]);
 }
