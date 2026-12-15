@@ -279,11 +279,6 @@ export default function MarketingPage() {
               <p className="hero-note" data-hero-note>
                 Free scan of your own domain. No account, no signup.
               </p>
-              <ul className="hero-meta mono">
-                <li>Live DNS + HTTP</li>
-                <li>Evidence per check</li>
-                <li>Plain-English report</li>
-              </ul>
             </div>
 
             <div className="hero-console mono" aria-hidden="true">
@@ -304,6 +299,12 @@ export default function MarketingPage() {
               <li>Exposed files</li>
             </ul>
           </div>
+
+          <ul className="hero-meta mono">
+            <li>Live DNS + HTTP</li>
+            <li>Evidence per check</li>
+            <li>Plain-English report</li>
+          </ul>
         </section>
 
         {/* ============ HOW IT WORKS ============ */}

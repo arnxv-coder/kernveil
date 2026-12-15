@@ -344,7 +344,7 @@
    ============================================================ */
 .hero {
   position: relative;
-  padding-top: calc(var(--header-h) + clamp(36px, 5vw, 84px));
+  padding-top: var(--header-h);
   padding-bottom: 0;
 }
 
@@ -352,10 +352,6 @@
    viewport, so the vertical rhythm compresses instead of pushing the CTA
    below the fold. */
 @media (max-height: 780px) {
-  .hero {
-    padding-top: calc(var(--header-h) + 24px);
-  }
-
   .hero-title {
     font-size: clamp(2.2rem, min(6.4vw, 9.4vh), 4.6rem);
   }
@@ -432,13 +428,24 @@
   100% { transform: translateY(86vh); opacity: 0; }
 }
 
+/* The first screen holds exactly the hero copy - everything below the
+   note (the terminal strip, the checks ledger) waits for a scroll. The
+   copy is centered in the first screen's height, so the top space grows
+   on taller screens instead of being a fixed number. */
 .hero-inner {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
   max-width: 980px;
+  padding-block: clamp(24px, 5vh, 72px);
 }
 
 .hero-copy .eyebrow {
@@ -502,9 +509,8 @@
   flex-wrap: wrap;
   gap: 0;
   list-style: none;
-  margin: 44px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid var(--rule);
+  margin: 0;
+  padding: 20px var(--gutter) 0;
   font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1651,10 +1657,6 @@
 }
 
 @media (max-width: 560px) {
-  .hero {
-    padding-top: calc(var(--header-h) + 36px);
-  }
-
   .hero-title {
     font-size: clamp(2.6rem, 13vw, 3.4rem);
   }
