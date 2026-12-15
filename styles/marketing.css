@@ -344,8 +344,30 @@
    ============================================================ */
 .hero {
   position: relative;
-  padding-top: calc(var(--header-h) + clamp(72px, 10vw, 132px));
+  padding-top: calc(var(--header-h) + clamp(36px, 5vw, 84px));
   padding-bottom: 0;
+}
+
+/* Short laptop screens: the headline, sub and CTA must fit in the first
+   viewport, so the vertical rhythm compresses instead of pushing the CTA
+   below the fold. */
+@media (max-height: 780px) {
+  .hero {
+    padding-top: calc(var(--header-h) + 24px);
+  }
+
+  .hero-title {
+    font-size: clamp(2.2rem, min(6.4vw, 9.4vh), 4.6rem);
+  }
+
+  .hero-sub {
+    margin-top: 16px;
+    font-size: 1rem;
+  }
+
+  .hero-cta {
+    margin-top: 20px;
+  }
 }
 
 .hero-bg {
@@ -355,31 +377,32 @@
   pointer-events: none;
 }
 
-/* Material, not a gradient wash: embossed laid paper. A lit turbulence
-   relief (feDiffuseLighting, light from the upper left) multiplies onto
-   the page like a sheet of paper under raking light; accent-green ink
-   fibers are woven in near the top. */
+/* Material, not a gradient wash: guilloche security paper. Banknote
+   engraving is a set of fine interlaced curves; overlapping ring
+   fields reproduce the interference where the fields cross, so the
+   surface reads as printed security stock instead of photographic
+   noise. Green ink, because the accent belongs to the material. */
 .hero-bg::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='5' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fffdf6' surfaceScale='1.4' diffuseConstant='1.05'%3E%3CfeDistantLight azimuth='40' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
-  background-size: 300px 300px;
-  mix-blend-mode: multiply;
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(180deg, #000 35%, rgba(0, 0, 0, 0.55) 72%, transparent 97%);
-  mask-image: linear-gradient(180deg, #000 35%, rgba(0, 0, 0, 0.55) 72%, transparent 97%);
+  background-image:
+    repeating-radial-gradient(circle at 18% 8%, transparent 0 8px, rgba(11, 116, 81, 0.12) 8px 9px),
+    repeating-radial-gradient(circle at 82% 22%, transparent 0 12px, rgba(11, 116, 81, 0.08) 12px 13px),
+    repeating-radial-gradient(circle at 42% 74%, transparent 0 10px, rgba(11, 116, 81, 0.06) 10px 11px);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, rgba(0, 0, 0, 0.5) 68%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 30%, rgba(0, 0, 0, 0.5) 68%, transparent 96%);
 }
 
+/* A fine diagonal engraving field over the top of the rings - the
+   second plate of the intaglio print. */
 .hero-bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.06 0.02' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.05  0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0.8 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0 0.5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-  opacity: 0.7;
-  -webkit-mask-image: radial-gradient(80% 70% at 30% 0%, #000, transparent 72%);
-  mask-image: radial-gradient(80% 70% at 30% 0%, #000, transparent 72%);
+  background-image: repeating-linear-gradient(115deg, transparent 0 5px, rgba(11, 116, 81, 0.05) 5px 6px);
+  -webkit-mask-image: radial-gradient(70% 55% at 30% 0%, #000, transparent 70%);
+  mask-image: radial-gradient(70% 55% at 30% 0%, #000, transparent 70%);
 }
 
 /* Paper grain: a textured surface instead of a flat digital fill. */
@@ -425,7 +448,7 @@
 .hero-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(2.8rem, 7.6vw, 6.6rem);
+  font-size: clamp(2.8rem, min(7.6vw, 12vh), 6.6rem);
   line-height: 0.98;
   letter-spacing: -0.04em;
   color: var(--ink);
