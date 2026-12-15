@@ -261,10 +261,8 @@ export default function MarketingPage() {
                 <span className="line line-accent" data-hero-line>Fix what matters first.</span>
               </h1>
               <p className="hero-sub" data-hero-sub>
-                Most sites leak something - especially the ones shipped fast. Kernveil runs
-                real checks against your domain (HTTPS, security headers, email authentication,
-                exposed files), explains each finding in plain English, and tells you what to
-                fix first.
+                Kernveil checks HTTPS, security headers, email authentication and exposed
+                files on your domain, and explains each finding in plain English.
               </p>
               <div className="hero-cta" data-hero-cta>
                 <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic>
@@ -276,7 +274,7 @@ export default function MarketingPage() {
                 </Link>
               </div>
               <p className="hero-note" data-hero-note>
-                Free scan of your own domain. No account, no signup.
+                Free scan of your own domain. No signup.
               </p>
             </div>
 

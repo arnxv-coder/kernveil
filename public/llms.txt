@@ -1,0 +1,21 @@
+# Kernveil
+
+> Kernveil is a free website security scanner for founders and small teams. Enter a domain and get a plain-English report: HTTPS and TLS, the certificate, security headers, SPF/DKIM/DMARC, DNSSEC/CAA, security.txt and exposed files - with the evidence for every check and what to fix first. No account is needed to scan.
+
+Key facts:
+- Standard scans are free and unlimited in the product; there is no signup wall.
+- Deep scans (extra checks: HTTP methods, redirect chain, common subdomains, more exposed-file paths) are limited per week: 2 free, 7 on Essential (Rs 299/month), 25 on Premium (Rs 399/month), 50 on Elite (Rs 499/month).
+- The product is in pre-alpha; pricing is displayed but there is no checkout yet - paid plans are arranged by email.
+- The scanner only reads public information from the target domain (DNS records, HTTP headers, TLS certificate, well-known files). It never attacks, fuzzes or logs into anything.
+
+## Pages
+- https://kernveil.vercel.app/ - what Kernveil does, how it works, example finding, pricing
+- https://kernveil.vercel.app/scan - run a free scan on a domain
+- https://kernveil.vercel.app/pricing - plans and deep-scan limits
+- https://kernveil.vercel.app/about - who it is for
+- https://kernveil.vercel.app/contact - reach the team
+- https://kernveil.vercel.app/privacy - privacy policy
+- https://kernveil.vercel.app/terms - terms of use
+
+## Contact
+- Email: playnav.yt@gmail.com
