@@ -44,23 +44,6 @@ create table if not exists subscribers (
   updated_at timestamptz not null default now()
 );
 
--- Monitoring waitlist: people who asked to be told when paid monitoring opens.
--- One row per address; re-submitting updates their plan choice instead of
--- piling up duplicates.
-create table if not exists monitoring_waitlist (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  domain text not null,
-  email text not null unique,
-  plan text not null default 'not-sure',
-  billing text not null default 'monthly',
-  ref text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create index if not exists monitoring_waitlist_created_idx on monitoring_waitlist (created_at desc);
-
 -- Anonymous real-user Web Vitals samples (no cookies, addresses or ids).
 create table if not exists vitals (
   id bigserial primary key,
