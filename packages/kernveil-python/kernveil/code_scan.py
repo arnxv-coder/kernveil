@@ -85,8 +85,12 @@ CODE_PATTERNS = [
     ("log-secret", "medium", re.compile(r"(?:console\.(?:log|error)|print|logger\.\w+)\s*\([^)]*(?:password|secret|token|api[_-]?key)", re.IGNORECASE), "Possible secret written to logs", "Log an id or a masked value instead."),
     ("credential-url", "high", re.compile(r"https?://[^/\s:@\"']+:[^/\s@\"']+@"), "Credentials embedded in a URL", "Move the credential to an environment variable."),
     ("innerhtml", "medium", re.compile(r"\.innerHTML\s*="), "innerHTML assignment", "Use textContent or a sanitiser."),
-    ("plain-http", "low", re.compile(r"\bhttp://(?!localhost\b|127\.0\.0\.1\b|0\.0\.0\.0\b)"), "Plain HTTP URL", "Use https:// so traffic cannot be read or changed in transit."),
+    ("plain-http", "low", re.compile(r"\bhttp://(?!localhost\b|127\.0\.0\.1\b|0\.0\.0\.0\b|www\.w3\.org|schemas\.xmlsoap\.org|www\.sitemaps\.org|ns\.adobe\.com|schemas\.android\.com|purl\.org)"), "Plain HTTP URL", "Use https:// so traffic cannot be read or changed in transit."),
 ]
+
+# Patterns matched against the line with string literals removed, so a log
+# line that merely mentions "token" is not a finding.
+STRIP_STRINGS = {"log-secret"}
 
 RULES = [
     {"id": "secrets-in-files", "title": "Known credential formats", "weight": 20},
@@ -244,8 +248,9 @@ def _pattern_findings(files: list[Path], rels: list[str]) -> list[dict]:
         for line_no, line in enumerate(text.splitlines(), 1):
             if len(line) > 4000:
                 continue
-            for _pid, severity, rx, message, fix in CODE_PATTERNS:
-                if rx.search(line):
+            for pid, severity, rx, message, fix in CODE_PATTERNS:
+                probe = re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|`(?:[^`\\]|\\.)*`', "", line) if pid in STRIP_STRINGS else line
+                if rx.search(probe):
                     findings.append({"rule": "code-patterns", "severity": severity, "file": rel, "line": line_no, "message": message, "evidence": fix})
                     break
     return findings

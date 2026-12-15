@@ -232,8 +232,12 @@ const CODE_PATTERNS = [
   { id: "log-secret", severity: "medium", re: /console\.(?:log|error)\([^)]*(?:password|secret|token|api[_-]?key)/i, message: "Possible secret written to logs", fix: "Log an id or a masked value instead." },
   { id: "credential-url", severity: "high", re: /https?:\/\/[^/\s:@"']+:[^/\s@"']+@/, message: "Credentials embedded in a URL", fix: "Move the credential to an environment variable." },
   { id: "innerhtml", severity: "medium", re: /\.innerHTML\s*=/, message: "innerHTML assignment", fix: "Use textContent or a sanitiser." },
-  { id: "plain-http", severity: "low", re: /\bhttp:\/\/(?!localhost\b|127\.0\.0\.1\b|0\.0\.0\.0\b)/, message: "Plain HTTP URL", fix: "Use https:// so traffic cannot be read or changed in transit." },
+  { id: "plain-http", severity: "low", re: /\bhttp:\/\/(?!localhost\b|127\.0\.0\.1\b|0\.0\.0\.0\b|www\.w3\.org|schemas\.xmlsoap\.org|www\.sitemaps\.org|ns\.adobe\.com|schemas\.android\.com|purl\.org)/, message: "Plain HTTP URL", fix: "Use https:// so traffic cannot be read or changed in transit." },
 ];
+
+// Patterns matched against the line with string literals removed, so a log
+// line that merely mentions "token" is not a finding.
+const STRIP_STRINGS = new Set(["log-secret"]);
 
 function git(root, args, maxBuffer = 16 * 1024 * 1024) {
   return execFileSync("git", ["-C", root, ...args], {
@@ -263,7 +267,10 @@ function patternChecks(files, rels) {
       const line = lines[i];
       if (line.length > 4000) continue;
       for (const p of CODE_PATTERNS) {
-        if (p.re.test(line)) {
+        const probe = STRIP_STRINGS.has(p.id)
+          ? line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g, "")
+          : line;
+        if (p.re.test(probe)) {
           findings.push({
             rule: "code-patterns",
             severity: p.severity,
