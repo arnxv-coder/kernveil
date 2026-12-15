@@ -232,6 +232,7 @@ const CODE_PATTERNS = [
   { id: "log-secret", severity: "medium", re: /console\.(?:log|error)\([^)]*(?:password|secret|token|api[_-]?key)/i, message: "Possible secret written to logs", fix: "Log an id or a masked value instead." },
   { id: "credential-url", severity: "high", re: /https?:\/\/[^/\s:@"']+:[^/\s@"']+@/, message: "Credentials embedded in a URL", fix: "Move the credential to an environment variable." },
   { id: "innerhtml", severity: "medium", re: /\.innerHTML\s*=/, message: "innerHTML assignment", fix: "Use textContent or a sanitiser." },
+  { id: "plain-http", severity: "low", re: /\bhttp:\/\/(?!localhost\b|127\.0\.0\.1\b|0\.0\.0\.0\b)/, message: "Plain HTTP URL", fix: "Use https:// so traffic cannot be read or changed in transit." },
 ];
 
 function git(root, args, maxBuffer = 16 * 1024 * 1024) {
@@ -376,6 +377,10 @@ function gitHistoryScan(root) {
         break;
       }
     }
+    const assign = line.match(ASSIGN_RE);
+    if (assign && shannon(assign[1]) >= 3.2 && !isPlaceholder(assign[1])) {
+      findings.push({ rule: "git-history", severity: "medium", file: "commit " + commit, line: 1, message: "Credential-like assignment in git history", evidence: mask(assign[1]) });
+    }
     if (findings.length >= 20) break;
   }
   return { ...base, status: findings.length ? "warn" : "pass", findings, count: findings.length };
@@ -429,6 +434,26 @@ function infraChecks(files, rels) {  const findings = [];
     const base = path.basename(rel);
     const text = readTextable(file);
     if (text === null) return;
+    if (base === "package.json") {
+      try {
+        const pkg = JSON.parse(text);
+        const scripts = pkg.scripts || {};
+        for (const hook of ["preinstall", "install", "postinstall", "prepare"]) {
+          if (!scripts[hook]) continue;
+          const dangerous = /(?:curl|wget|node\s+-e|powershell|bash\s+-c|\|\s*(?:sh|bash))/i.test(scripts[hook]);
+          findings.push({
+            rule: "infra",
+            severity: dangerous ? "high" : "low",
+            file: rel,
+            line: 1,
+            message: "Package runs code on install (" + hook + ")",
+            evidence: dangerous ? "fetches or runs code - review before installing" : "review the script",
+          });
+        }
+      } catch {
+        // invalid JSON is reported by the runner, not here
+      }
+    }
     if (/^Dockerfile/i.test(base)) {
       if (!/^\s*USER\s+(?!root)\S+/m.test(text)) {
         findings.push({ rule: "infra", severity: "medium", file: rel, line: 1, message: "Container has no non-root USER", evidence: "add USER app" });
