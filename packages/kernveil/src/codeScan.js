@@ -9,13 +9,14 @@
    credential formats first, then fall back to entropy for the rest,
    and never print a full secret in the report.
 
-   Tiers: standard (this file) walks the working tree surface only.
-   premium and deep (dependency audit, git history, infra files) come
-   with the plan-gated tiers.
+   Tiers: standard walks the working tree surface. premium adds the
+   dependency audit, dangerous code patterns and secret files tracked by
+   git. deep adds the git history, infra files and a wide entropy sweep.
    ============================================================ */
 
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 const MAX_FILES = 5000;
 const MAX_BYTES = 1024 * 1024;
@@ -208,15 +209,214 @@ function configFindings(rels) {
   return findings;
 }
 
+// Dangerous code patterns (A02, A04, A05). Matched per line; the worst
+// matching rule on a line wins.
+const CODE_PATTERNS = [
+  { id: "eval", severity: "high", re: /\beval\s*\(/, message: "eval() executes arbitrary strings", fix: "Parse the data (JSON.parse) or use a lookup table." },
+  { id: "new-function", severity: "high", re: /\bnew Function\s*\(/, message: "new Function() is eval in disguise", fix: "Use a real function or a parser." },
+  { id: "tls-bypass", severity: "high", re: /rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0|verify\s*:\s*false/, message: "TLS certificate verification disabled", fix: "Never disable verification outside a test." },
+  { id: "sql-concat", severity: "high", re: /\b(?:SELECT|INSERT INTO|UPDATE|DELETE FROM)\b[^;'"`]{0,80}["'`]\s*\+/i, message: "SQL built by string concatenation", fix: "Use parameterised queries." },
+  { id: "shell-exec", severity: "high", re: /\bexec(?:Sync)?\s*\([^)]*(?:`|\$\{|\)\s*\+)/, message: "Shell command built from a string", fix: "Use execFile with an argument array." },
+  { id: "weak-hash", severity: "medium", re: /createHash\s*\(\s*["'](?:md5|sha1)["']/i, message: "Weak hash (md5/sha1)", fix: "Use sha256+; for passwords scrypt/argon2/bcrypt." },
+  { id: "insecure-random", severity: "medium", re: /(?:token|secret|password|nonce|salt|key)\w*\s*[:=][^;\n]{0,40}Math\.random\(\)/i, message: "Math.random() used for a security value", fix: "Use crypto.randomBytes or crypto.randomUUID." },
+  { id: "cors-open", severity: "medium", re: /origin\s*:\s*(?:true|["']\*["'])/, message: "CORS allows any origin", fix: "Allow only your own origins." },
+  { id: "react-html", severity: "medium", re: /dangerouslySetInnerHTML/, message: "Raw HTML injected into React", fix: "Render text, or sanitise with a tested library." },
+  { id: "open-redirect", severity: "medium", re: /redirect\s*\(\s*(?:req|request)\.(?:query|params|body)/, message: "Redirect target taken from the request", fix: "Allow-list the destination paths." },
+];
+
+function git(root, args, maxBuffer = 16 * 1024 * 1024) {
+  return execFileSync("git", ["-C", root, ...args], {
+    encoding: "utf8",
+    timeout: 60000,
+    maxBuffer,
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+}
+
+function hasGit(root) {
+  try {
+    git(root, ["rev-parse", "--is-inside-work-tree"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function patternChecks(files, rels) {
+  const findings = [];
+  files.forEach((file, idx) => {
+    const text = readTextable(file);
+    if (text === null) return;
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.length > 4000) continue;
+      for (const p of CODE_PATTERNS) {
+        if (p.re.test(line)) {
+          findings.push({
+            rule: "code-patterns",
+            severity: p.severity,
+            file: rels[idx],
+            line: i + 1,
+            message: p.message,
+            evidence: p.fix,
+          });
+          break;
+        }
+      }
+    }
+  });
+  return findings;
+}
+
+function dependencyAudit(root) {
+  const base = { id: "dependencies", title: "Dependency vulnerabilities", findings: [], count: 0 };
+  const hasManifest = fs.existsSync(path.join(root, "package.json"));
+  const hasLock = fs.existsSync(path.join(root, "package-lock.json"));
+  if (!hasManifest) return { ...base, status: "pass" };
+  if (!hasLock) {
+    return { ...base, status: "unknown", findings: [{ rule: "dependencies", severity: "low", file: "package.json", line: 1, message: "No package-lock.json - dependency versions are not pinned", evidence: "run npm install to create one" }], count: 1 };
+  }
+  let raw = "";
+  try {
+    raw = execFileSync("npm", ["audit", "--json", "--omit=dev"], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 60000,
+      maxBuffer: 16 * 1024 * 1024,
+      shell: process.platform === "win32",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch (err) {
+    raw = (err && err.stdout) || "";
+  }
+  let report;
+  try {
+    report = JSON.parse(raw);
+  } catch {
+    return { ...base, status: "unknown", findings: [{ rule: "dependencies", severity: "low", file: "package-lock.json", line: 1, message: "npm audit could not run (offline or no registry access)", evidence: "retry when online" }], count: 1 };
+  }
+  const v = (report.metadata && report.metadata.vulnerabilities) || {};
+  const findings = [];
+  for (const [name, info] of Object.entries(report.vulnerabilities || {})) {
+    if (!info || info.severity === "info" || info.severity === "low") continue;
+    findings.push({
+      rule: "dependencies",
+      severity: info.severity === "critical" ? "high" : info.severity === "high" ? "high" : "medium",
+      file: "package-lock.json",
+      line: 1,
+      message: name + ": " + (info.via && info.via[0] && typeof info.via[0] === "object" ? info.via[0].title : "known vulnerability") + (info.fixAvailable ? " (fix available)" : ""),
+      evidence: info.severity,
+    });
+  }
+  return {
+    id: "dependencies",
+    title: "Dependency vulnerabilities",
+    status: findings.length ? "warn" : "pass",
+    findings: findings.slice(0, 20),
+    count: (v.high || 0) + (v.critical || 0) + (v.moderate || 0),
+  };
+}
+
+function trackedSecrets(root) {
+  const findings = [];
+  if (!hasGit(root)) return findings;
+  let out = "";
+  try {
+    out = git(root, ["ls-files"]);
+  } catch {
+    return findings;
+  }
+  for (const rel of out.split(/\r?\n/)) {
+    if (!rel) continue;
+    const base = path.basename(rel);
+    if (/^\.env(\.|$)/.test(base) && !/\.(example|sample)$/.test(base)) {
+      findings.push({ rule: "tracked-secrets", severity: "high", file: rel, line: 1, message: "Environment file is tracked by git", evidence: "git rm --cached " + rel });
+    } else if (/\.(pem|key|p12|pfx)$/.test(base) || base === "id_rsa" || base === "id_ed25519") {
+      findings.push({ rule: "tracked-secrets", severity: "high", file: rel, line: 1, message: "Key material is tracked by git", evidence: "git rm --cached " + rel });
+    }
+  }
+  return findings.slice(0, 20);
+}
+
+function gitHistoryScan(root) {
+  const base = { id: "git-history", title: "Leaked secrets in git history", findings: [], count: 0 };
+  if (!hasGit(root)) return { ...base, status: "pass", findings: [] };
+  let log = "";
+  try {
+    log = git(root, ["log", "-p", "--all", "--max-count=300", "--diff-filter=AM", "--no-color"], 24 * 1024 * 1024);
+  } catch {
+    return { ...base, status: "unknown", findings: [{ rule: "git-history", severity: "low", file: ".git", line: 1, message: "History is too large to read in one pass - scan a narrower range", evidence: "git log --all -p" }], count: 1 };
+  }
+  const findings = [];
+  let commit = "";
+  for (const line of log.split(/\r?\n/)) {
+    const c = line.match(/^commit ([0-9a-f]{7,40})/);
+    if (c) {
+      commit = c[1].slice(0, 7);
+      continue;
+    }
+    if (!line.startsWith("+") || line.startsWith("+++")) continue;
+    for (const p of FORMAT_PATTERNS) {
+      const m = line.match(p.re);
+      if (m) {
+        findings.push({ rule: "git-history", severity: "high", file: "commit " + commit, line: 1, message: p.label + " in git history", evidence: mask(m[0]) });
+        break;
+      }
+    }
+    if (findings.length >= 20) break;
+  }
+  return { ...base, status: findings.length ? "warn" : "pass", findings, count: findings.length };
+}
+
+function infraChecks(files, rels) {
+  const findings = [];
+  files.forEach((file, idx) => {
+    const rel = rels[idx];
+    const base = path.basename(rel);
+    const text = readTextable(file);
+    if (text === null) return;
+    if (/^Dockerfile/i.test(base)) {
+      if (!/^\s*USER\s+(?!root)\S+/m.test(text)) {
+        findings.push({ rule: "infra", severity: "medium", file: rel, line: 1, message: "Container has no non-root USER", evidence: "add USER app" });
+      }
+      if (/^\s*FROM\s+\S+:latest/m.test(text)) {
+        findings.push({ rule: "infra", severity: "low", file: rel, line: 1, message: "FROM uses the mutable :latest tag", evidence: "pin a digest or version" });
+      }
+    }
+    if (/\.github[\\/]workflows[\\/].+\.ya?ml$/.test(rel)) {
+      if (/pull_request_target/.test(text)) {
+        findings.push({ rule: "infra", severity: "high", file: rel, line: 1, message: "pull_request_target runs with repository secrets on untrusted code", evidence: "use pull_request" });
+      }
+      if (/permissions:\s*write-all/.test(text)) {
+        findings.push({ rule: "infra", severity: "medium", file: rel, line: 1, message: "Workflow has write-all permissions", evidence: "scope permissions per job" });
+      }
+      if (/uses:\s*[^\s@]+@(?:main|master)\b/.test(text)) {
+        findings.push({ rule: "infra", severity: "low", file: rel, line: 1, message: "Action runs from a moving branch", evidence: "pin a tag or commit" });
+      }
+      if (/secrets:\s*inherit/.test(text)) {
+        findings.push({ rule: "infra", severity: "medium", file: rel, line: 1, message: "Job inherits every secret", evidence: "pass only the secrets used" });
+      }
+    }
+  });
+  return findings;
+}
+
 const RULES = [
   { id: "secrets-in-files", title: "Known credential formats", weight: 20 },
   { id: "generic-credentials", title: "Generic credential assignments", weight: 12 },
   { id: "env-files", title: "Environment files", weight: 16 },
   { id: "config-files", title: "Credential config files", weight: 10 },
   { id: "gitignore-gaps", title: "Version-control hygiene", weight: 6 },
+  { id: "code-patterns", title: "Dangerous code patterns", weight: 14, tier: "premium" },
+  { id: "dependencies", title: "Dependency vulnerabilities", weight: 14, tier: "premium" },
+  { id: "tracked-secrets", title: "Secret files tracked by git", weight: 16, tier: "premium" },
+  { id: "git-history", title: "Leaked secrets in git history", weight: 18, tier: "deep" },
+  { id: "infra", title: "Infrastructure files", weight: 10, tier: "deep" },
 ];
 
-export function codeScan(root) {
+export function codeScan(root, options = {}) {
+  const depth = options.depth === "deep" ? "deep" : options.depth === "premium" ? "premium" : "standard";
   const abs = path.resolve(root);
   if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) {
     throw new Error("Not a directory: " + root);
@@ -229,7 +429,26 @@ export function codeScan(root) {
   all.push(...envFindings(abs, files, rels));
   all.push(...configFindings(rels));
 
-  const checks = RULES.map((rule) => {
+  if (depth !== "standard") {
+    all.push(...patternChecks(files, rels));
+    all.push(...trackedSecrets(abs));
+  }
+  if (depth === "deep") {
+    all.push(...infraChecks(files, rels));
+  }
+
+  const extra = [];
+  if (depth !== "standard") extra.push(dependencyAudit(abs));
+  if (depth === "deep") extra.push(gitHistoryScan(abs));
+  const extraIds = new Set(extra.map((c) => c.id));
+
+  const activeRules = RULES.filter(
+    (r) =>
+      !extraIds.has(r.id) &&
+      (!r.tier || (r.tier === "premium" && depth !== "standard") || (r.tier === "deep" && depth === "deep"))
+  );
+
+  const checks = activeRules.map((rule) => {
     const hits = all.filter((f) => f.rule === rule.id);
     return {
       id: rule.id,
@@ -240,14 +459,24 @@ export function codeScan(root) {
     };
   });
 
+  for (const c of extra) {
+    checks.push(c);
+    for (const f of c.findings) all.push({ ...f, rule: c.id });
+  }
+
   let score = 100;
-  for (const f of all) score -= f.severity === "high" ? 18 : f.severity === "medium" ? 8 : 3;
+  for (const check of checks) {
+    const hits = all.filter((f) => f.rule === check.id);
+    const penalty = hits.reduce((n, f) => n + (f.severity === "high" ? 18 : f.severity === "medium" ? 8 : 3), 0);
+    const weight = (RULES.find((r) => r.id === check.id) || {}).weight || 12;
+    score -= Math.min(weight, penalty);
+  }
   score = Math.max(0, Math.min(100, score));
   const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
 
   return {
     target: path.basename(abs),
-    depth: "standard",
+    depth,
     filesScanned: files.length,
     score,
     grade,

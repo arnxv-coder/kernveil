@@ -16,8 +16,9 @@ import {
   toPreview,
 } from "./engine.js";
 import { codeScan } from "./codeScan.js";
+import { aiReview } from "./aiReview.js";
 
-export { isBlockedAddress, normalizeHost, parseAllowHeader, readCapped, scanHost, toPreview, codeScan };
+export { isBlockedAddress, normalizeHost, parseAllowHeader, readCapped, scanHost, toPreview, codeScan, aiReview };
 
 /** Codebase scan tiers. Only standard runs locally; premium and deep are plan-gated. */
 export const CODE_TIERS = Object.freeze(["standard", "premium", "deep"]);

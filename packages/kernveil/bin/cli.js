@@ -2,24 +2,26 @@
 /* kernveil - curated security checks for the terminal.
 
    Website scan:  kernveil <domain> [--deep] [--json] [--ci]
-   Codebase scan: kernveil scan <dir> [standard|premium|deep] [--json] [--ci]
+   Codebase scan: kernveil scan <dir> [standard|premium|deep] [--ai] [--json] [--ci]
 */
 import fs from "node:fs";
-import { scan, codeScan } from "../src/index.js";
+import { scan, codeScan, aiReview } from "../src/index.js";
 
 const HELP = `kernveil - curated website and codebase security checks
 
 Usage:
   kernveil <domain> [--deep] [--json] [--ci]
-  kernveil scan <directory> [standard|premium|deep] [--json] [--ci]
+  kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 
 Codebase tiers:
   standard   secrets, environment files, credential configs, gitignore gaps
-  premium    + dependency audit and dangerous code patterns (needs a Kernveil plan)
-  deep       + git history and infra files (needs a Kernveil plan)
+  premium    + dangerous code patterns, dependency audit, git-tracked secrets
+  deep       + leaked secrets in git history, infrastructure files
 
 Options:
   --deep     add subdomain, redirect-chain and HTTP-method checks to a website scan
+  --ai       deep only: triage findings with the configured AI provider
+             (KERNVEIL_AI_URL, KERNVEIL_AI_KEY, KERNVEIL_AI_MODEL)
   --json     print the raw result as JSON
   --ci       exit with code 1 when any check fails
   --help     show this help
@@ -59,20 +61,17 @@ async function websiteScan(host, { depth, json, ci }) {
   if (ci && result.checks.some((c) => c.status === "fail")) process.exitCode = 1;
 }
 
-function codebaseScan(dir, tier, { json, ci }) {
-  if (tier !== "standard") {
-    console.error(`kernveil: the ${tier} codebase scan needs a Kernveil plan - sign in at https://kernveil.vercel.app`);
-    process.exitCode = 2;
-    return;
-  }
-  const result = codeScan(dir);
+async function codebaseScan(dir, tier, { json, ci, ai }) {
+  const depth = tier === "deep" ? "deep" : tier === "premium" ? "premium" : "standard";
+  const result = codeScan(dir, { depth });
+
   if (json) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     console.log(`kernveil - ${result.target} (codebase, ${result.depth}, ${result.filesScanned} files)`);
     console.log("");
     for (const check of result.checks) {
-      const tag = (check.status === "pass" ? "PASS" : "WARN").padEnd(5);
+      const tag = (check.status === "pass" ? "PASS" : check.status === "unknown" ? "UNKN" : "WARN").padEnd(5);
       console.log(`[${tag}] ${check.title}`);
       for (const f of check.findings) {
         console.log(`        ${f.file}:${f.line} ${f.message} (${f.evidence})`);
@@ -82,6 +81,14 @@ function codebaseScan(dir, tier, { json, ci }) {
     console.log("");
     console.log(`Score ${result.score}/100 (${result.grade}) - ${high} high, ${medium} medium, ${low} low`);
   }
+
+  if (ai && depth === "deep") {
+    const review = await aiReview(result);
+    console.log("");
+    console.log("AI review");
+    console.log(review.configured ? review.text || review.error : review.error);
+  }
+
   if (ci && result.totals.high > 0) process.exitCode = 1;
 }
 
@@ -95,14 +102,14 @@ if (flags.has("--help") || !first) {
     console.log(HELP);
     process.exitCode = 1;
   } else if (isDir(second)) {
-    codebaseScan(second, third || "standard", { json: flags.has("--json"), ci: flags.has("--ci") });
+    await codebaseScan(second, third || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
   } else {
     const depth = third === "deep" || flags.has("--deep") ? "deep" : "standard";
-    websiteScan(second, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
+    await websiteScan(second, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
   }
 } else if (isDir(first)) {
-  codebaseScan(first, second || "standard", { json: flags.has("--json"), ci: flags.has("--ci") });
+  await codebaseScan(first, second || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
 } else {
   const depth = flags.has("--deep") ? "deep" : "standard";
-  websiteScan(first, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
+  await websiteScan(first, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
 }

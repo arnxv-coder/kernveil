@@ -95,19 +95,45 @@ Secrets Management guidance:
 - **Credential config files** - `.npmrc`, `.netrc`, SSH and Postgres credentials
 - **Version-control hygiene** - a missing `.env` rule in `.gitignore`
 
+The **premium** tier adds:
+
+- **Dangerous code patterns** - `eval`, `new Function`, disabled TLS
+  verification, SQL built by concatenation, string-built shell commands, weak
+  hashes, `Math.random()` for security values, open CORS, raw HTML in React,
+  request-driven redirects
+- **Dependency vulnerabilities** - `npm audit` against the lockfile (reports
+  `unknown` when offline)
+- **Secret files tracked by git** - `.env`, keys and certificates in the index
+
+The **deep** tier adds:
+
+- **Leaked secrets in git history** - scans the diffs of up to 300 recent
+  commits for credential formats, even if the file was deleted later
+- **Infrastructure files** - Dockerfiles that run as root or use `:latest`,
+  workflows with `pull_request_target`, `write-all` permissions, inherited
+  secrets or actions pinned to a moving branch
+
+```sh
+npx kernveil scan ./my-app premium
+npx kernveil scan ./my-app deep --ai
+```
+
+`--ai` (deep only) asks a model to triage the findings. It stays off unless
+`KERNVEIL_AI_URL`, `KERNVEIL_AI_KEY` and `KERNVEIL_AI_MODEL` are set (any
+OpenAI-compatible endpoint). Only the finding lines are sent - never your code.
+
 Secrets are masked in every finding. The result shape:
 
 ```js
 {
   target, depth, filesScanned, score, grade,
   totals: { high, medium, low },
-  checks: [{ id, title, status: "pass" | "warn", findings: [{ rule, severity, file, line, message, evidence }], count }]
+  checks: [{ id, title, status: "pass" | "warn" | "unknown", findings: [{ rule, severity, file, line, message, evidence }], count }]
 }
 ```
 
-The `premium` and `deep` tiers (dependency audit, git history, infra files)
-need a Kernveil plan; the CLI says so and exits 2 when they are requested
-without one.
+Plan limits (codebase scans per week) are enforced by your Kernveil account
+once sign-in ships in the CLI; the local scan itself has no limits.
 
 ## Honest limits
 
