@@ -272,7 +272,7 @@ export default function MarketingPage() {
                   Check if your site is secure
                   <ArrowIcon />
                 </Link>
-                <Link className="btn btn-secondary btn-lg" to="/demo-entry" data-magnetic>
+                <Link className="btn btn-secondary btn-lg" to="/demo-entry">
                   Explore the demo
                 </Link>
               </div>

@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — marketing page animations (GSAP + Motion) for React
+   Kernveil - marketing page animations (GSAP + Motion) for React
    Scoped to a mounted subtree and torn down cleanly on unmount.
    ============================================================ */
 import { useEffect } from "react";
@@ -15,8 +15,13 @@ export function useMarketingFx(rootRef) {
     /* ---------- shared site-level interactions ---------- */
     const disposeHeader = setupHeaderScroll();
     setupReveals(root);
-    initMagnetic(root);
-    initCardLights(root);
+    const disposeMagnetic = initMagnetic(root);
+    const disposeLights = initCardLights(root);
+    const disposeCommon = () => {
+      disposeHeader && disposeHeader();
+      disposeMagnetic();
+      disposeLights();
+    };
 
     /* ---------- reduced motion: set final states, skip animation ---------- */
     function reducedPath() {
@@ -29,7 +34,7 @@ export function useMarketingFx(rootRef) {
     if (REDUCED) {
       reducedPath();
       return () => {
-        disposeHeader && disposeHeader();
+        disposeCommon();
       };
     }
 
@@ -66,13 +71,31 @@ export function useMarketingFx(rootRef) {
         .map(([el, depth]) => ({ x: gsap.quickTo(el, "x", { duration: 0.6, ease: "power2.out" }), depth }));
       if (!targets.length) return () => {};
 
-      const onMove = (e) => {
-        const r = hero.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width - 0.5;
+      // The hero box only changes on resize/scroll layout shifts, so it is
+      // measured once and cached - reading it per pointermove forces layout.
+      let rect = hero.getBoundingClientRect();
+      const refresh = () => {
+        rect = hero.getBoundingClientRect();
+      };
+      let raf = 0;
+      let nx = 0;
+      const flush = () => {
+        raf = 0;
         targets.forEach((t) => t.x(nx * t.depth));
       };
+      const onMove = (e) => {
+        nx = (e.clientX - rect.left) / rect.width - 0.5;
+        if (!raf) raf = requestAnimationFrame(flush);
+      };
+      hero.addEventListener("pointerenter", refresh);
       hero.addEventListener("pointermove", onMove);
-      return () => hero.removeEventListener("pointermove", onMove);
+      window.addEventListener("resize", refresh, { passive: true });
+      return () => {
+        cancelAnimationFrame(raf);
+        hero.removeEventListener("pointerenter", refresh);
+        hero.removeEventListener("pointermove", onMove);
+        window.removeEventListener("resize", refresh);
+      };
     }
 
     /* ---------- 1c. Hero console loop (typewriter) ---------- */
@@ -179,7 +202,7 @@ export function useMarketingFx(rootRef) {
     requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
-      disposeHeader && disposeHeader();
+      disposeCommon();
       disposeParallax();
       disposeConsole();
       ctx.revert();
@@ -253,36 +276,95 @@ function setupReveals(root) {
   items.forEach((el) => io.observe(el));
 }
 
-/* ---------- magnetic buttons + cursor light cards ---------- */
+/* ---------- magnetic buttons ---------- */
+// quickTo interpolates on the GSAP ticker (composited transforms), so the
+// button glides after the cursor instead of snapping to every pointer event.
+// The box is measured once per hover: getBoundingClientRect() forces layout,
+// and doing it inside pointermove was the source of the choppiness.
 function initMagnetic(root) {
-  if (!finePointer || reducedMotion()) return;
+  if (!finePointer || reducedMotion()) return () => {};
+  const disposers = [];
   $$("[data-magnetic]", root).forEach((el) => {
+    const xTo = gsap.quickTo(el, "x", { duration: 0.45, ease: "power3" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.45, ease: "power3" });
+    let rect = null;
     let raf = 0;
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
+    let px = 0;
+    let py = 0;
+
+    const flush = () => {
+      raf = 0;
+      if (!rect) return;
+      xTo((px - (rect.left + rect.width / 2)) * 0.28);
+      yTo((py - (rect.top + rect.height / 2)) * 0.34);
+    };
+    const onEnter = () => {
+      rect = el.getBoundingClientRect();
+    };
+    const onMove = (e) => {
+      px = e.clientX;
+      py = e.clientY;
+      if (!rect) rect = el.getBoundingClientRect();
+      if (!raf) raf = requestAnimationFrame(flush);
+    };
+    const onLeave = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        el.style.transition = "none";
-        el.style.transform = `translate(${dx * 0.28}px, ${dy * 0.34}px)`;
-      });
-    });
-    el.addEventListener("pointerleave", () => {
+      raf = 0;
+      rect = null;
+      xTo(0);
+      yTo(0);
+    };
+
+    el.addEventListener("pointerenter", onEnter);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    disposers.push(() => {
       cancelAnimationFrame(raf);
-      el.style.transition = "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)";
-      el.style.transform = "translate(0,0)";
+      el.removeEventListener("pointerenter", onEnter);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      gsap.set(el, { x: 0, y: 0 });
     });
   });
+  return () => disposers.forEach((dispose) => dispose());
 }
 
+/* ---------- cursor light on cards ---------- */
 function initCardLights(root) {
-  if (!finePointer || reducedMotion()) return;
+  if (!finePointer || reducedMotion()) return () => {};
+  const disposers = [];
   $$(".cap-card", root).forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
-      card.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+    let rect = null;
+    let raf = 0;
+    let mx = 0;
+    let my = 0;
+    const apply = () => {
+      raf = 0;
+      if (!rect) return;
+      card.style.setProperty("--mx", ((mx - rect.left) / rect.width) * 100 + "%");
+      card.style.setProperty("--my", ((my - rect.top) / rect.height) * 100 + "%");
+    };
+    const onEnter = () => {
+      rect = card.getBoundingClientRect();
+    };
+    const onMove = (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const onLeave = () => {
+      rect = null;
+    };
+
+    card.addEventListener("pointerenter", onEnter);
+    card.addEventListener("pointermove", onMove);
+    card.addEventListener("pointerleave", onLeave);
+    disposers.push(() => {
+      cancelAnimationFrame(raf);
+      card.removeEventListener("pointerenter", onEnter);
+      card.removeEventListener("pointermove", onMove);
+      card.removeEventListener("pointerleave", onLeave);
     });
   });
+  return () => disposers.forEach((dispose) => dispose());
 }

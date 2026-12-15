@@ -169,6 +169,13 @@
   transform: scale(0.96);
 }
 
+/* Priority rule: only the primary action earns motion. Secondary actions
+   keep a color transition and nothing else. */
+.marketing-page .btn-secondary:hover,
+.marketing-page .btn-ghost:hover {
+  transform: none;
+}
+
 .marketing-page .btn-primary {
   background: var(--signal);
   border-color: var(--signal);
@@ -188,6 +195,8 @@
 
 .marketing-page .btn-secondary:hover {
   border-color: var(--ink);
+  /* Secondary actions stay still: motion is reserved for the primary one. */
+  transform: none;
 }
 
 .marketing-page .btn-sm {
@@ -346,24 +355,31 @@
   pointer-events: none;
 }
 
-/* Material, not a gradient wash: paper pulp mottling under stretched
-   fibers, with accent-green rag specks woven in near the top. */
+/* Material, not a gradient wash: embossed laid paper. A lit turbulence
+   relief (feDiffuseLighting, light from the upper left) multiplies onto
+   the page like a sheet of paper under raking light; accent-green ink
+   fibers are woven in near the top. */
 .hero-bg::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.46  0 0 0 0 0.43  0 0 0 0 0.37  0 0 0 0.6 0'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.65' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.32  0 0 0 0 0.3  0 0 0 0 0.26  0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.65) 60%, transparent 95%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.65) 60%, transparent 95%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='5' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fffdf6' surfaceScale='1.4' diffuseConstant='1.05'%3E%3CfeDistantLight azimuth='40' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, rgba(0, 0, 0, 0.55) 72%, transparent 97%);
+  mask-image: linear-gradient(180deg, #000 35%, rgba(0, 0, 0, 0.55) 72%, transparent 97%);
 }
 
 .hero-bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.13  0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0.9 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0 0 0 0 0 0.55'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%);
-  mask-image: linear-gradient(180deg, #000, transparent 70%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.06 0.02' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.05  0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0.8 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0 0.5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  opacity: 0.7;
+  -webkit-mask-image: radial-gradient(80% 70% at 30% 0%, #000, transparent 72%);
+  mask-image: radial-gradient(80% 70% at 30% 0%, #000, transparent 72%);
 }
 
 /* Paper grain: a textured surface instead of a flat digital fill. */
@@ -439,15 +455,17 @@
 }
 
 .hero-cta .btn-primary {
-  min-height: 56px;
-  padding-inline: 2rem;
+  min-height: 58px;
+  padding-inline: 2.15rem;
   font-size: 1.0625rem;
 }
 
 .hero-cta .btn-secondary {
-  min-height: 56px;
-  padding-inline: 1.75rem;
-  font-size: 1rem;
+  min-height: 46px;
+  align-self: center;
+  padding-inline: 1.4rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
 }
 
 .hero-note {
@@ -1337,6 +1355,14 @@
 .plan-cta {
   width: 100%;
   margin-top: auto;
+  min-height: 42px;
+  font-size: 0.78rem;
+}
+
+/* Priority: the featured plan's action is the big one; the rest stay quiet. */
+.plan-card.is-featured .plan-cta {
+  min-height: 54px;
+  font-size: 0.95rem;
 }
 
 .plan-note {
