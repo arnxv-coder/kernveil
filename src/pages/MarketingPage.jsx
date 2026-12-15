@@ -251,14 +251,13 @@ export default function MarketingPage() {
         {/* ============ HERO ============ */}
         <section className="hero" id="hero">
           <div className="hero-bg" data-hero-bg aria-hidden="true">
-            <div className="hero-scanline" aria-hidden="true"></div>
             <div className="grain" aria-hidden="true"></div>
           </div>
 
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
               <h1 className="hero-title">
-                <span className="line" data-hero-line>See what your website exposes.</span>
+                <span className="line" data-hero-line>Headers, email auth, exposed files.</span>
                 <span className="line line-accent" data-hero-line>Fix what matters first.</span>
               </h1>
               <p className="hero-sub" data-hero-sub>
@@ -285,6 +284,16 @@ export default function MarketingPage() {
               <span className="hero-prompt">$ kernveil scan yourdomain.com</span>
               <span className="hero-run"><span className="hero-status">running 11 checks</span><span className="hero-caret"></span></span>
             </div>
+
+            <div className="hero-finding" aria-hidden="true">
+              <div className="hero-finding-head">
+                <span className="sev sev-high">High</span>
+                <span className="hero-finding-title">Missing Content-Security-Policy</span>
+                <span className="hero-finding-tag mono">sample</span>
+              </div>
+              <code className="hero-finding-evidence mono">GET https://yourdomain.com - 200 OK - no content-security-policy header</code>
+              <p className="hero-finding-fix">Add a CSP that allows only your own origin, then widen it as you audit the third parties you actually load.</p>
+            </div>
           </div>
 
           <div className="hero-ledger mono">
@@ -299,12 +308,6 @@ export default function MarketingPage() {
               <li>Exposed files</li>
             </ul>
           </div>
-
-          <ul className="hero-meta mono">
-            <li>Live DNS + HTTP</li>
-            <li>Evidence per check</li>
-            <li>Plain-English report</li>
-          </ul>
         </section>
 
         {/* ============ HOW IT WORKS ============ */}
