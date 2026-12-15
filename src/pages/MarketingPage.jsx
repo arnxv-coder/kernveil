@@ -165,6 +165,34 @@ export default function MarketingPage() {
   }, [modalKey, mobileOpen]);
 
   const lastFocus = useRef(null);
+  const modalRef = useRef(null);
+
+  // Dialog a11y: focus moves into the modal on open, Tab cycles inside it,
+  // and focus returns to the opener on close (see closeModal).
+  useEffect(() => {
+    if (!modalKey) return;
+    const el = modalRef.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    const onKey = (e) => {
+      if (e.key !== "Tab") return;
+      const focusables = el.querySelectorAll(
+        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    el.addEventListener("keydown", onKey);
+    return () => el.removeEventListener("keydown", onKey);
+  }, [modalKey]);
 
   // Continuity instead of a hard cut: the hero button becomes the scan
   // heading (both carry view-transition-name: scan-cta). Falls back to a
@@ -597,7 +625,7 @@ export default function MarketingPage() {
       {modalKey && (
         <>
           <div className="modal-backdrop is-open" id="modalBackdrop" onClick={closeModal}></div>
-          <div className="modal is-open" id="modal" role="dialog" aria-modal="true">
+          <div className="modal is-open" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" ref={modalRef} tabIndex={-1}>
             <button className="modal-close" id="modalClose" type="button" aria-label="Close dialog" onClick={closeModal}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>
@@ -644,7 +672,7 @@ function ModalContent({ modalKey, onClose }) {
   return (
     <>
       <span className="badge badge-teal"><span className="dot"></span>{c.label}</span>
-      <h3>{c.title}</h3>
+      <h3 id="modal-title">{c.title}</h3>
       <p>{c.body}</p>
       <div className="modal-actions">
         <button className="btn btn-secondary" type="button" onClick={onClose}>
