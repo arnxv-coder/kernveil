@@ -127,7 +127,7 @@ export default function LoginPage() {
 
             <p className="auth-note">
               {step === "email" ? (
-                <>Prefer not to sign in? <Link to="/scan">Run a free scan</Link> - it works without an account.</>
+                <>Prefer not to sign in? <Link className="tap-inline" to="/scan">Run a free scan</Link> - it works without an account.</>
               ) : (
                 <>Nothing arrived? Check spam, or wait a minute and try again - we rate-limit resends.</>
               )}

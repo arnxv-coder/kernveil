@@ -1290,6 +1290,9 @@
 }
 
 .sg-scan-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding-block: 10px 8px;
   font-family: var(--font-mono);
   font-size: 0.6875rem;

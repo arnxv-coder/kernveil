@@ -295,13 +295,19 @@
   color: var(--text-3);
 }
 
-/* Honeypot field: hidden from people, visible to naive bots. */
+/* Honeypot field: hidden from people, visible to naive bots.
+   Clip-based hiding (no off-screen coordinates) so it never grows the
+   scroll area - left: -9999px inflates scrollWidth in right-to-left. */
 .scan-trap {
   position: absolute;
-  left: -9999px;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   opacity: 0;
 }
 

@@ -563,7 +563,9 @@ html.no-scroll {
 
 .motion-notice-btn {
   flex-shrink: 0;
+  min-height: 40px;
   padding: 0.42rem 0.85rem;
+  min-height: 40px;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--inverse-text);
@@ -585,8 +587,8 @@ html.no-scroll {
 
 .motion-notice-x {
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   font-size: 1.1rem;
@@ -644,3 +646,11 @@ html.no-scroll {
     animation: none;
   }
 }
+
+/* Inline text links that still need a comfortable touch target. */
+.tap-inline {
+  display: inline-block;
+  padding-block: 12px;
+  margin-block: -12px;
+}
+
