@@ -61,10 +61,53 @@ The result shape:
 
 ```
 kernveil <domain> [--deep] [--json] [--ci]
+kernveil scan <directory> [standard|premium|deep] [--json] [--ci]
 ```
 
 `--json` prints the raw result, `--ci` exits 1 when any check fails (handy in
 CI pipelines).
+
+## Codebase scan
+
+The same package scans a project directory - entirely on your machine, files
+are read and never uploaded:
+
+```sh
+npx kernveil scan ./my-app              # standard tier
+npx kernveil scan ./my-app standard --json
+```
+
+```js
+import { codeScan } from "kernveil";
+
+const report = codeScan("./my-app");
+console.log(report.score, report.grade, report.totals);
+```
+
+The standard tier checks, following the OWASP Top 10:2025 and the OWASP
+Secrets Management guidance:
+
+- **Known credential formats** - private key blocks, AWS access key ids,
+  GitHub, Google, Stripe, Slack, OpenAI and Anthropic tokens
+- **Generic credential assignments** - high-entropy values behind
+  `api_key = "..."`-style names, with placeholder filtering
+- **Environment files** - `.env*` present, and whether `.gitignore` covers them
+- **Credential config files** - `.npmrc`, `.netrc`, SSH and Postgres credentials
+- **Version-control hygiene** - a missing `.env` rule in `.gitignore`
+
+Secrets are masked in every finding. The result shape:
+
+```js
+{
+  target, depth, filesScanned, score, grade,
+  totals: { high, medium, low },
+  checks: [{ id, title, status: "pass" | "warn", findings: [{ rule, severity, file, line, message, evidence }], count }]
+}
+```
+
+The `premium` and `deep` tiers (dependency audit, git history, infra files)
+need a Kernveil plan; the CLI says so and exits 2 when they are requested
+without one.
 
 ## Honest limits
 

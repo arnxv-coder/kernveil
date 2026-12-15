@@ -1,14 +1,25 @@
 #!/usr/bin/env node
-/* kernveil - the curated website security checks, from the terminal. */
-import { scan } from "../src/index.js";
+/* kernveil - curated security checks for the terminal.
 
-const HELP = `kernveil - curated website security checks
+   Website scan:  kernveil <domain> [--deep] [--json] [--ci]
+   Codebase scan: kernveil scan <dir> [standard|premium|deep] [--json] [--ci]
+*/
+import fs from "node:fs";
+import { scan, codeScan } from "../src/index.js";
+
+const HELP = `kernveil - curated website and codebase security checks
 
 Usage:
   kernveil <domain> [--deep] [--json] [--ci]
+  kernveil scan <directory> [standard|premium|deep] [--json] [--ci]
+
+Codebase tiers:
+  standard   secrets, environment files, credential configs, gitignore gaps
+  premium    + dependency audit and dangerous code patterns (needs a Kernveil plan)
+  deep       + git history and infra files (needs a Kernveil plan)
 
 Options:
-  --deep     add subdomain, redirect-chain and HTTP-method checks
+  --deep     add subdomain, redirect-chain and HTTP-method checks to a website scan
   --json     print the raw result as JSON
   --ci       exit with code 1 when any check fails
   --help     show this help
@@ -16,41 +27,82 @@ Options:
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith("--")));
-const host = args.find((a) => !a.startsWith("--"));
+const positional = args.filter((a) => !a.startsWith("--"));
 
-if (flags.has("--help") || !host) {
+function isDir(p) {
+  try {
+    return fs.statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+async function websiteScan(host, { depth, json, ci }) {
+  const result = await scan(host, { depth });
+  if (json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else if (!result.dnsOk) {
+    console.log(`${result.host}: no public DNS records were found, so there is nothing to scan.`);
+  } else {
+    console.log(`kernveil - ${result.host} (${result.depth})`);
+    console.log("");
+    for (const check of result.checks) {
+      const tag = check.status.toUpperCase().padEnd(5);
+      console.log(`[${tag}] ${check.title}`);
+      if (check.summary) console.log(`        ${check.summary}`);
+      if (check.fix && check.status !== "pass") console.log(`        fix: ${check.fix}`);
+    }
+    const { fail, warn, pass, unknown } = result.totals;
+    console.log("");
+    console.log(`Score ${result.score}/100 (${result.grade}) - ${fail} fail, ${warn} warn, ${pass} pass, ${unknown} unknown`);
+  }
+  if (ci && result.checks.some((c) => c.status === "fail")) process.exitCode = 1;
+}
+
+function codebaseScan(dir, tier, { json, ci }) {
+  if (tier !== "standard") {
+    console.error(`kernveil: the ${tier} codebase scan needs a Kernveil plan - sign in at https://kernveil.vercel.app`);
+    process.exitCode = 2;
+    return;
+  }
+  const result = codeScan(dir);
+  if (json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    console.log(`kernveil - ${result.target} (codebase, ${result.depth}, ${result.filesScanned} files)`);
+    console.log("");
+    for (const check of result.checks) {
+      const tag = (check.status === "pass" ? "PASS" : "WARN").padEnd(5);
+      console.log(`[${tag}] ${check.title}`);
+      for (const f of check.findings) {
+        console.log(`        ${f.file}:${f.line} ${f.message} (${f.evidence})`);
+      }
+    }
+    const { high, medium, low } = result.totals;
+    console.log("");
+    console.log(`Score ${result.score}/100 (${result.grade}) - ${high} high, ${medium} medium, ${low} low`);
+  }
+  if (ci && result.totals.high > 0) process.exitCode = 1;
+}
+
+const [first, second, third] = positional;
+
+if (flags.has("--help") || !first) {
   console.log(HELP);
-  process.exitCode = host ? 0 : 1;
+  process.exitCode = first ? 0 : 1;
+} else if (first === "scan") {
+  if (!second) {
+    console.log(HELP);
+    process.exitCode = 1;
+  } else if (isDir(second)) {
+    codebaseScan(second, third || "standard", { json: flags.has("--json"), ci: flags.has("--ci") });
+  } else {
+    const depth = third === "deep" || flags.has("--deep") ? "deep" : "standard";
+    websiteScan(second, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
+  }
+} else if (isDir(first)) {
+  codebaseScan(first, second || "standard", { json: flags.has("--json"), ci: flags.has("--ci") });
 } else {
   const depth = flags.has("--deep") ? "deep" : "standard";
-  try {
-    const result = await scan(host, { depth });
-
-    if (flags.has("--json")) {
-      console.log(JSON.stringify(result, null, 2));
-    } else if (!result.dnsOk) {
-      console.log(`${result.host}: no public DNS records were found, so there is nothing to scan.`);
-    } else {
-      console.log(`kernveil - ${result.host} (${result.depth})`);
-      console.log("");
-      for (const check of result.checks) {
-        const tag = check.status.toUpperCase().padEnd(5);
-        console.log(`[${tag}] ${check.title}`);
-        if (check.summary) console.log(`        ${check.summary}`);
-        if (check.fix && check.status !== "pass") console.log(`        fix: ${check.fix}`);
-      }
-      const { fail, warn, pass, unknown } = result.totals;
-      console.log("");
-      console.log(
-        `Score ${result.score}/100 (${result.grade}) - ${fail} fail, ${warn} warn, ${pass} pass, ${unknown} unknown`
-      );
-    }
-
-    if (flags.has("--ci") && result.checks.some((c) => c.status === "fail")) {
-      process.exitCode = 1;
-    }
-  } catch (err) {
-    console.error(`kernveil: ${err && err.message ? err.message : err}`);
-    process.exitCode = 1;
-  }
+  websiteScan(first, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
 }
