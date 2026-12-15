@@ -3,6 +3,7 @@ Allow: /
 Disallow: /demo
 Disallow: /demo-
 Disallow: /admin
+Disallow: /dashboard
 Disallow: /api/
 
 Sitemap: https://kernveil.vercel.app/sitemap.xml

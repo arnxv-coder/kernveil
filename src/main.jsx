@@ -45,6 +45,10 @@ const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
 
+// Accounts: passwordless sign-in and the personal dashboard.
+const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+
 function BodyClass() {
   const location = useLocation();
   useLayoutEffect(() => {
@@ -86,6 +90,8 @@ function AppRoutes() {
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/demo-entry" element={<DemoEntry />} />
               <Route path="/demo" element={<DemoLayout page="overview"><DemoOverview /></DemoLayout>} />
               <Route path="/demo-assets" element={<DemoLayout page="assets"><DemoAssets /></DemoLayout>} />

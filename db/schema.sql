@@ -44,6 +44,70 @@ create table if not exists subscribers (
   updated_at timestamptz not null default now()
 );
 
+-- Accounts: one row per verified email. Sign-in is passwordless (an emailed
+-- one-time code); the row is created the first time an address verifies.
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
+-- Browser sessions. Only the SHA-256 hash of the cookie token is stored, so
+-- a leaked database dump cannot be replayed as a login.
+create table if not exists sessions (
+  token_hash text primary key,
+  user_id uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+
+create index if not exists sessions_user_idx on sessions (user_id);
+create index if not exists sessions_expires_idx on sessions (expires_at);
+
+-- Accounts. A row is created the first time an address proves itself with a
+-- one-time code; there are no passwords. Plan and scan history stay in
+-- subscribers and leads/scans (joined by email).
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
+-- Browser sessions. Only the SHA-256 hash of the cookie token is stored, so
+-- a dump of this table cannot be replayed as a login.
+create table if not exists sessions (
+  token_hash text primary key,
+  user_id uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+
+create index if not exists sessions_user_idx on sessions (user_id);
+create index if not exists sessions_expires_idx on sessions (expires_at);
+
+-- Accounts. Sign-in is passwordless (one-time code), so the address is the
+-- whole identity and there is no password column to leak.
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
+-- Browser sessions. Only the SHA-256 hash of the cookie token is stored, so
+-- the table cannot be replayed as logins if it leaks.
+create table if not exists sessions (
+  token_hash text primary key,
+  user_id uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+
+create index if not exists sessions_user_idx on sessions (user_id);
+create index if not exists sessions_expires_idx on sessions (expires_at);
+
 -- Anonymous real-user Web Vitals samples (no cookies, addresses or ids).
 create table if not exists vitals (
   id bigserial primary key,
@@ -55,3 +119,22 @@ create table if not exists vitals (
 );
 
 create index if not exists vitals_name_created_idx on vitals (name, created_at desc);
+
+-- Accounts. No passwords: a user proves an address with a one-time code,
+-- and sessions remember the browser afterwards (only the token hash is kept).
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
+create table if not exists sessions (
+  token_hash text primary key,
+  user_id uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+
+create index if not exists sessions_user_idx on sessions (user_id);
+create index if not exists sessions_expires_idx on sessions (expires_at);

@@ -21,6 +21,7 @@ export default function MarketingShell({ children }) {
             <Link className="nav-link" to="/pricing">Pricing</Link>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
             <Link className="nav-link" to="/about">About</Link>
+            <Link className="nav-link" to="/login">Sign in</Link>
           </nav>
 
           <div className="header-actions">
@@ -66,6 +67,7 @@ export default function MarketingShell({ children }) {
             <span className="footer-col-title">Company</span>
             <Link to="/about">About</Link>
             <Link to="/contact">Contact</Link>
+            <Link to="/login">Sign in</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
           </nav>
