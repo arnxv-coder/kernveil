@@ -364,7 +364,7 @@ samp,
   flex-shrink: 0;
 }
 
-.badge-teal   { color: var(--accent);   background: var(--accent-dim);   border-color: rgba(62, 207, 142, 0.28); }
+.badge-teal   { color: var(--accent-bright);   background: var(--accent-dim);   border-color: rgba(62, 207, 142, 0.28); }
 .badge-cyan   { color: var(--cyan);   background: var(--cyan-dim);   border-color: rgba(87, 200, 232, 0.28); }
 .badge-amber  { color: var(--amber);  background: var(--amber-dim);  border-color: rgba(246, 196, 83, 0.28); }
 .badge-orange { color: var(--orange); background: var(--orange-dim); border-color: rgba(255, 144, 87, 0.28); }
@@ -415,7 +415,7 @@ samp,
   align-items: center;
   gap: 0.45rem;
   font-weight: 550;
-  color: var(--accent);
+  color: var(--accent-bright);
   font-size: var(--fs-sm);
   transition: color var(--dur) var(--ease-out);
 }

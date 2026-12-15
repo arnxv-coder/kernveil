@@ -227,6 +227,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   color: var(--ink);
   text-decoration: none;
@@ -350,17 +351,6 @@
   background:
     radial-gradient(60% 46% at 50% -8%, rgba(11, 116, 81, 0.09), transparent 70%),
     radial-gradient(90% 70% at 82% 0%, rgba(16, 17, 20, 0.045), transparent 60%);
-}
-
-.hero-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--rule-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule-soft) 1px, transparent 1px);
-  background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(120% 90% at 85% 10%, #000 30%, transparent 72%);
-  mask-image: radial-gradient(120% 90% at 85% 10%, #000 30%, transparent 72%);
 }
 
 /* Paper grain: a textured surface instead of a flat digital fill. */
@@ -1199,6 +1189,7 @@
 }
 
 .sg-scan-link {
+  padding-block: 10px 8px;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
@@ -1392,7 +1383,7 @@
   text-decoration: none;
   background: none;
   border: 0;
-  padding: 2px 0;
+  padding: 8px 0;
   cursor: pointer;
   transition: color var(--dur) var(--ease-out);
 }

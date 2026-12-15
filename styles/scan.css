@@ -30,6 +30,7 @@
 .scan-brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.55rem;
   color: var(--text-1);
   text-decoration: none;
@@ -157,7 +158,7 @@
 
 .scan-input:focus-visible {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-bright);
   box-shadow: 0 0 0 3px var(--accent-dim);
 }
 
@@ -232,7 +233,7 @@
 }
 
 .scan-depth-opt {
-  height: 30px;
+  height: 40px;
   padding: 0 0.8rem;
   border-radius: var(--r-sm);
   border: 1px solid var(--border-strong);
@@ -252,8 +253,8 @@
 }
 
 .scan-depth-opt[data-active="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--accent-bright);
+  border-color: var(--accent-bright);
   background: var(--accent-dim);
 }
 
@@ -282,7 +283,7 @@
 }
 
 .scan-quota a {
-  color: var(--accent);
+  color: var(--accent-bright);
   text-underline-offset: 3px;
 }
 
@@ -768,7 +769,7 @@
 }
 
 .scan-fix strong {
-  color: var(--accent);
+  color: var(--accent-bright);
   font-weight: 600;
 }
 

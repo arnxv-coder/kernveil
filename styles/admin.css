@@ -106,7 +106,7 @@
 
 .admin-shell input:focus {
   outline: 2px solid var(--accent-dim);
-  border-color: var(--accent);
+  border-color: var(--accent-bright);
 }
 
 .admin-rescan {
@@ -247,7 +247,7 @@
 }
 
 .admin-check .admin-fix {
-  color: var(--accent);
+  color: var(--accent-bright);
 }
 
 .admin-check details {

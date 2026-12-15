@@ -251,7 +251,6 @@ export default function MarketingPage() {
         {/* ============ HERO ============ */}
         <section className="hero" id="hero">
           <div className="hero-bg" data-hero-bg aria-hidden="true">
-            <div className="hero-grid" aria-hidden="true"></div>
             <div className="hero-scanline" aria-hidden="true"></div>
             <div className="grain" aria-hidden="true"></div>
           </div>
