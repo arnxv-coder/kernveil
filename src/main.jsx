@@ -38,6 +38,13 @@ const DemoFindingDetail = lazy(() => import("./pages/demo/DemoFindingDetail.jsx"
 // Internal admin: never part of the public bundle for ordinary visitors.
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
+// Standalone marketing pages: small, but still split out of the first paint.
+const PricingPage = lazy(() => import("./pages/PricingPage.jsx"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage.jsx"));
+const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
+const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
+const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
+
 function BodyClass() {
   const location = useLocation();
   useLayoutEffect(() => {
@@ -52,9 +59,20 @@ function BodyClass() {
 function AppRoutes() {
   const location = useLocation();
   useLayoutEffect(() => {
-    // New pages start at the top; hash links (#pricing) keep the browser's
-    // own anchor scroll.
-    if (!location.hash) window.scrollTo(0, 0);
+    // Hash links (/#how-it-works) scroll to the section once it exists - the
+    // target may render a frame later on lazy pages - otherwise start at top.
+    if (location.hash) {
+      const id = location.hash.slice(1);
+      let tries = 0;
+      const tick = () => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView();
+        else if (tries++ < 12) requestAnimationFrame(tick);
+      };
+      tick();
+      return;
+    }
+    window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
   // Keyed by path: every navigation replays a short, quiet fade instead of
   // a hard cut. CSS-only, so it stays out of the bundle.
@@ -63,6 +81,11 @@ function AppRoutes() {
       <Routes location={location}>
               <Route path="/" element={<MarketingPage />} />
               <Route path="/scan" element={<ScanPage />} />
+              <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/about" element={<AboutPage />} />
               <Route path="/demo-entry" element={<DemoEntry />} />
               <Route path="/demo" element={<DemoLayout page="overview"><DemoOverview /></DemoLayout>} />
               <Route path="/demo-assets" element={<DemoLayout page="assets"><DemoAssets /></DemoLayout>} />

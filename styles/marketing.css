@@ -1685,3 +1685,156 @@
     transition-duration: 0.01ms;
   }
 }
+
+/* ============================================================
+   Standalone pages (pricing, legal, contact, about)
+   Shared shell: MarketingShell reuses the landing header/footer.
+   ============================================================ */
+.page-main {
+  padding-top: var(--header-h);
+}
+
+.page-hero {
+  padding: clamp(52px, 8vw, 104px) 0 0;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-top: 12px;
+  text-wrap: balance;
+  max-width: 24ch;
+}
+
+.page-lede {
+  margin-top: 18px;
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.page-section {
+  padding-block: clamp(48px, 7vw, 88px);
+}
+
+/* --- Legal prose ------------------------------------------- */
+.prose {
+  max-width: 70ch;
+  display: grid;
+  gap: clamp(28px, 4vw, 44px);
+}
+
+.prose section > h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 520;
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+}
+
+.prose p,
+.prose li {
+  color: var(--ink-2);
+  line-height: 1.7;
+  font-size: 0.9375rem;
+}
+
+.prose ul {
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 8px;
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--paper-3);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.prose-back {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+
+/* --- Pricing callout --------------------------------------- */
+.page-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.page-callout-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.page-callout-lede {
+  margin-top: 8px;
+  max-width: 52ch;
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+
+.page-callout-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- Contact card ------------------------------------------ */
+.contact-card {
+  max-width: 640px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.contact-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.contact-mail {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3vw, 1.9rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 6px;
+}
+
+.contact-note {
+  margin-top: 16px;
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
