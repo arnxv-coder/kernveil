@@ -222,6 +222,16 @@ const CODE_PATTERNS = [
   { id: "cors-open", severity: "medium", re: /origin\s*:\s*(?:true|["']\*["'])/, message: "CORS allows any origin", fix: "Allow only your own origins." },
   { id: "react-html", severity: "medium", re: /dangerouslySetInnerHTML/, message: "Raw HTML injected into React", fix: "Render text, or sanitise with a tested library." },
   { id: "open-redirect", severity: "medium", re: /redirect\s*\(\s*(?:req|request)\.(?:query|params|body)/, message: "Redirect target taken from the request", fix: "Allow-list the destination paths." },
+  { id: "deserialize", severity: "high", re: /\b(?:pickle\.loads?|yaml\.load\s*\(|unserialize\s*\(|vm\.runIn)/, message: "Unsafe deserialisation", fix: "Use yaml.safeLoad, JSON.parse, or a schema-validated parser." },
+  { id: "jwt-misuse", severity: "high", re: /jwt\.decode\s*\(|algorithms?\s*:\s*\[\s*["']none["']|jwt\.verify\s*\([^)]*verify\s*:\s*false/, message: "JWT handled without verification", fix: "Always verify the signature and pin the algorithm." },
+  { id: "weak-cipher", severity: "medium", re: /["'](?:aes-\d+-ecb|des-ede3?|rc4)["']|createCipheriv\s*\([^)]*ecb/i, message: "Weak cipher or ECB mode", fix: "Use AES-256-GCM with a random IV." },
+  { id: "static-iv", severity: "medium", re: /createCipheriv\s*\([^)]*,\s*["'][^"']{8,}["']\s*\)/, message: "Static IV in encryption", fix: "Generate a random IV per message and store it with the ciphertext." },
+  { id: "path-traversal", severity: "high", re: /(?:readFile|createReadStream|sendFile|readFileSync)\s*\([^)]*(?:req|request)\.(?:query|params|body)/, message: "File path taken from the request", fix: "Resolve inside a fixed root and reject paths that escape it." },
+  { id: "proto-pollution", severity: "medium", re: /(?:Object\.assign|merge|extend)\s*\([^,)]+,\s*(?:req|request)\.body/, message: "User input merged into an object", fix: "Pick known fields or use a null-prototype object." },
+  { id: "debug-on", severity: "low", re: /debug\s*[:=]\s*true|app\.run\([^)]*debug\s*=\s*True/i, message: "Debug mode enabled", fix: "Turn it off outside local development." },
+  { id: "log-secret", severity: "medium", re: /console\.(?:log|error)\([^)]*(?:password|secret|token|api[_-]?key)/i, message: "Possible secret written to logs", fix: "Log an id or a masked value instead." },
+  { id: "credential-url", severity: "high", re: /https?:\/\/[^/\s:@"']+:[^/\s@"']+@/, message: "Credentials embedded in a URL", fix: "Move the credential to an environment variable." },
+  { id: "innerhtml", severity: "medium", re: /\.innerHTML\s*=/, message: "innerHTML assignment", fix: "Use textContent or a sanitiser." },
 ];
 
 function git(root, args, maxBuffer = 16 * 1024 * 1024) {
@@ -356,7 +366,9 @@ function gitHistoryScan(root) {
       commit = c[1].slice(0, 7);
       continue;
     }
-    if (!line.startsWith("+") || line.startsWith("+++")) continue;
+    const added = line.startsWith("+") && !line.startsWith("+++");
+    const removed = line.startsWith("-") && !line.startsWith("---");
+    if (!added && !removed) continue;
     for (const p of FORMAT_PATTERNS) {
       const m = line.match(p.re);
       if (m) {
@@ -369,8 +381,49 @@ function gitHistoryScan(root) {
   return { ...base, status: findings.length ? "warn" : "pass", findings, count: findings.length };
 }
 
-function infraChecks(files, rels) {
+const ENTROPY_SKIP_FILE = /(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|\.min\.js|\.map)$/;
+
+// Deep-only: every long token in every file, entropy-filtered, with a
+// base64 decode pass so an encoded secret does not hide.
+function entropySweep(files, rels) {
   const findings = [];
+  files.forEach((file, idx) => {
+    const rel = rels[idx];
+    if (ENTROPY_SKIP_FILE.test(rel) || findings.length >= 15) return;
+    const text = readTextable(file);
+    if (text === null) return;
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length && findings.length < 15; i++) {
+      const line = lines[i];
+      if (line.length > 2000) continue;
+      if (/integrity|sha(?:1|256|512)|checksum|data:image|sourceMappingURL/i.test(line)) continue;
+      const tokens = line.match(/[A-Za-z0-9+/_=-]{32,}/g) || [];
+      for (const token of tokens) {
+        if (findings.length >= 15) break;
+        if (FORMAT_PATTERNS.some((p) => p.re.test(token))) continue;
+        if (/^[0-9a-f]+$/i.test(token) && [32, 40, 64].includes(token.length)) continue; // plain hashes
+        if (shannon(token) < 4.5) continue;
+        let decoded = "";
+        try {
+          decoded = Buffer.from(token, "base64").toString("utf8");
+        } catch {
+          decoded = "";
+        }
+        const hidden = FORMAT_PATTERNS.find((p) => p.re.test(decoded));
+        if (hidden) {
+          findings.push({ rule: "entropy-sweep", severity: "high", file: rel, line: i + 1, message: "Base64-encoded " + hidden.label, evidence: mask(token) });
+        } else if (/(?:key|secret|token|pass|auth)/i.test(line)) {
+          findings.push({ rule: "entropy-sweep", severity: "medium", file: rel, line: i + 1, message: "High-entropy value near a credential name", evidence: mask(token) });
+        } else {
+          findings.push({ rule: "entropy-sweep", severity: "low", file: rel, line: i + 1, message: "High-entropy string - review if it is a secret", evidence: mask(token) });
+        }
+      }
+    }
+  });
+  return findings;
+}
+
+function infraChecks(files, rels) {  const findings = [];
   files.forEach((file, idx) => {
     const rel = rels[idx];
     const base = path.basename(rel);
@@ -412,6 +465,7 @@ const RULES = [
   { id: "dependencies", title: "Dependency vulnerabilities", weight: 14, tier: "premium" },
   { id: "tracked-secrets", title: "Secret files tracked by git", weight: 16, tier: "premium" },
   { id: "git-history", title: "Leaked secrets in git history", weight: 18, tier: "deep" },
+  { id: "entropy-sweep", title: "Wide entropy sweep", weight: 12, tier: "deep" },
   { id: "infra", title: "Infrastructure files", weight: 10, tier: "deep" },
 ];
 
@@ -434,6 +488,7 @@ export function codeScan(root, options = {}) {
     all.push(...trackedSecrets(abs));
   }
   if (depth === "deep") {
+    all.push(...entropySweep(files, rels));
     all.push(...infraChecks(files, rels));
   }
 

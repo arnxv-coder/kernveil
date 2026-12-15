@@ -77,6 +77,40 @@ test("deep flags a container that runs as root", () => {
   assert.match(infra.findings[0].message, /non-root/);
 });
 
+test("premium adds the modern vulnerability patterns", () => {
+  const dir = tmp();
+  fs.writeFileSync(
+    path.join(dir, "server.js"),
+    [
+      "const payload = jwt.decode(token);",
+      "pickle.loads(body);",
+      "fs.readFile(req.query.path, cb);",
+      "const c = crypto.createCipheriv('aes-128-ecb', key);",
+      "const u = 'https://admin:hunter2@db.example.com';",
+      "el.innerHTML = input;",
+    ].join("\n")
+  );
+  const patterns = codeScan(dir, { depth: "premium" }).checks.find((c) => c.id === "code-patterns");
+  const messages = patterns.findings.map((f) => f.message).join(" | ");
+  assert.match(messages, /JWT/);
+  assert.match(messages, /deserialisation/);
+  assert.match(messages, /File path/);
+  assert.match(messages, /ECB/);
+  assert.match(messages, /Credentials embedded/);
+  assert.match(messages, /innerHTML/);
+});
+
+test("deep decodes base64 and finds the secret inside", () => {
+  const dir = tmp();
+  const hidden = Buffer.from("-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA7bq8x3Fz9mN0pQrS1tUv2wXyZ4aBcDeFgHiJkLmNoP").toString("base64");
+  fs.writeFileSync(path.join(dir, "blob.txt"), 'const blob = "' + hidden + '";\n');
+  const std = codeScan(dir);
+  assert.equal(std.checks.find((c) => c.id === "entropy-sweep"), undefined);
+  const sweep = codeScan(dir, { depth: "deep" }).checks.find((c) => c.id === "entropy-sweep");
+  assert.equal(sweep.status, "warn");
+  assert.match(sweep.findings[0].message, /Base64-encoded Private key block/);
+});
+
 test("dependency audit passes when there is no package.json", () => {
   const deps = codeScan(tmp(), { depth: "premium" }).checks.find((c) => c.id === "dependencies");
   assert.equal(deps.status, "pass");

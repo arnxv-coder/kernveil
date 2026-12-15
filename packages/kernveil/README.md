@@ -100,7 +100,9 @@ The **premium** tier adds:
 - **Dangerous code patterns** - `eval`, `new Function`, disabled TLS
   verification, SQL built by concatenation, string-built shell commands, weak
   hashes, `Math.random()` for security values, open CORS, raw HTML in React,
-  request-driven redirects
+  request-driven redirects, unsafe deserialisation, JWT handled without
+  verification, weak ciphers, static IVs, path traversal, prototype pollution,
+  credentials in URLs, debug mode, secrets in logs
 - **Dependency vulnerabilities** - `npm audit` against the lockfile (reports
   `unknown` when offline)
 - **Secret files tracked by git** - `.env`, keys and certificates in the index
@@ -108,7 +110,10 @@ The **premium** tier adds:
 The **deep** tier adds:
 
 - **Leaked secrets in git history** - scans the diffs of up to 300 recent
-  commits for credential formats, even if the file was deleted later
+  commits for credential formats, including secrets that were later removed
+  (a deleted secret is still leaked)
+- **Wide entropy sweep** - every long high-entropy token in every file, with a
+  base64 decode pass so an encoded secret does not hide
 - **Infrastructure files** - Dockerfiles that run as root or use `:latest`,
   workflows with `pull_request_target`, `write-all` permissions, inherited
   secrets or actions pinned to a moving branch
