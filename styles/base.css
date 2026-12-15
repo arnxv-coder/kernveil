@@ -36,6 +36,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 body.marketing {
@@ -123,6 +124,7 @@ kbd,
 samp,
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: slashed-zero;
 }
 
 /* ============================================================
@@ -221,6 +223,7 @@ samp,
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0.65rem 1.35rem;
   font-family: var(--font-body);

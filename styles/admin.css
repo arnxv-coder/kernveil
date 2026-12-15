@@ -4,6 +4,7 @@
 
 .admin-shell {
   min-height: 100vh;
+  min-height: 100svh;
   padding: var(--sp-8) var(--gutter);
   background: var(--bg);
   color: var(--text-1);
