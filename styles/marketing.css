@@ -1,30 +1,35 @@
 /* ============================================================
    Kernveil - marketing surface
-   Direction: "Case file / ops dossier" - a light technical
-   document outside, the dark instrument (the product) framed
-   as an exhibit inside. Grotesk display, plex body, mono
-   metadata, hairline rules, one stamp. The dark workspace
-   keeps the global tokens.
+   Direction: "Evidence dossier" - a light, precise document
+   world for the site; the product itself appears as a dark
+   instrument inset (terminal, evidence, scan output). Ink on
+   paper, hairline rules, one stamp, one signal. The workspace
+   keeps the global dark tokens.
    ============================================================ */
 
 /* ============================================================
    1. Local paper world
    ============================================================ */
 .marketing-page {
-  /* One identity across marketing, scan and workspace: a dark vault. */
-  --paper: #0a0b0c;
-  --paper-2: #14171a;
-  --paper-3: #1b1f22;
-  --ink: #eef1f0;
-  --ink-2: #adb4b2;
-  --ink-3: #8f9794;
-  --rule: rgba(238, 241, 240, 0.18);
-  --rule-soft: rgba(238, 241, 240, 0.08);
-  --hairline-light: rgba(255, 255, 255, 0.05);
-  --stamp: #ff6d5e;
-  --signal: #4ade9b;
-  --signal-bright: #7df0bd;
-  --inset: #0e1311;
+  /* Light site world: warm white paper, near-black ink,
+     a red stamp for severity and a deep emerald signal. */
+  --paper: #fbfbf9;
+  --paper-2: #ffffff;
+  --paper-3: #f3f3ef;
+  --ink: #101114;
+  --ink-2: #4c4f56;
+  --ink-3: #73767d;
+  --rule: rgba(16, 17, 20, 0.16);
+  --rule-soft: rgba(16, 17, 20, 0.07);
+  --hairline-light: rgba(16, 17, 20, 0.04);
+  --stamp: #c0372c;
+  --signal: #0b7451;
+  --signal-bright: #0f8f63;
+  --inset: #0f1113;
+  /* text used inside the dark instrument insets */
+  --panel-ink: #eef1f0;
+  --panel-ink-2: #b2b7b4;
+  --panel-ink-3: #8b918e;
 
   background: var(--paper);
   color: var(--ink);
@@ -35,7 +40,7 @@
 }
 
 .marketing-page ::selection {
-  background: rgba(62, 207, 142, 0.28);
+  background: rgba(11, 116, 81, 0.18);
   color: var(--ink);
 }
 
@@ -108,12 +113,12 @@
 
 .marketing-page .badge-teal {
   color: var(--signal);
-  border-color: rgba(74, 222, 155, 0.38);
+  border-color: rgba(11, 116, 81, 0.4);
 }
 
 .marketing-page .badge-orange {
   color: var(--stamp);
-  border-color: rgba(255, 109, 94, 0.4);
+  border-color: rgba(192, 55, 44, 0.45);
 }
 
 .marketing-page .badge-ghost {
@@ -134,8 +139,8 @@
 }
 
 .marketing-page .sev-critical { color: var(--stamp); }
-.marketing-page .sev-high { color: var(--orange); }
-.marketing-page .sev-medium { color: var(--amber); }
+.marketing-page .sev-high { color: #a34a10; }
+.marketing-page .sev-medium { color: #7a5a00; }
 .marketing-page .sev-low { color: var(--ink-3); }
 .marketing-page .sev-resolved { color: var(--signal); }
 
@@ -144,15 +149,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 1px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 6px;
   border: 1px solid transparent;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
   transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out),
@@ -170,8 +174,8 @@
 }
 
 .marketing-page .btn-primary:hover {
-  background: #fff;
-  border-color: #fff;
+  background: #2b2d33;
+  border-color: #2b2d33;
 }
 
 .marketing-page .btn-secondary {
@@ -185,8 +189,8 @@
 }
 
 .marketing-page .btn-sm {
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 38px;
+  padding: 0 14px;
 }
 
 .marketing-page .btn-lg {
@@ -202,14 +206,14 @@
   inset-inline: 0;
   top: 0;
   z-index: 50;
-  background: rgba(11, 12, 13, 0.8);
+  background: rgba(251, 251, 249, 0.78);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid transparent;
   transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
 }
 
 .site-header.is-solid {
-  background: rgba(11, 12, 13, 0.93);
+  background: rgba(251, 251, 249, 0.93);
   border-bottom-color: var(--rule);
 }
 
@@ -344,8 +348,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60% 46% at 50% -8%, rgba(74, 222, 155, 0.14), transparent 70%),
-    radial-gradient(90% 70% at 82% 0%, rgba(74, 222, 155, 0.07), transparent 60%);
+    radial-gradient(60% 46% at 50% -8%, rgba(11, 116, 81, 0.09), transparent 70%),
+    radial-gradient(90% 70% at 82% 0%, rgba(16, 17, 20, 0.045), transparent 60%);
 }
 
 .hero-grid {
@@ -364,8 +368,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.16;
-  mix-blend-mode: overlay;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
@@ -375,7 +379,7 @@
   inset-inline: 0;
   top: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(74, 222, 155, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(11, 116, 81, 0.26), transparent);
   animation: hero-scan 9s linear infinite;
 }
 
@@ -437,6 +441,12 @@
   font-size: 1.0625rem;
 }
 
+.hero-cta .btn-secondary {
+  min-height: 56px;
+  padding-inline: 1.75rem;
+  font-size: 1rem;
+}
+
 .hero-note {
   margin-top: 18px;
   font-size: 0.8125rem;
@@ -474,7 +484,7 @@
   margin-top: 40px;
   padding: 13px 18px;
   background: var(--inset);
-  color: var(--ink-2);
+  color: var(--panel-ink-2);
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -486,7 +496,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--ink);
+  color: var(--panel-ink);
 }
 
 .hero-run {
@@ -560,6 +570,16 @@
 .final-cta {
   padding-block: clamp(88px, 11vw, 152px);
   border-top: 1px solid var(--rule);
+}
+
+/* Anchor links land below the fixed header, not under it. */
+#how-it-works,
+#example-finding,
+#free-scan,
+#safeguards,
+#pricing,
+#cta {
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
 .marketing-page main {
@@ -696,7 +716,7 @@
   position: relative;
   background: var(--paper-2);
   border: 1px solid var(--rule);
-  box-shadow: inset 0 1px 0 var(--hairline-light), 7px 7px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 0 #fff, 0 26px 50px -34px rgba(16, 17, 20, 0.3);
 }
 
 .ef-card::before,
@@ -807,7 +827,7 @@
   padding: 15px 17px 17px;
   background: var(--inset);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--ink-2);
+  color: var(--panel-ink-2);
   font-size: 0.75rem;
 }
 
@@ -820,14 +840,14 @@
 }
 
 .evidence-block code {
-  color: var(--ink);
+  color: var(--panel-ink);
 }
 
 .evidence-loc {
   font-size: 0.5625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--signal);
+  color: var(--accent);
 }
 
 .evidence-grant {
@@ -870,8 +890,8 @@
   gap: clamp(32px, 5vw, 72px);
   padding: clamp(32px, 5vw, 64px);
   background: var(--inset);
-  border: 1px solid rgba(74, 222, 155, 0.2);
-  color: var(--ink);
+  border: 1px solid rgba(52, 197, 142, 0.28);
+  color: var(--panel-ink);
   align-items: start;
 }
 
@@ -884,7 +904,7 @@
 }
 
 .scan-promo .eyebrow {
-  color: rgba(243, 239, 231, 0.62);
+  color: var(--panel-ink-2);
 }
 
 .scan-promo .eyebrow::before {
@@ -898,7 +918,7 @@
   font-size: clamp(2rem, 3.6vw, 3.1rem);
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--ink);
+  color: var(--panel-ink);
 }
 
 .scan-promo-sub {
@@ -906,7 +926,7 @@
   max-width: 48ch;
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: rgba(243, 239, 231, 0.66);
+  color: var(--panel-ink-2);
 }
 
 .scan-promo-list {
@@ -918,7 +938,7 @@
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.04em;
-  color: rgba(243, 239, 231, 0.72);
+  color: var(--panel-ink-2);
 }
 
 .scan-promo-list li {
@@ -955,7 +975,7 @@
   font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(243, 239, 231, 0.45);
+  color: var(--panel-ink-3);
 }
 
 .scan-promo-sample {
@@ -979,7 +999,7 @@
 .term-title {
   font-size: 0.625rem;
   letter-spacing: 0.06em;
-  color: rgba(243, 239, 231, 0.5);
+  color: var(--panel-ink-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -998,7 +1018,7 @@
   align-items: baseline;
   gap: 10px;
   margin: 0;
-  color: rgba(243, 239, 231, 0.82);
+  color: var(--panel-ink);
 }
 
 .term-ok { color: var(--accent); }
@@ -1007,14 +1027,14 @@
 
 .term-meta {
   margin-inline-start: auto;
-  color: rgba(243, 239, 231, 0.4);
+  color: var(--panel-ink-3);
 }
 
 .term-sum {
   margin-top: 10px;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(243, 239, 231, 0.62) !important;
+  color: var(--panel-ink-2) !important;
 }
 
 .term-cursor {
@@ -1142,7 +1162,7 @@
 }
 
 .sg-chip:hover {
-  border-color: rgba(238, 241, 240, 0.3);
+  border-color: rgba(16, 17, 20, 0.32);
   transform: translateY(-2px);
 }
 
@@ -1220,6 +1240,7 @@
 .plan-card.is-featured {
   border-color: var(--signal);
   background: var(--paper-2);
+  box-shadow: 0 28px 56px -36px rgba(16, 17, 20, 0.4);
 }
 
 .plan-head {
@@ -1424,7 +1445,7 @@
   background: var(--paper-2);
   color: var(--ink);
   border: 1px solid var(--rule);
-  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.45);
+  box-shadow: 0 40px 90px -40px rgba(16, 17, 20, 0.5);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
