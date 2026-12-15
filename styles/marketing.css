@@ -508,10 +508,37 @@
   flex-wrap: wrap;
 }
 
-.hero-finding-title {
-  font-size: 0.9375rem;
-  font-weight: 560;
+.hero-finding-host {
+  font-size: 0.75rem;
   color: var(--ink);
+}
+
+.hero-finding-grade {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--signal);
+}
+
+.hero-finding-rows {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.hero-finding-rows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.hero-finding-rows .sev {
+  flex: none;
+  min-width: 64px;
+  justify-content: center;
 }
 
 .hero-finding-tag {
@@ -520,19 +547,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
-}
-
-.hero-finding-evidence {
-  display: block;
-  margin-top: 12px;
-  padding: 9px 12px;
-  background: var(--paper-3);
-  border: 1px solid var(--rule-soft);
-  border-radius: 6px;
-  font-size: 0.6875rem;
-  color: var(--ink-2);
-  overflow-x: auto;
-  white-space: nowrap;
 }
 
 .hero-finding-fix {

@@ -257,7 +257,7 @@ export default function MarketingPage() {
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
               <h1 className="hero-title">
-                <span className="line" data-hero-line>Headers, email auth, exposed files.</span>
+                <span className="line" data-hero-line>Know what's exposed before anyone else does.</span>
                 <span className="line line-accent" data-hero-line>Fix what matters first.</span>
               </h1>
               <p className="hero-sub" data-hero-sub>
@@ -285,11 +285,15 @@ export default function MarketingPage() {
 
             <div className="hero-finding" aria-hidden="true">
               <div className="hero-finding-head">
-                <span className="sev sev-high">High</span>
-                <span className="hero-finding-title">Missing Content-Security-Policy</span>
+                <span className="hero-finding-host mono">yourdomain.com</span>
+                <span className="hero-finding-grade mono">78 · B</span>
                 <span className="hero-finding-tag mono">sample</span>
               </div>
-              <code className="hero-finding-evidence mono">GET https://yourdomain.com - 200 OK - no content-security-policy header</code>
+              <ul className="hero-finding-rows">
+                <li><span className="sev sev-high">High</span><span>No Content-Security-Policy</span></li>
+                <li><span className="sev sev-medium">Medium</span><span>SPF record allows any sender</span></li>
+                <li><span className="sev sev-resolved">Pass</span><span>HTTPS enforced, certificate valid</span></li>
+              </ul>
               <p className="hero-finding-fix">Add a CSP that allows only your own origin, then widen it as you audit the third parties you actually load.</p>
             </div>
           </div>
