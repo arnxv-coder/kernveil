@@ -49,15 +49,18 @@ function BodyClass() {
   return null;
 }
 
-function App() {
+function AppRoutes() {
+  const location = useLocation();
+  useLayoutEffect(() => {
+    // New pages start at the top; hash links (#pricing) keep the browser's
+    // own anchor scroll.
+    if (!location.hash) window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
+  // Keyed by path: every navigation replays a short, quiet fade instead of
+  // a hard cut. CSS-only, so it stays out of the bundle.
   return (
-    <BrowserRouter>
-      <BodyClass />
-      <MotionNotice />
-      <WorkspaceProvider>
-        <ErrorBoundary>
-          <Suspense fallback={null}>
-            <Routes>
+    <div key={location.pathname} className="route-fade">
+      <Routes location={location}>
               <Route path="/" element={<MarketingPage />} />
               <Route path="/scan" element={<ScanPage />} />
               <Route path="/demo-entry" element={<DemoEntry />} />
@@ -77,6 +80,19 @@ function App() {
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
+          </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <BodyClass />
+      <MotionNotice />
+      <WorkspaceProvider>
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <AppRoutes />
           </Suspense>
         </ErrorBoundary>
       </WorkspaceProvider>
