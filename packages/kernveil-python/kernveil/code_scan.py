@@ -303,17 +303,24 @@ def _tracked_secrets(root: Path) -> list[dict]:
     return findings[:20]
 
 
-def _git_history_check(root: Path) -> dict:
+def _git_history_check(root: Path, ignore=lambda rel: False) -> dict:
     base = {"id": "git-history", "title": "Leaked secrets in git history", "findings": [], "count": 0}
     if not _has_git(root):
         return {**base, "status": "pass"}
     log = _git(root, ["log", "-p", "--all", "--max-count=300", "--diff-filter=AM", "--no-color"], 24 * 1024 * 1024)
     findings: list[dict] = []
     commit = ""
+    current_file = ""
     for line in log.splitlines():
         m = re.match(r"^commit ([0-9a-f]{7,40})", line)
         if m:
             commit = m.group(1)[:7]
+            continue
+        hdr = re.match(r"^(?:--- a/|\+\+\+ b/)(.+)$", line)
+        if hdr:
+            current_file = hdr.group(1)
+            continue
+        if current_file and ignore(current_file):
             continue
         added = line.startswith("+") and not line.startswith("+++")
         removed = line.startswith("-") and not line.startswith("---")
@@ -410,6 +417,24 @@ def _infra_findings(files: list[Path], rels: list[str]) -> list[dict]:
     return findings
 
 
+def _load_ignore(root: Path):
+    """Matcher for .kernveilignore: one glob per line, # comments."""
+    f = root / ".kernveilignore"
+    if not f.is_file():
+        return lambda rel: False
+    rules = []
+    for line in f.read_text(errors="ignore").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        dir_only = line.endswith("/")
+        if dir_only:
+            line = line[:-1]
+        rx = re.escape(line).replace(r"\*\*", "\x00").replace(r"\*", "[^/]*").replace("\x00", ".*")
+        rules.append(re.compile("^" + rx + ("/" if dir_only else "(?:/|$)")))
+    return lambda rel: any(r.search(rel) for r in rules)
+
+
 def code_scan(root: str | Path, depth: str = "standard") -> dict:
     """Scan a directory for leaked secrets and dangerous patterns.
 
@@ -419,7 +444,10 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
     abs_root = Path(root).resolve()
     if not abs_root.is_dir():
         raise NotADirectoryError("Not a directory: " + str(root))
-    files = _walk(abs_root)
+    ignore = _load_ignore(abs_root)
+    walked = _walk(abs_root)
+    files = [f for f in walked if not ignore(f.relative_to(abs_root).as_posix())]
+    ignored_files = len(walked) - len(files)
     rels = [f.relative_to(abs_root).as_posix() for f in files]
 
     all_findings: list[dict] = []
@@ -439,7 +467,7 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
     if depth != "standard":
         extra.append(_dependency_check(abs_root))
     if depth == "deep":
-        extra.append(_git_history_check(abs_root))
+        extra.append(_git_history_check(abs_root, ignore))
     extra_ids = {c["id"] for c in extra}
 
     active = [
@@ -469,6 +497,7 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
         "target": abs_root.name,
         "depth": depth,
         "filesScanned": len(files),
+        "ignoredFiles": ignored_files,
         "score": score,
         "grade": grade,
         "totals": {

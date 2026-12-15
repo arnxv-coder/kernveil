@@ -357,7 +357,7 @@ function trackedSecrets(root) {
   return findings.slice(0, 20);
 }
 
-function gitHistoryScan(root) {
+function gitHistoryScan(root, ignore = () => false) {
   const base = { id: "git-history", title: "Leaked secrets in git history", findings: [], count: 0 };
   if (!hasGit(root)) return { ...base, status: "pass", findings: [] };
   let log = "";
@@ -368,12 +368,20 @@ function gitHistoryScan(root) {
   }
   const findings = [];
   let commit = "";
+  let currentFile = "";
   for (const line of log.split(/\r?\n/)) {
     const c = line.match(/^commit ([0-9a-f]{7,40})/);
     if (c) {
       commit = c[1].slice(0, 7);
       continue;
     }
+    const minus = line.match(/^--- a\/(.+)$/);
+    const plus = line.match(/^\+\+\+ b\/(.+)$/);
+    if (minus || plus) {
+      currentFile = (minus || plus)[1];
+      continue;
+    }
+    if (currentFile && ignore(currentFile)) continue;
     const added = line.startsWith("+") && !line.startsWith("+++");
     const removed = line.startsWith("-") && !line.startsWith("---");
     if (!added && !removed) continue;
@@ -501,13 +509,49 @@ const RULES = [
   { id: "infra", title: "Infrastructure files", weight: 10, tier: "deep" },
 ];
 
+function globToRegExp(pattern) {
+  let p = pattern.trim();
+  if (!p || p.startsWith("#")) return null;
+  const dirOnly = p.endsWith("/");
+  if (dirOnly) p = p.slice(0, -1);
+  let re = "";
+  for (let i = 0; i < p.length; i++) {
+    const ch = p[i];
+    if (ch === "*") {
+      if (p[i + 1] === "*") {
+        re += ".*";
+        i++;
+      } else {
+        re += "[^/]*";
+      }
+    } else if (".+^${}()|[]\\-?".includes(ch)) {
+      re += "\\" + ch;
+    } else {
+      re += ch;
+    }
+  }
+  return new RegExp("^" + re + (dirOnly ? "/" : "(?:/|$)"));
+}
+
+// .kernveilignore at the project root: one glob per line, # comments.
+// Ignored files are counted in the report, never silently dropped.
+function loadIgnore(root) {
+  const file = path.join(root, ".kernveilignore");
+  if (!fs.existsSync(file)) return () => false;
+  const rules = fs.readFileSync(file, "utf8").split(/\r?\n/).map(globToRegExp).filter(Boolean);
+  return (rel) => rules.some((rx) => rx.test(rel));
+}
+
 export function codeScan(root, options = {}) {
   const depth = options.depth === "deep" ? "deep" : options.depth === "premium" ? "premium" : "standard";
   const abs = path.resolve(root);
   if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) {
     throw new Error("Not a directory: " + root);
   }
-  const files = walk(abs);
+  const ignore = loadIgnore(abs);
+  const walked = walk(abs);
+  const files = walked.filter((f) => !ignore(path.relative(abs, f).split(path.sep).join("/")));
+  const ignoredFiles = walked.length - files.length;
   const rels = files.map((f) => path.relative(abs, f).split(path.sep).join("/"));
 
   const all = [];
@@ -526,7 +570,7 @@ export function codeScan(root, options = {}) {
 
   const extra = [];
   if (depth !== "standard") extra.push(dependencyAudit(abs));
-  if (depth === "deep") extra.push(gitHistoryScan(abs));
+  if (depth === "deep") extra.push(gitHistoryScan(abs, ignore));
   const extraIds = new Set(extra.map((c) => c.id));
 
   const activeRules = RULES.filter(
@@ -565,6 +609,7 @@ export function codeScan(root, options = {}) {
     target: path.basename(abs),
     depth,
     filesScanned: files.length,
+    ignoredFiles,
     score,
     grade,
     totals: {

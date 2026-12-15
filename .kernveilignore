@@ -1,0 +1,17 @@
+# .kernveilignore - paths the codebase scan should skip (globs, # comments).
+# Ignored files are counted in the report as ignoredFiles, never silently dropped.
+
+# Test suites contain fake credentials on purpose (masked fixtures like
+# AKIA... / private-key headers). Keep this list narrow so a real secret
+# accidentally pasted into a test still stands out in review.
+tests/
+packages/kernveil/test/
+packages/kernveil-python/tests/
+
+# The rule tables literally contain the patterns the scanner looks for
+# (dangerous calls, plain-HTTP probes, raw-HTML sinks) as regex source.
+packages/kernveil/src/codeScan.js
+packages/kernveil-python/kernveil/code_scan.py
+
+# Internal audit notes (gitignored), contains pasted examples.
+AUDIT.md

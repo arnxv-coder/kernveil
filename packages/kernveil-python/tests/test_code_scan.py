@@ -119,6 +119,16 @@ def test_unknown_depth_falls_back_to_standard(tmp_path):
     assert code_scan(tmp_path, depth="nonsense")["depth"] == "standard"
 
 
+def test_kernveilignore_excludes_files(tmp_path):
+    (tmp_path / ".kernveilignore").write_text("# fixtures\ntests/\n")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "a.js").write_text("const k = 'AKIAABCDEFGHIJKLMNOP';\n")
+    (tmp_path / "app.js").write_text("print(1)\n")
+    report = code_scan(tmp_path)
+    assert report["ignoredFiles"] == 1
+    assert report["filesScanned"] == 2  # app.js + .kernveilignore
+
+
 def test_missing_directory_raises(tmp_path):
     with pytest.raises(NotADirectoryError):
         code_scan(tmp_path / "nope")

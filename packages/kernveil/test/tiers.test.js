@@ -148,6 +148,17 @@ test("deep finds generic credential assignments in history", { skip: !git }, () 
   assert.ok(history.findings.some((f) => /assignment/.test(f.message)));
 });
 
+test(".kernveilignore excludes files and reports how many", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, ".kernveilignore"), "# fixtures\ntests/\n");
+  fs.mkdirSync(path.join(dir, "tests"));
+  fs.writeFileSync(path.join(dir, "tests", "a.js"), "const k = 'AKIAABCDEFGHIJKLMNOP';\n");
+  fs.writeFileSync(path.join(dir, "app.js"), "console.log(1);\n");
+  const report = codeScan(dir);
+  assert.equal(report.ignoredFiles, 1);
+  assert.equal(report.filesScanned, 2); // app.js + .kernveilignore
+});
+
 test("aiReview is off without configuration and never throws", async () => {
   assert.equal(aiConfigured({}), false);
   const res = await aiReview({ checks: [] }, { env: {} });
