@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
+import ScanRouteStage from "../components/ScanRouteStage.jsx";
 
 const SAFEGUARDS = [
   {
@@ -33,39 +34,6 @@ const SAFEGUARDS = [
     title: "Delete on request",
     note: "Reply to any email and we delete your saved address and scans.",
     path: "M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75",
-  },
-];
-
-const STEPS = [
-  {
-    num: "01",
-    title: "Scan your website",
-    body: "Enter a domain you own. We run live DNS and HTTP checks against it. Nothing is generated or guessed.",
-    list: [
-      { done: true, text: "HTTPS and certificate" },
-      { done: true, text: "Security headers" },
-      { done: true, text: "Email authentication (SPF, DMARC)" },
-    ],
-  },
-  {
-    num: "02",
-    title: "Understand every finding",
-    body: "Each issue comes with what we found, the exact record behind it, and why it matters. Written for a founder, not a pentester.",
-    list: [
-      { done: true, text: "Plain-English explanation" },
-      { done: true, text: "The evidence attached" },
-      { done: true, text: "Severity you can trust" },
-    ],
-  },
-  {
-    num: "03",
-    title: "Fix what matters first",
-    body: "Every finding includes a concrete next step. Fix the top issue, re-scan, and watch your grade improve.",
-    list: [
-      { done: true, text: "A clear next step" },
-      { done: true, text: "Before/after grade" },
-      { done: true, text: "Full report by email" },
-    ],
   },
 ];
 
@@ -314,33 +282,7 @@ export default function MarketingPage() {
 
         {/* ============ HOW IT WORKS ============ */}
         <section className="howitsworks" id="how-it-works">
-          <div className="container">
-            <div className="section-head center" data-reveal>
-              <span className="eyebrow">How it works</span>
-              <h2 className="section-title">From your domain to a clear report</h2>
-              <p className="section-lede">No account, no install, no security team required.</p>
-            </div>
-
-            <div className="steps" data-steps>
-              <div className="step-track" aria-hidden="true"><div className="step-track-fill" data-step-fill></div></div>
-
-              {STEPS.map((step) => (
-                <article className="step" data-step={step.num} key={step.num}>
-                  <div className="step-num" aria-hidden="true">{step.num}</div>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                  <ul className="step-list">
-                    {step.list.map((item) => (
-                      <li key={item.text}>
-                        <span className={item.done ? "sev sev-resolved" : "sev sev-low"}>{item.done ? "✓" : "·"}</span>
-                        {item.text}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </div>
+          <ScanRouteStage />
         </section>
 
         {/* ============ EXAMPLE FINDING ============ */}

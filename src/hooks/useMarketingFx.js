@@ -158,32 +158,6 @@ export function useMarketingFx(rootRef) {
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
       });
 
-      const stepsWrap = root.querySelector("[data-steps]");
-      const fill = root.querySelector("[data-step-fill]");
-      if (stepsWrap && fill) {
-        gsap.to(fill, {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: stepsWrap,
-            start: "top 72%",
-            end: "bottom 45%",
-            scrub: 0.5,
-          },
-        });
-
-        $$(".step", stepsWrap).forEach((el) => {
-          ScrollTrigger.create({
-            trigger: el,
-            start: "top 58%",
-            end: "bottom 52%",
-            onToggle: (self) => {
-              el.classList.toggle("is-active", self.isActive);
-            },
-          });
-        });
-      }
-
       ScrollTrigger.create({
         trigger: ".ef-evidence",
         start: "top 85%",

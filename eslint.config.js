@@ -5,7 +5,15 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
   {
-    ignores: ["dist/**", "node_modules/**", "scratch/**", "screenshots/**", "public/**", ".vercel/**"],
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "scratch/**",
+      "screenshots/**",
+      "public/**",
+      ".vercel/**",
+      ".agents/**",
+    ],
   },
   js.configs.recommended,
   {

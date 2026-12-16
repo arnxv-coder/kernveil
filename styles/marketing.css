@@ -720,83 +720,293 @@
 }
 
 /* ============================================================
-   5. How it works
+   5. How it works — the scan route (pinned drawn-path stage)
    ============================================================ */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--ink);
+.howitsworks {
+  padding-block: 0;
 }
 
-.step {
-  padding: 22px 26px 6px 0;
-  border-inline-end: 1px solid var(--rule);
+.rt-runway {
   position: relative;
+  height: 330vh;
+  height: 330svh;
 }
 
-.step:last-child {
-  border-inline-end: 0;
+.rt-pin {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding-block: clamp(16px, 3vh, 40px);
 }
 
-.step + .step {
-  padding-inline-start: 26px;
+.rt-pin > .container {
+  width: 100%;
 }
 
-.step-track {
-  display: none;
+.rt-head {
+  margin-bottom: clamp(16px, 3.4vh, 40px);
 }
 
-.step-num {
-  font-family: var(--font-mono);
+.rt-head .eyebrow {
+  margin-bottom: 10px;
+}
+
+.rt-head .section-title {
+  font-size: clamp(1.9rem, 3.3vw, 2.9rem);
+}
+
+.rt-head .section-lede {
+  margin-top: 10px;
+}
+
+.rt-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+.rt-copy {
+  min-width: 0;
+}
+
+.rt-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  color: var(--stamp);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
-.step h3 {
-  margin: 12px 0 8px;
+.rt-step {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.rt-of {
+  color: var(--ink-3);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.rt-kicker {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--rule);
+  color: var(--ink-2);
+}
+
+.rt-title {
+  margin: 10px 0 0;
+  min-height: 1.12em;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 1.75rem;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
-.step p {
-  max-width: 34ch;
+.rt-body {
+  margin: 10px 0 0;
+  max-width: 47ch;
+  min-height: calc(1.55em * 3);
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--ink-2);
 }
 
-.step-list {
+.rt-log {
   list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule);
   display: grid;
-  gap: 7px;
-  font-size: 0.8125rem;
+  gap: 4px;
+  font-size: 0.75rem;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
-.step-list li {
+.rt-log-row {
   display: flex;
   align-items: baseline;
-  gap: 9px;
+  gap: 10px;
+  min-width: 0;
 }
 
-.step-list .sev {
+.rt-log-tag {
+  flex: none;
+  width: 4ch;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.rt-log-pass .rt-log-tag { color: var(--signal); }
+.rt-log-warn .rt-log-tag { color: var(--amber); }
+.rt-log-out .rt-log-tag { color: var(--ink); }
+
+.rt-log-rec {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rt-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.rt-hud {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 0.75rem;
-  padding: 0 4px;
-  border-color: transparent;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
-.step-list .sev-resolved {
-  color: var(--signal);
+.rt-hud-name {
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
-.step-list .sev-low {
+.rt-hud-name::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 7px;
+  background: var(--stamp);
+  vertical-align: 1px;
+}
+
+.rt-readout {
+  white-space: nowrap;
+}
+
+.rt-readout b {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rt-track {
+  position: relative;
+  margin-top: 10px;
+  border-top: 2px solid var(--rule);
+}
+
+.rt-bar {
+  position: absolute;
+  inset: -2px 0 auto 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rt-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.rt-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.rt-ruler line {
+  stroke: var(--rule);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.rt-ghost {
+  fill: none;
+  stroke: rgba(16, 17, 20, 0.24);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rt-legs path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rt-n-ring {
+  fill: var(--paper);
+  stroke: rgba(16, 17, 20, 0.34);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.25s ease;
+}
+
+.rt-n-core {
+  fill: rgba(16, 17, 20, 0.34);
+  transition: fill 0.25s ease;
+}
+
+.rt-node.is-done .rt-n-ring { stroke: var(--ink); }
+.rt-node.is-done .rt-n-core { fill: var(--ink); }
+.rt-node.is-active .rt-n-ring { stroke: var(--signal); }
+.rt-node.is-active .rt-n-core { fill: var(--signal); }
+
+.rt-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rt-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+
+.rt-label--end {
+  transform: translate(-100%, -50%);
+}
+
+.rt-rider {
+  position: absolute;
+  left: 5.91%;
+  top: 51.37%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--stamp);
+  box-shadow: 0 0 0 6px rgba(192, 55, 44, 0.16);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: left, top;
+}
+
+.rt-figcap {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  line-height: 1.5;
   color: var(--ink-3);
 }
 
@@ -1661,24 +1871,6 @@
     margin-inline-start: auto;
   }
 
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .step {
-    padding: 22px 0;
-    border-inline-end: 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .step + .step {
-    padding-inline-start: 0;
-  }
-
-  .step:last-child {
-    border-bottom: 0;
-  }
-
   .ef-columns {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
@@ -1787,6 +1979,11 @@
   .site-header,
   .marketing-page .btn {
     transition-duration: 0.01ms;
+  }
+
+  .rt-n-ring,
+  .rt-n-core {
+    transition: none;
   }
 }
 
@@ -2049,4 +2246,128 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ============================================================
+   Scan route stage — viewport rules
+   ============================================================ */
+@media (max-width: 980px) {
+  .rt-runway {
+    height: 300vh;
+    height: 300svh;
+  }
+
+  .rt-pin {
+    padding-block: clamp(14px, 2.6vh, 32px);
+  }
+
+  .rt-head {
+    margin-bottom: clamp(12px, 2.4vh, 26px);
+  }
+
+  .rt-head .section-title {
+    font-size: clamp(1.65rem, 4.4vw, 2.2rem);
+  }
+
+  .rt-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(12px, 2.4vh, 26px);
+  }
+
+  .rt-body {
+    max-width: 58ch;
+  }
+
+  .rt-figure {
+    max-width: 620px;
+  }
+}
+
+@media (max-width: 560px) {
+  .rt-head .section-lede {
+    display: none;
+  }
+
+  .rt-head .eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .rt-title {
+    font-size: clamp(1.3rem, 5.4vw, 1.6rem);
+  }
+
+  .rt-body {
+    min-height: calc(1.55em * 4);
+  }
+
+  .rt-log {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .rt-hud {
+    letter-spacing: 0.08em;
+  }
+
+  .rt-rider {
+    width: 9px;
+    height: 9px;
+    box-shadow: 0 0 0 5px rgba(192, 55, 44, 0.16);
+  }
+}
+
+@media (max-width: 359px) {
+  .rt-title {
+    min-height: 2.24em;
+  }
+}
+
+/* Short viewports: keep the caption clear of the fold. */
+@media (max-height: 740px) {
+  .rt-figcap {
+    display: none;
+  }
+}
+
+/* Landscape phones and very short windows: unpin and let the stage scroll. */
+@media (max-height: 560px) {
+  .rt-runway {
+    height: auto;
+  }
+
+  .rt-pin {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding-block: clamp(40px, 7vw, 72px);
+  }
+
+  .rt-head .section-lede,
+  .rt-figcap {
+    display: none;
+  }
+
+  .rt-runway .rt-head {
+    margin-bottom: 16px;
+  }
+
+  .rt-body {
+    min-height: 0;
+  }
+
+  .rt-figure {
+    max-width: none;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 620px) {
+  .rt-stage {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 28px;
+    align-items: center;
+  }
+
+  .rt-title {
+    min-height: 1.12em;
+  }
 }
