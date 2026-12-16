@@ -28,12 +28,13 @@
   /* --- Color: text ------------------------------------------- */
   --text-1: #101114;
   --text-2: #4c4f56;
-  --text-3: #73767d;
+  --text-3: #6b6e75;
   --text-disabled: #a6a8ad;
   --inverse-text: #04120c;
 
   /* --- Color: brand ------------------------------------------ */
-  --accent: #0e8a5f;
+  --accent: #109669;
+  --accent-hover: #16a276;
   --accent-bright: #0b7451;
   --accent-dim: rgba(14, 138, 95, 0.1);
   --accent-glow: rgba(14, 138, 95, 0.2);
@@ -41,7 +42,7 @@
   --cyan-dim: rgba(13, 122, 153, 0.1);
 
   /* --- Color: severity & state -------------------------------- */
-  --amber: #9a6a00;
+  --amber: #8a5f00;
   --amber-dim: rgba(154, 106, 0, 0.12);
   --orange: #b3521b;
   --orange-dim: rgba(179, 82, 27, 0.12);

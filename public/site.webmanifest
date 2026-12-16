@@ -1,0 +1,13 @@
+{
+  "name": "Kernveil",
+  "short_name": "Kernveil",
+  "description": "Free website security scan: HTTPS, headers, email authentication and exposed files, explained in plain English.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfbf9",
+  "theme_color": "#fbfbf9",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,10 +1,29 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "./Icons.jsx";
 
 // Shared chrome for the standalone marketing pages (pricing, legal, contact,
-// about). The landing page keeps its own richer header/footer with the
-// scroll-driven behaviors; this shell is static and reuses the same classes.
+// about, login, dashboard). The landing page keeps its own richer header/footer
+// with the scroll-driven behaviors; this shell is static and reuses the same
+// classes - including the mobile menu below 980px, where the desktop nav hides.
 export default function MarketingShell({ children }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    document.documentElement.classList.add("no-scroll");
+    const onKey = (e) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.classList.remove("no-scroll");
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
+  const close = () => setMobileOpen(false);
+
   return (
     <div className="marketing-page page-shell">
       <a className="skip-link" href="#main">Skip to content</a>
@@ -26,9 +45,37 @@ export default function MarketingShell({ children }) {
 
           <div className="header-actions">
             <Link className="btn btn-primary btn-sm" to="/scan">Free scan</Link>
+            <button
+              className="mobile-toggle"
+              type="button"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="shell-mobile-menu"
+              onClick={() => setMobileOpen((v) => !v)}
+            >
+              <span></span><span></span><span></span>
+            </button>
           </div>
         </div>
       </header>
+
+      {/* Mobile menu - the desktop nav hides below 980px */}
+      {mobileOpen && (
+        <div className="mobile-menu is-open" id="shell-mobile-menu">
+          <nav className="mobile-menu-nav" aria-label="Mobile">
+            <Link className="mm-link" to="/#how-it-works" onClick={close}>How it works</Link>
+            <Link className="mm-link" to="/pricing" onClick={close}>Pricing</Link>
+            <Link className="mm-link" to="/demo-entry" onClick={close}>Demo</Link>
+            <Link className="mm-link" to="/about" onClick={close}>About</Link>
+            <Link className="mm-link" to="/login" onClick={close}>Sign in</Link>
+          </nav>
+          <div className="mobile-menu-actions">
+            <Link className="btn btn-primary" to="/scan" onClick={close}>
+              Check if your site is secure
+            </Link>
+          </div>
+        </div>
+      )}
 
       <main id="main" className="page-main">
         {children}
@@ -49,32 +96,29 @@ export default function MarketingShell({ children }) {
 
           <nav className="footer-col" aria-label="Product">
             <span className="footer-col-title">Product</span>
-            <Link to="/#how-it-works">How it works</Link>
-            <Link to="/#example-finding">Example report</Link>
-            <Link to="/pricing">Pricing</Link>
             <Link to="/scan">Free scan</Link>
+            <Link to="/pricing">Pricing</Link>
+            <Link to="/demo-entry">Demo workspace</Link>
+            <Link to="/login">Sign in</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Explore">
             <span className="footer-col-title">Explore</span>
-            <Link to="/demo">Overview demo</Link>
-            <Link to="/demo-assets">Assets demo</Link>
-            <Link to="/demo-findings">Findings demo</Link>
-            <Link to="/demo-connectors">Connectors demo</Link>
+            <Link to="/#how-it-works">How it works</Link>
+            <Link to="/#example-finding">Example report</Link>
+            <Link to="/about">About</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Company">
             <span className="footer-col-title">Company</span>
-            <Link to="/about">About</Link>
             <Link to="/contact">Contact</Link>
-            <Link to="/login">Sign in</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
           </nav>
         </div>
 
         <div className="container footer-bottom">
-          <p>© 2026 Kernveil. All rights reserved.</p>
+          <span>© {new Date().getFullYear()} Kernveil. All rights reserved.</span>
         </div>
       </footer>
     </div>

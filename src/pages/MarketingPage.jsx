@@ -461,14 +461,14 @@ export default function MarketingPage() {
 
             <div
               className={`sg-strip-wrap${stripEdges.left ? " fade-left" : ""}${stripEdges.right ? " fade-right" : ""}`}
+              role="region"
+              aria-label="Security safeguards"
               data-reveal
             >
               <ul
                 className="sg-strip"
                 ref={stripRef}
                 tabIndex={0}
-                role="region"
-                aria-label="Security safeguards"
                 onPointerDown={onStripPointerDown}
                 onPointerMove={onStripPointerMove}
                 onPointerUp={endStripDrag}

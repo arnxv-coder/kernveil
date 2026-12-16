@@ -355,7 +355,7 @@
 }
 
 .admin-btn-primary:hover:not(:disabled) {
-  background: var(--accent-bright);
+  background: var(--accent-hover);
 }
 
 .admin-shell input {

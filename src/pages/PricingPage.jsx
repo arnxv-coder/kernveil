@@ -28,7 +28,7 @@ export default function PricingPage() {
             {PLANS.map((p) => (
               <article className={`plan-card${p.featured ? " is-featured" : ""}`} key={p.id}>
                 <header className="plan-head">
-                  <h3 className="plan-name">{p.name}</h3>
+                  <h2 className="plan-name">{p.name}</h2>
                   {p.featured && <span className="plan-tag">Most popular</span>}
                 </header>
                 <p className="plan-price">

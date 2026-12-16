@@ -293,8 +293,8 @@ samp,
 }
 
 .btn-primary:hover {
-  --btn-bg: var(--accent-bright);
-  --btn-border: var(--accent-bright);
+  --btn-bg: var(--accent-hover);
+  --btn-border: var(--accent-hover);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 24px rgba(62, 207, 142, 0.18);
 }
 
@@ -577,7 +577,7 @@ html.no-scroll {
 }
 
 .motion-notice-btn:hover {
-  background: var(--accent-bright);
+  background: var(--accent-hover);
   transform: translateY(-1px);
 }
 
@@ -652,5 +652,26 @@ html.no-scroll {
   display: inline-block;
   padding-block: 12px;
   margin-block: -12px;
+}
+
+/* Brand mark: a fixed-size glyph everywhere it appears (header, footer,
+   scan nav, demo shell, demo entry). Without an explicit size an SVG with
+   only a viewBox stretches to its container or collapses inside flex. */
+.brand-mark {
+  display: inline-flex;
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.brand-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brand-mark.sm {
+  width: 20px;
+  height: 20px;
 }
 

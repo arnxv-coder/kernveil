@@ -18,7 +18,7 @@
   --paper-3: #f3f3ef;
   --ink: #101114;
   --ink-2: #4c4f56;
-  --ink-3: #73767d;
+  --ink-3: #6b6e75;
   --rule: rgba(16, 17, 20, 0.16);
   --rule-soft: rgba(16, 17, 20, 0.07);
   --hairline-light: rgba(16, 17, 20, 0.04);
@@ -31,7 +31,7 @@
   /* text used inside the dark instrument insets */
   --panel-ink: #101114;
   --panel-ink-2: #4c4f56;
-  --panel-ink-3: #73767d;
+  --panel-ink-3: #686b72;
 
   background: var(--paper);
   color: var(--ink);
@@ -1057,9 +1057,14 @@
 
 .marketing-page .scan-promo .btn-primary,
 .marketing-page .scan-promo .btn-primary:hover {
-  background: var(--accent);
+  background: var(--signal);
   border-color: var(--signal);
-  color: var(--on-accent);
+  color: var(--paper);
+}
+
+.marketing-page .scan-promo .btn-primary:hover {
+  background: var(--signal-deep);
+  border-color: var(--signal-deep);
 }
 
 .scan-promo-note {
@@ -1278,7 +1283,7 @@
   margin-top: 8px;
   font-size: 0.8125rem;
   line-height: 1.55;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .sg-actions {
@@ -1850,8 +1855,16 @@
 
 .prose a {
   color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--signal);
   text-underline-offset: 3px;
+  padding-block: 3px; /* 25px hit area without moving the text (WCAG 2.5.8) */
+}
+
+.prose-back a {
+  display: inline-block;
+  padding-block: 3px;
 }
 
 .prose code {
