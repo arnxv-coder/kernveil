@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
+import HeaderWallLab from "../components/HeaderWallLab.jsx";
 
 const SAFEGUARDS = [
   {
@@ -284,6 +285,9 @@ export default function MarketingPage() {
         <section className="howitsworks" id="how-it-works">
           <ScanRouteStage />
         </section>
+
+        {/* ============ HEADER WALL LAB ============ */}
+        <HeaderWallLab />
 
         {/* ============ EXAMPLE FINDING ============ */}
         <section className="example-finding" id="example-finding">
