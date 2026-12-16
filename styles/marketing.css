@@ -2981,7 +2981,110 @@
   .hwl-seg-btn,
   .hwl-card,
   .hwl-switch,
-  .hwl-knob {
+  .hwl-knob,
+  .sprite-turntable canvas {
     transition: none;
+  }
+}
+
+/* ============================================================
+   5e. Sprite Turntable section
+   ============================================================ */
+.sprite-turntable-section {
+  padding-block: clamp(88px, 11vw, 152px);
+  border-top: 1px solid var(--rule);
+}
+
+.sprite-turntable-section .section-head {
+  max-width: 760px;
+  margin-bottom: clamp(40px, 6vw, 72px);
+}
+
+.sprite-turntable-section .section-head .eyebrow {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.sprite-turntable-section .section-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.sprite-turntable-section .section-lede {
+  margin-top: 18px;
+  max-width: 56ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.sprite-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  margin-top: clamp(24px, 4vw, 48px);
+}
+
+.sprite-turntable {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.sprite-turntable canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  max-width: 100%;
+  height: auto;
+}
+
+.sprite-turntable-loader {
+  padding: 40px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.sprite-turntable-error {
+  padding: 24px;
+  border: 1px solid var(--stamp);
+  border-radius: var(--r-md);
+  background: rgba(192, 55, 44, 0.08);
+  color: var(--stamp);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.sprite-caption {
+  margin-top: 20px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.sprite-caption a {
+  color: var(--signal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sprite-caption a:hover {
+  color: var(--signal-bright);
+}
+
+/* Responsive */
+@media (max-width: 560px) {
+  .sprite-stage {
+    min-height: 240px;
   }
 }
