@@ -104,7 +104,7 @@ function StateBadges({ meta, state, noteLabel }) {
   return (
     <span style={{ marginLeft: "auto", display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
       <span className={`badge ${meta.cls}`}>{meta.label}</span>
-      {noteLabel && <span className="badge badge-ghost" style={{ fontSize: "0.66rem" }}>{noteLabel}</span>}
+      {noteLabel && <span className="badge badge-ghost" style={{ fontSize: "0.75rem" }}>{noteLabel}</span>}
       <span className={state === "healthy" ? "badge badge-green" : "badge badge-orange"}>
         {state === "healthy" ? "Healthy" : "Findings found"}
       </span>
@@ -500,7 +500,7 @@ export default function DemoConnectors() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.github || ""}</span>
             <div>
               <span className="conn-name">{githubMeta.name}</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>{githubMeta.type}</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>{githubMeta.type}</span>
             </div>
           </div>
           <p className="conn-desc">{githubMeta.desc}</p>
@@ -548,7 +548,7 @@ export default function DemoConnectors() {
               </div>
 
               <p className="conn-note" style={{ marginTop: "0.6rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {dataLabel("github", gh)}
                 </span>
                 {gh.mode === "demo" ? "Simulated data for " : "Scanned from "}
@@ -652,7 +652,7 @@ export default function DemoConnectors() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.cloud || ""}</span>
             <div>
               <span className="conn-name">Cloud environment</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Cloud</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Cloud</span>
             </div>
           </div>
           <p className="conn-desc">
@@ -687,7 +687,7 @@ export default function DemoConnectors() {
               </div>
 
               <p className="conn-note" style={{ marginTop: "0.6rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {dataLabel("cloud", cloud)}
                 </span>
                 {cloud.mode === "demo"
@@ -766,7 +766,7 @@ export default function DemoConnectors() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.website || ""}</span>
             <div>
               <span className="conn-name">Website</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Website</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Website</span>
             </div>
           </div>
           <p className="conn-desc">Public exposure checks, TLS health, security headers, and mail authentication for the sites you answer for.</p>
@@ -817,7 +817,7 @@ export default function DemoConnectors() {
                     <li className="scan-check" key={c.rule}>
                       <span className="scan-check-dot" style={{ "--cd": c.status === "pass" ? "var(--green)" : c.status === "warn" ? "var(--amber)" : "var(--red)" }}></span>
                       <span className="scan-check-label">{c.label}</span>
-                      <span className={`badge ${c.status === "pass" ? "badge-teal" : c.status === "warn" ? "badge-amber" : "badge-orange"}`} style={{ fontSize: "0.64rem", marginLeft: "auto" }}>
+                      <span className={`badge ${c.status === "pass" ? "badge-teal" : c.status === "warn" ? "badge-amber" : "badge-orange"}`} style={{ fontSize: "0.75rem", marginLeft: "auto" }}>
                         {c.status === "pass" ? "Pass" : c.status === "warn" ? "Warning" : "Fail"}
                       </span>
                     </li>
@@ -826,7 +826,7 @@ export default function DemoConnectors() {
               )}
 
               <p className="conn-note" style={{ marginTop: "0.6rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {dataLabel("website", web)}
                 </span>
                 {web.mode === "demo"
@@ -918,7 +918,7 @@ export default function DemoConnectors() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.backup || ""}</span>
             <div>
               <span className="conn-name">Backup system</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Backups</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Backups</span>
             </div>
           </div>
           <p className="conn-desc">Retention health, restore coverage, and whether your backups would actually restore.</p>
@@ -964,7 +964,7 @@ export default function DemoConnectors() {
               </div>
 
               <p className="conn-note" style={{ marginTop: "0.6rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {dataLabel("backup", backup)}
                 </span>
                 {backup.mode === "demo"
@@ -1040,7 +1040,7 @@ export default function DemoConnectors() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.identity || ""}</span>
             <div>
               <span className="conn-name">Identity provider</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Identity</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Identity</span>
             </div>
           </div>
           <p className="conn-desc">Role scope, MFA enrolment, and admin history across the exported directory you provide.</p>
@@ -1094,7 +1094,7 @@ export default function DemoConnectors() {
               </div>
 
               <p className="conn-note" style={{ marginTop: "0.6rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {dataLabel("identity", identity)}
                 </span>
                 {identity.mode === "demo"
@@ -1173,7 +1173,7 @@ export default function DemoConnectors() {
                 <span className="conn-icon" aria-hidden="true">{CONN_ICONS[c.id] || ""}</span>
                 <div>
                   <span className="conn-name">{c.name}</span>
-                  <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>{c.type}</span>
+                  <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>{c.type}</span>
                 </div>
               </div>
               <p className="conn-desc">{c.desc}</p>

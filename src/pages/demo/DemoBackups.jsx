@@ -208,7 +208,7 @@ export default function DemoBackups() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.backup || ""}</span>
             <div>
               <span className="conn-name">Backup system</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Load a register</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Load a register</span>
             </div>
           </div>
           <p className="conn-desc">
@@ -352,7 +352,7 @@ export default function DemoBackups() {
               </div>
 
               <p className="conn-note" style={{ marginTop: "0.7rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {scan.mode === "demo" ? "Demo fixture" : "Imported scan data"}
                 </span>
                 {scan.mode === "demo"
@@ -394,7 +394,6 @@ export default function DemoBackups() {
                 id="backupDrop"
                 role="button"
                 tabIndex={0}
-                aria-label="Upload a backup register — drop a .json file here or press Enter to browse"
                 onClick={() => { if (phase === "idle") fileRef.current && fileRef.current.click(); }}
                 onKeyDown={(e) => { if (phase === "idle" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fileRef.current && fileRef.current.click(); } }}
                 onDragOver={(e) => { e.preventDefault(); setIsDrag(true); }}
@@ -405,7 +404,7 @@ export default function DemoBackups() {
                 <span className="dropzone-title">Drop a backup register here, or click to browse</span>
                 <span className="dropzone-sub">A .json report — systems&#91;&#123; id, type, schedule, lastSuccess, lastAttempt &#125;&#93;</span>
               </div>
-              <input ref={fileRef} id="backupFile" type="file" accept=".json,application/json" className="visually-hidden" onChange={onFileChange} />
+              <input ref={fileRef} id="backupFile" type="file" accept=".json,application/json" aria-label="Upload backup register JSON" className="visually-hidden" onChange={onFileChange} />
 
               <div className="cloud-actions" style={{ marginTop: "0.8rem" }}>
                 <button type="button" className="btn btn-secondary btn-sm" id="backupDemo" onClick={runDemo}>
@@ -436,7 +435,7 @@ export default function DemoBackups() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.backup || ""}</span>
             <div>
               <span className="conn-name">What gets checked</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Register-based</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Register-based</span>
             </div>
           </div>
           <ul className="cloud-checks" aria-label="Checks performed on a backup register">

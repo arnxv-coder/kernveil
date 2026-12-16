@@ -162,23 +162,17 @@ export default function DemoAssets() {
             </thead>
             <tbody id="assetRows" ref={hideRowRef} style={rows.length ? undefined : { display: "none" }}>
               {rows.map((a) => (
-                <tr
-                  key={a.id}
-                  data-asset={a.id}
-                  tabIndex="0"
-                  role="button"
-                  aria-label={`View details for ${a.name}`}
-                  onClick={() => openSheet(a.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openSheet(a.id);
-                    }
-                  }}
-                >
+                <tr key={a.id} data-asset={a.id} onClick={() => openSheet(a.id)}>
                   <td>
                     <div className="finding-row">
-                      <span className="f-title">{a.name}</span>
+                      <button
+                        type="button"
+                        className="f-title f-title-btn"
+                        aria-label={`View details for ${a.name}`}
+                        onClick={(e) => { e.stopPropagation(); openSheet(a.id); }}
+                      >
+                        {a.name}
+                      </button>
                       <span className="cell-sub">{a.host}</span>
                     </div>
                   </td>
@@ -227,7 +221,7 @@ export default function DemoAssets() {
             {riskBadge(asset.risk)}
           </div>
           <div className="sidebar-spacer" style={{ margin: "1rem 0" }}></div>
-          <h4 style={{ fontSize: "0.74rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-3)", marginBottom: "0.7rem" }}>
+          <h4 style={{ fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-3)", marginBottom: "0.7rem" }}>
             Findings on this asset
           </h4>
           <div style={{ display: "grid", gap: "0.5rem" }}>

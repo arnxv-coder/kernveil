@@ -48,7 +48,7 @@
   color: var(--text-3);
   text-decoration: none;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: color var(--dur-fast) var(--ease-out);
@@ -119,7 +119,7 @@
   display: block;
   margin-bottom: 0.55rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -240,7 +240,7 @@
   background: transparent;
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -265,7 +265,7 @@
 
 .scan-depth-note {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
   color: var(--text-3);
 }
@@ -273,7 +273,7 @@
 .scan-quota {
   margin: 0.6rem 0 0;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
   color: var(--text-2);
 }
@@ -290,7 +290,7 @@
 .scan-hint {
   margin: 0.7rem 0 0;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
   color: var(--text-3);
 }
@@ -475,7 +475,7 @@
   padding: 0;
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.03em;
   cursor: pointer;
   text-decoration: underline;
@@ -607,7 +607,7 @@
   padding: 0.15rem 0.5rem;
   border-radius: var(--r-xs);
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -642,7 +642,7 @@
 .scan-mix-title {
   margin: 0 0 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -684,7 +684,7 @@
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-2);
@@ -754,7 +754,7 @@
   color: var(--text-3);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   padding-top: 0.15em;
 }
 
@@ -815,7 +815,7 @@
   padding: 0;
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.03em;
   cursor: pointer;
   text-decoration: underline;
@@ -885,7 +885,7 @@
 .scan-foot p {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.03em;
   color: var(--text-3);
 }

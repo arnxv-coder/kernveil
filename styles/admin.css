@@ -366,7 +366,7 @@
 
 .admin-tabs button {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -383,7 +383,7 @@
 
 .admin-table th {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.1em;
 }
@@ -394,7 +394,7 @@
 
 .admin-grade {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .admin-detail {
@@ -411,7 +411,7 @@
 .admin-chip {
   border-radius: var(--r-xs);
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
 }

@@ -684,17 +684,13 @@ export default function DemoOverview() {
                       key={f.id}
                       className={`queue-item${topFlag ? " is-top" : ""}`}
                       data-id={f.id}
-                      tabIndex="0"
-                      role="button"
-                      aria-label={`Open finding: ${f.title}`}
-                      onClick={() => openDetail(f.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          openDetail(f.id);
-                        }
-                      }}
                     >
+                      <button
+                        type="button"
+                        className="row-open"
+                        aria-label={`Open finding: ${f.title}`}
+                        onClick={() => openDetail(f.id)}
+                      />
                       <span className={`prio-chip prio-${prioLevel(f)}`} aria-label={`Priority ${PRIO_LABEL[prioLevel(f)]}`}>{PRIO_LABEL[prioLevel(f)]}</span>
                       <span className="queue-main">
                         <span className="queue-title">{f.title}</span>
@@ -850,17 +846,13 @@ export default function DemoOverview() {
                       className="ra-row"
                       data-action-id={a.id}
                       data-action-state={a.status}
-                      tabIndex="0"
-                      role="button"
-                      aria-label={`Open the finding for ${a.label}`}
-                      onClick={() => openDetail(a.findingId)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          openDetail(a.findingId);
-                        }
-                      }}
                     >
+                      <button
+                        type="button"
+                        className="row-open"
+                        aria-label={`Open the finding for ${a.label}`}
+                        onClick={() => openDetail(a.findingId)}
+                      />
                       <span className={`ra-kind ra-row-kind ${kind.cls || ""}`}>{kind.label}</span>
                       <span className="ra-row-main">
                         <span className="ra-row-title">{a.label}</span>

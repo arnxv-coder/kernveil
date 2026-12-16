@@ -138,7 +138,7 @@ export default function DemoWebsiteChecks() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.website || ""}</span>
             <div>
               <span className="conn-name">Website evaluation</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Enter a host</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Enter a host</span>
             </div>
           </div>
           <p className="conn-desc">
@@ -194,7 +194,7 @@ export default function DemoWebsiteChecks() {
                     <li className="scan-check" key={c.rule}>
                       <span className="scan-check-dot" style={{ "--cd": c.status === "pass" ? "var(--green)" : c.status === "warn" ? "var(--amber)" : "var(--red)" }}></span>
                       <span className="scan-check-label">{c.label}</span>
-                      <span className={`badge ${c.status === "pass" ? "badge-teal" : c.status === "warn" ? "badge-amber" : "badge-orange"}`} style={{ fontSize: "0.64rem", marginLeft: "auto" }}>
+                      <span className={`badge ${c.status === "pass" ? "badge-teal" : c.status === "warn" ? "badge-amber" : "badge-orange"}`} style={{ fontSize: "0.75rem", marginLeft: "auto" }}>
                         {c.status === "pass" ? "Pass" : c.status === "warn" ? "Warning" : "Fail"}
                       </span>
                     </li>
@@ -203,7 +203,7 @@ export default function DemoWebsiteChecks() {
               )}
 
               <p className="conn-note" style={{ marginTop: "0.6rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {scan.mode === "demo" ? "Demo site" : "Simulated scan"}
                 </span>
                 {scan.mode === "demo"
@@ -292,7 +292,7 @@ export default function DemoWebsiteChecks() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.website || ""}</span>
             <div>
               <span className="conn-name">What gets checked</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Six checks</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Six checks</span>
             </div>
           </div>
           <ul className="cloud-checks" aria-label="Checks performed on an evaluated host">

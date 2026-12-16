@@ -167,7 +167,7 @@ export default function DemoCloudChecks() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.cloud || ""}</span>
             <div>
               <span className="conn-name">Cloud exposure checks</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Upload a scan fixture</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Upload a scan fixture</span>
             </div>
           </div>
           <p className="conn-desc">
@@ -217,7 +217,7 @@ export default function DemoCloudChecks() {
               </div>
 
               <p className="conn-note" style={{ marginTop: "0.6rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {scan.mode === "demo" ? "Demo fixture" : "Imported scan data"}
                 </span>
                 {scan.mode === "demo"
@@ -263,7 +263,6 @@ export default function DemoCloudChecks() {
                 id="cloudDrop"
                 role="button"
                 tabIndex={0}
-                aria-label="Upload a scan fixture — drop a .json file here or press Enter to browse"
                 onClick={() => { if (phase === "idle") fileRef.current && fileRef.current.click(); }}
                 onKeyDown={(e) => { if (phase === "idle" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fileRef.current && fileRef.current.click(); } }}
                 onDragOver={(e) => { e.preventDefault(); setIsDrag(true); }}
@@ -274,7 +273,7 @@ export default function DemoCloudChecks() {
                 <span className="dropzone-title">Drop a scan fixture here, or click to browse</span>
                 <span className="dropzone-sub">A .json report — results[&#123; rule, severity, resource, description, evidence &#125;]</span>
               </div>
-              <input ref={fileRef} id="cloudFile" type="file" accept=".json,application/json" className="visually-hidden" onChange={onFileChange} />
+              <input ref={fileRef} id="cloudFile" type="file" accept=".json,application/json" aria-label="Upload cloud scan JSON" className="visually-hidden" onChange={onFileChange} />
 
               <div className="cloud-actions" style={{ marginTop: "0.8rem" }}>
                 <button type="button" className="btn btn-secondary btn-sm" id="cloudDemo" onClick={runDemo}>
@@ -305,7 +304,7 @@ export default function DemoCloudChecks() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.cloud || ""}</span>
             <div>
               <span className="conn-name">What gets checked</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Fixture-based</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Fixture-based</span>
             </div>
           </div>
           <ul className="cloud-checks" aria-label="Checks performed on an imported fixture">

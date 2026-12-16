@@ -193,23 +193,17 @@ export default function DemoFindings() {
             </thead>
             <tbody id="findingRows" ref={tbodyRef} style={rows.length ? undefined : { display: "none" }}>
               {rows.map((f) => (
-                <tr
-                  key={f.id}
-                  data-id={f.id}
-                  tabIndex="0"
-                  role="button"
-                  aria-label={`Open finding: ${f.title}`}
-                  onClick={() => openDetail(f.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openDetail(f.id);
-                    }
-                  }}
-                >
+                <tr key={f.id} data-id={f.id} onClick={() => openDetail(f.id)}>
                   <td>
                     <div className="finding-row">
-                      <span className="f-title">{f.title}</span>
+                      <button
+                        type="button"
+                        className="f-title f-title-btn"
+                        aria-label={`Open finding: ${f.title}`}
+                        onClick={(e) => { e.stopPropagation(); openDetail(f.id); }}
+                      >
+                        {f.title}
+                      </button>
                       <span className="cell-sub">{f.category}</span>
                     </div>
                   </td>

@@ -162,7 +162,7 @@ samp,
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
@@ -348,7 +348,7 @@ samp,
   align-items: center;
   gap: 0.42rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -370,7 +370,7 @@ samp,
 .badge-teal   { color: var(--accent-bright);   background: var(--accent-dim);   border-color: rgba(62, 207, 142, 0.28); }
 .badge-cyan   { color: var(--cyan);   background: var(--cyan-dim);   border-color: rgba(87, 200, 232, 0.28); }
 .badge-amber  { color: var(--amber);  background: var(--amber-dim);  border-color: rgba(246, 196, 83, 0.28); }
-.badge-orange { color: var(--orange); background: var(--orange-dim); border-color: rgba(255, 144, 87, 0.28); }
+.badge-orange { color: #8f3f12; background: var(--orange-dim); border-color: rgba(255, 144, 87, 0.28); }
 .badge-red    { color: var(--red);    background: var(--red-dim);    border-color: rgba(255, 100, 110, 0.3); }
 .badge-green  { color: var(--green);  background: var(--green-dim);  border-color: rgba(77, 216, 143, 0.28); }
 .badge-slate  { color: var(--slate);  background: var(--slate-dim);  border-color: rgba(139, 152, 165, 0.28); }

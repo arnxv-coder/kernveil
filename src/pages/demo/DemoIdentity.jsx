@@ -187,7 +187,7 @@ export default function DemoIdentity() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.identity || ""}</span>
             <div>
               <span className="conn-name">Identity provider</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Load a directory export</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Load a directory export</span>
             </div>
           </div>
           <p className="conn-desc">
@@ -304,7 +304,7 @@ export default function DemoIdentity() {
               </div>
 
               <p className="conn-note" style={{ marginTop: "0.7rem" }}>
-                <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginRight: "0.5rem" }}>
+                <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginRight: "0.5rem" }}>
                   {scan.mode === "demo" ? "Demo fixture" : "Imported report"}
                 </span>
                 {scan.mode === "demo"
@@ -346,7 +346,6 @@ export default function DemoIdentity() {
                 id="idpDrop"
                 role="button"
                 tabIndex={0}
-                aria-label="Upload an identity directory — drop a .json export here or press Enter to browse"
                 onClick={() => { if (phase === "idle") fileRef.current && fileRef.current.click(); }}
                 onKeyDown={(e) => { if (phase === "idle" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fileRef.current && fileRef.current.click(); } }}
                 onDragOver={(e) => { e.preventDefault(); setIsDrag(true); }}
@@ -357,7 +356,7 @@ export default function DemoIdentity() {
                 <span className="dropzone-title">Drop an identity directory here, or click to browse</span>
                 <span className="dropzone-sub">A .json export — identities&#91;&#123; id, name, type, mfa, privileges, lastLogin &#125;&#93;</span>
               </div>
-              <input ref={fileRef} id="idpFile" type="file" accept=".json,application/json" className="visually-hidden" onChange={onFileChange} />
+              <input ref={fileRef} id="idpFile" type="file" accept=".json,application/json" aria-label="Upload directory export JSON" className="visually-hidden" onChange={onFileChange} />
 
               <div className="cloud-actions" style={{ marginTop: "0.8rem" }}>
                 <button type="button" className="btn btn-secondary btn-sm" id="idpDemo" onClick={runDemo}>
@@ -388,7 +387,7 @@ export default function DemoIdentity() {
             <span className="conn-icon" aria-hidden="true">{CONN_ICONS.identity || ""}</span>
             <div>
               <span className="conn-name">What gets checked</span>
-              <span className="badge badge-ghost" style={{ fontSize: "0.66rem", marginTop: "0.25rem" }}>Directory-based</span>
+              <span className="badge badge-ghost" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>Directory-based</span>
             </div>
           </div>
           <ul className="cloud-checks" aria-label="Checks performed on an identity directory">

@@ -198,7 +198,7 @@ export default function DemoLayout({ page, children }) {
 
   return (
     <div className="demo-shell" ref={wrapRef} onClick={onDocClick} onKeyDown={onKey}>
-      <div className="demo-topbar" id="topbar">
+      <header className="demo-topbar" id="topbar">
         <div className="topbar-left">
           <button
             className="sidebar-toggle"
@@ -232,7 +232,7 @@ export default function DemoLayout({ page, children }) {
               className="avatar"
               id="accountBtn"
               type="button"
-              aria-label="Account menu"
+              aria-label={`Account menu — ${accountInitials}`}
               aria-expanded={accountOpen}
               aria-haspopup="menu"
               onClick={(e) => {
@@ -263,7 +263,7 @@ export default function DemoLayout({ page, children }) {
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
       <aside className={`demo-sidebar${sidebarOpen ? " is-open" : ""}`} id="sidebar">
         <nav className="sidebar-nav" aria-label="Workspace navigation">
@@ -290,14 +290,14 @@ export default function DemoLayout({ page, children }) {
         <div className="sidebar-spacer"></div>
         <div className="sidebar-grow"></div>
         <div className="sidebar-banner">
-          <span className="badge badge-ghost" style={{ fontSize: "0.64rem" }}>
+          <span className="badge badge-ghost" style={{ fontSize: "0.75rem" }}>
             Settings · <span style={{ color: "var(--amber)" }}>Planned</span>
           </span>
           <p>Settings and account management are not part of the demo yet.</p>
         </div>
         <div className="sidebar-spacer"></div>
         <p
-          style={{ fontSize: "0.68rem", color: "var(--text-disabled)", padding: "0 0.7rem", lineHeight: "1.5" }}
+          style={{ fontSize: "0.75rem", color: "var(--text-3)", padding: "0 0.7rem", lineHeight: "1.5" }}
           className="mono"
         >
           Demo workspace · fictional sample data · not a real security scan

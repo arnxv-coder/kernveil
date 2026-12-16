@@ -132,13 +132,13 @@ export default function DemoFindingDetail() {
   const steps =
     f && f.status !== "completed" && f.steps && f.steps.length
       ? <div className="detail-block action-block" style={{ marginTop: 0 }}>
-          <h4>Recommended next step</h4>
+          <h2>Recommended next step</h2>
           <div className="action-steps">
             {f.steps.map((s, i) => <div className="action-step" key={i}><p>{s}</p></div>)}
           </div>
         </div>
       : <div className="detail-block" style={{ marginTop: 0 }}>
-          <h4>Recommended next step</h4>
+          <h2>Recommended next step</h2>
           <p>This finding is already completed. Nothing to do — Kernveil will let you know if it reappears.</p>
         </div>;
 
@@ -181,6 +181,8 @@ export default function DemoFindingDetail() {
 
       <div id="findingDetail" ref={boxRef}>
         {!f ? (
+          <>
+          <h1 className="visually-hidden">Finding not found</h1>
           <div className="empty-state" style={{ border: "1px solid var(--border)", borderRadius: "var(--r-lg)", background: "var(--surface-1)" }}>
             <div className="empty-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
@@ -188,10 +190,11 @@ export default function DemoFindingDetail() {
                 <path d="M12 8v5M12 16h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
             </div>
-            <h3>Finding not found</h3>
+            <h2>Finding not found</h2>
             <p>This demo finding doesn’t exist. Pick any finding from the list.</p>
             <p style={{ marginTop: "1.1rem" }}><Link className="btn btn-primary btn-sm" to="/demo-findings">Browse findings</Link></p>
           </div>
+          </>
         ) : (
           <>
             <div className="detail-head">
@@ -216,25 +219,25 @@ export default function DemoFindingDetail() {
             <div className="detail-grid">
               <div className="detail-cols">
                 <div className="panel detail-block">
-                  <h4>What was detected</h4>
+                  <h2>What was detected</h2>
                   <p dangerouslySetInnerHTML={{ __html: f.detected }} />
                 </div>
 
                 <div className="panel detail-block">
-                  <h4>Why it matters</h4>
+                  <h2>Why it matters</h2>
                   {f.impact && <span className="impact-badge"><i></i>{f.impact}</span>}
                   <p dangerouslySetInnerHTML={{ __html: f.why }} />
                 </div>
 
                 <div className="panel detail-block">
-                  <h4>Evidence</h4>
+                  <h2>Evidence</h2>
                   <pre className="evidence-code">{evidence}</pre>
                 </div>
               </div>
 
               <div className="detail-col-stack">
                 <div className="panel detail-block status-panel">
-                  <h4>Remediation status</h4>
+                  <h2>Remediation status</h2>
                   <div className="status-badge-row">
                     {statusBadge(f.status)}
                     {saved && <span className="status-saved">Saved to this workspace</span>}
@@ -258,7 +261,7 @@ export default function DemoFindingDetail() {
 
                 {plan && f.status !== "completed" && (
                   <div className="panel detail-block plan-block" id="remedPlan">
-                    <h4>Remediation plan</h4>
+                    <h2>Remediation plan</h2>
                     <span className="plan-glow">{plan.glow}</span>
                     <p className="plan-title">{plan.title}</p>
                     <div className="plan-compare">
@@ -278,14 +281,14 @@ export default function DemoFindingDetail() {
                 )}
                 {f.status === "completed" && (
                   <div className="panel detail-block" id="remedPlan">
-                    <h4>Remediation plan</h4>
+                    <h2>Remediation plan</h2>
                     <p>This change has been applied and verified. Kernveil keeps monitoring; it will re-propose remediation if the issue returns.</p>
                   </div>
                 )}
 
                 <div className="panel detail-block" id="findingActions">
                   <div className="status-badge-row">
-                    <h4 style={{ margin: 0 }}>Remediation actions</h4>
+                    <h2 style={{ margin: 0 }}>Remediation actions</h2>
                     {actionSaved && <span className="status-saved" id="actionSaved">Saved to this workspace</span>}
                   </div>
 
@@ -419,7 +422,7 @@ export default function DemoFindingDetail() {
                 </div>
 
                 <div className="panel detail-block">
-                  <h4>Alerts for this finding</h4>
+                  <h2>Alerts for this finding</h2>
                   <div id="findingAlerts" style={{ display: "grid", gap: "0.5rem" }}>
                     {notifications.filter((n) => n.findingId === f.id).length ? (
                       notifications
@@ -443,12 +446,12 @@ export default function DemoFindingDetail() {
                 {steps}
 
                 <div className="panel detail-block">
-                  <h4>Related assets</h4>
-                  <div style={{ display: "grid", gap: "0.5rem" }}>{related}</div>
+                  <h2>Related assets</h2>
+                  <ul style={{ display: "grid", gap: "0.5rem", listStyle: "none", margin: 0, padding: 0 }}>{related}</ul>
                 </div>
 
                 <div className="panel detail-block">
-                  <h4>Finding history & audit</h4>
+                  <h2>Finding history & audit</h2>
                   <ol className="history-list" style={{ margin: 0 }}>
                     {history.length ? (
                       history

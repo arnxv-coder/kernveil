@@ -443,7 +443,7 @@ export default function DemoReports() {
             </div>
             <div className="rpt-list-title-row">
               <span className="rpt-list-title">{r.seededLabel}</span>
-              <span className="rpt-seed-badge badge badge-ghost" style={{ fontSize: "0.64rem" }}>Seeded</span>
+              <span className="rpt-seed-badge badge badge-ghost" style={{ fontSize: "0.75rem" }}>Seeded</span>
             </div>
             <p className="rpt-list-summary">{r.seededDescription}</p>
             <span className="rpt-list-cta link-arrow">

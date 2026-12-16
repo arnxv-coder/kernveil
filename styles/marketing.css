@@ -94,7 +94,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 3px 7px;
@@ -131,7 +131,7 @@
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 2px 6px;
@@ -543,7 +543,7 @@
 
 .hero-finding-tag {
   margin-left: auto;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -616,7 +616,7 @@
   padding-inline: var(--gutter);
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--rule);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -748,7 +748,7 @@
 
 .step-num {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   color: var(--stamp);
 }
@@ -787,7 +787,7 @@
 }
 
 .step-list .sev {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   padding: 0 4px;
   border-color: transparent;
 }
@@ -860,7 +860,7 @@
 }
 
 .ef-asset {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -883,7 +883,7 @@
 .ef-columns h4,
 .ef-evidence h4 {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -899,7 +899,7 @@
 
 .ef-columns code {
   font-family: var(--font-mono);
-  font-size: 0.8125em;
+  font-size: 0.85em;
   background: var(--paper-2);
   border: 1px solid var(--rule-soft);
   padding: 1px 4px;
@@ -935,7 +935,7 @@
 }
 
 .evidence-loc {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--signal);
@@ -960,7 +960,7 @@
   flex-wrap: wrap;
   gap: 8px 24px;
   margin-top: 12px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1027,7 +1027,7 @@
   display: grid;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   color: var(--panel-ink-2);
 }
@@ -1068,7 +1068,7 @@
 }
 
 .scan-promo-note {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--panel-ink-3);
@@ -1093,7 +1093,7 @@
 }
 
 .term-title {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   color: var(--panel-ink-3);
   white-space: nowrap;
@@ -1105,7 +1105,7 @@
   padding-top: 14px;
   display: grid;
   gap: 9px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
 }
 
@@ -1180,7 +1180,7 @@
 
 .final-cta-note {
   margin-top: 12px;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1300,7 +1300,7 @@
   min-height: 44px;
   padding-block: 10px 8px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -1354,7 +1354,7 @@
 .plan-name {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1363,7 +1363,7 @@
 
 .plan-tag {
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--signal);
@@ -1386,7 +1386,7 @@
 
 .plan-period {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1437,7 +1437,7 @@
 
 .plan-note {
   margin-top: 18px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1485,7 +1485,7 @@
 
 .footer-col-title {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1517,7 +1517,7 @@
   padding-block: 16px;
   border-top: 1px solid var(--rule-soft);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1625,7 +1625,7 @@
   background: var(--ink);
   color: var(--paper);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 10px 14px;
@@ -1723,7 +1723,7 @@
   .hero-cta .btn-secondary {
     min-height: 40px;
     padding-inline: 0.9rem;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .marketing-page .btn-sm {
@@ -1920,7 +1920,7 @@
 }
 
 .contact-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-3);
