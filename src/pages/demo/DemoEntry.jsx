@@ -4,19 +4,23 @@
    Returning visitors are sent straight to their saved workspace.
    ============================================================ */
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "../../components/Icons.jsx";
 import { useWorkspace } from "../../context/WorkspaceContext.jsx";
 
 export default function DemoEntry() {
   const { workspace, createWorkspace } = useWorkspace();
   const navigate = useNavigate();
+  const location = useLocation();
   const rootRef = useRef(null);
-  const [name, setName] = useState("Acme Retail (sample)");
+  // "Switch workspace" opens this page on purpose even when a workspace is
+  // saved; a plain visit still sends returning visitors into their workspace.
+  const switching = Boolean(location.state?.switch);
+  const [name, setName] = useState(() => workspace?.name || "Acme Retail (sample)");
 
   useEffect(() => {
-    if (workspace) navigate("/demo", { replace: true });
-  }, [workspace, navigate]);
+    if (workspace && !switching) navigate("/demo", { replace: true });
+  }, [workspace, switching, navigate]);
 
   useEffect(() => {
     const root = rootRef.current;

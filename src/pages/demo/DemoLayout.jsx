@@ -220,7 +220,7 @@ export default function DemoLayout({ page, children }) {
             className="workspace-switcher"
             type="button"
             title="Switch or reset this demo workspace"
-            onClick={() => navigate("/demo-entry")}
+            onClick={() => navigate("/demo-entry", { state: { switch: true } })}
           >
             {workspaceName} <span className="chv" aria-hidden="true">▾</span>
           </button>
@@ -247,7 +247,7 @@ export default function DemoLayout({ page, children }) {
                 <strong>{workspaceName}</strong>
                 <span>Demo account · sample data only</span>
               </div>
-              <Link to="/demo-entry" role="menuitem" onClick={() => { toggleAccount(false); navigate("/demo-entry"); }}>Switch workspace</Link>
+              <Link to="/demo-entry" state={{ switch: true }} role="menuitem" onClick={() => { toggleAccount(false); navigate("/demo-entry", { state: { switch: true } }); }}>Switch workspace</Link>
               <Link to="/" role="menuitem" onClick={() => toggleAccount(false)}>Back to the Kernveil site</Link>
               <button
                 type="button"
