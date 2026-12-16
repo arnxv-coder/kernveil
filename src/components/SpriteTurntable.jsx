@@ -50,24 +50,29 @@ export default function SpriteTurntable({
 
   // Precompute the compact voxel volume from the slice sheet
   const buildVolume = useCallback(async (img) => {
-    const { sliceWidth, sliceHeight } = sliceSize;
+    // Support both { sliceWidth, sliceHeight } and { w, h } prop formats
+    const sliceWidth = sliceSize.sliceWidth ?? sliceSize.w;
+    const sliceHeight = sliceSize.sliceHeight ?? sliceSize.h;
     const n = sliceCount;
+    // The slice sheet from views_to_slices.py is a HORIZONTAL strip: (sliceWidth * n) x sliceHeight
+    const sheetWidth = Math.floor(sliceWidth * n);
+    const sheetHeight = Math.floor(sliceHeight);
     const canvas = document.createElement("canvas");
-    canvas.width = sliceWidth;
-    canvas.height = sliceHeight * n;
+    canvas.width = sheetWidth;
+    canvas.height = sheetHeight;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, 0, 0);
 
-    const data = ctx.getImageData(0, 0, sliceWidth, sliceHeight * n).data;
+    const data = ctx.getImageData(0, 0, sheetWidth, sheetHeight).data;
     // Compact volume: only store occupied voxels as {x, y, z, color, emissive}
     const voxels = [];
     for (let z = 0; z < n; z++) {
-      const base = z * sliceHeight * sliceWidth * 4;
-      for (let y = 0; y < sliceHeight; y++) {
-        const rowBase = base + y * sliceWidth * 4;
+      const sliceX = z * sliceWidth;
+      for (let y = 0; y < sheetHeight; y++) {
+        const rowBase = y * sheetWidth * 4;
         for (let x = 0; x < sliceWidth; x++) {
-          const i = rowBase + x * 4;
+          const i = rowBase + (sliceX + x) * 4;
           const a = data[i + 3];
           if (a >= 128) {
             const r = data[i], g = data[i + 1], b = data[i + 2];
