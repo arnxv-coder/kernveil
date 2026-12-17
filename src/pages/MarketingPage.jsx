@@ -6,6 +6,7 @@ import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
 import SpriteTurntable from "../components/SpriteTurntable.jsx";
 import HalftoneHover from "../components/HalftoneHover.jsx";
+import PixelAnimals from "../components/PixelAnimals.jsx";
 
 const SAFEGUARDS = [
   {
@@ -315,6 +316,9 @@ export default function MarketingPage() {
                 scale={6}
                 aria-label="Kernveil security shield — interactive pixel turntable. Drag to rotate."
               />
+            </div>
+            <div className="pixel-pets-wrap" data-reveal>
+              <PixelAnimals />
             </div>
           </div>
         </section>
