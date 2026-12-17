@@ -3088,3 +3088,28 @@
     min-height: 240px;
   }
 }
+
+/* ============================================================
+   5f. Halftone hover (hero finding card)
+   ============================================================ */
+.hero-finding {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-finding > *:not(.halftone-hover) {
+  position: relative;
+  z-index: 1;
+}
+
+.halftone-hover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--signal);
+}

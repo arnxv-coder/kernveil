@@ -5,6 +5,7 @@ import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
 import SpriteTurntable from "../components/SpriteTurntable.jsx";
+import HalftoneHover from "../components/HalftoneHover.jsx";
 
 const SAFEGUARDS = [
   {
@@ -254,6 +255,7 @@ export default function MarketingPage() {
             </div>
 
             <div className="hero-finding" aria-hidden="true">
+              <HalftoneHover color="var(--signal)" spacing={13} radius={160} base={0.65} peak={4.4} opacity={0.22} />
               <div className="hero-finding-head">
                 <span className="hero-finding-host mono">yourdomain.com</span>
                 <span className="hero-finding-grade mono">78 · B</span>
