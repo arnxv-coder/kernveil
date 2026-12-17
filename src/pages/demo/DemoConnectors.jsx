@@ -10,6 +10,7 @@
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import RichText from "../../components/RichText.jsx";
 import { gsap, reducedMotion, CONN_ICONS } from "../../lib/anim.jsx";
 import { CONNECTORS } from "../../lib/data.js";
 import { useWorkspace } from "../../context/WorkspaceContext.jsx";
@@ -620,7 +621,7 @@ export default function DemoConnectors() {
               {error && (
                 <div className="conn-error" id="ghError" role="alert">
                   <b>Could not scan this repository</b>
-                  <span dangerouslySetInnerHTML={{ __html: error }} />
+                  <span><RichText text={error} /></span>
                   <span className="conn-error-actions">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setError(null)}>Dismiss</button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={runDemo}>Use a simulated repo instead</button>
@@ -898,7 +899,7 @@ export default function DemoConnectors() {
               {webError && (
                 <div className="conn-error" id="webError" role="alert">
                   <b>Could not evaluate that host</b>
-                  <span dangerouslySetInnerHTML={{ __html: webError }} />
+                  <span><RichText text={webError} /></span>
                   <span className="conn-error-actions">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setWebError(null)}>Dismiss</button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={webRunDemo}>Load the bundled sample instead</button>

@@ -72,3 +72,24 @@ test("skips node_modules and binary files", () => {
   assert.equal(result.filesScanned, 1);
   assert.equal(result.totals.high, 0);
 });
+
+test(".kernveilignore excludes matching paths and counts them", () => {
+  const dir = fixture({
+    "keep.js": "export const ok = 1;\n",
+    ".env.local": "API_KEY=abc123\n",
+    ".kernveilignore": ".env.local\n",
+  });
+  const result = codeScan(dir);
+  assert.equal(result.ignoredFiles, 1);
+  assert.equal(result.checks.find((c) => c.id === "env-files").status, "pass");
+});
+
+test("a kernveil-ignore comment suppresses that line only", () => {
+  const dir = fixture({
+    "probe.js": 'const a = "http://example.com/"; // kernveil-ignore: intentional probe\nconst b = "http://example.com/";\n',
+  });
+  const result = codeScan(dir, { depth: "premium" });
+  const patterns = result.checks.find((c) => c.id === "code-patterns");
+  assert.equal(patterns.findings.length, 1);
+  assert.equal(patterns.findings[0].line, 2);
+});

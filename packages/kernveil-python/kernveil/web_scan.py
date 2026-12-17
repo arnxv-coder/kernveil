@@ -200,7 +200,7 @@ def _home_page(host: str, cache: dict) -> tuple[int, dict[str, str], bytes] | No
 
 def _check_https(host: str, cache: dict) -> dict:
     try:
-        status, headers, _ = _fetch("http://" + host + "/", timeout=6)
+        status, headers, _ = _fetch("http://" + host + "/", timeout=6)  # kernveil-ignore: cleartext probe
     except Exception:
         status, headers = None, {}
     if status in (301, 302, 303, 307, 308) and (headers.get("location") or "").startswith("https://"):
@@ -403,7 +403,7 @@ def _check_http_methods(host: str) -> dict:
 
 
 def _check_redirect_chain(host: str) -> dict:
-    url = "http://" + host + "/"
+    url = "http://" + host + "/"  # kernveil-ignore: cleartext probe
     chain = [url]
     for _ in range(5):
         try:
@@ -416,7 +416,7 @@ def _check_redirect_chain(host: str) -> dict:
         url = urllib.parse.urljoin(url, location)
         chain.append(url)
     final = chain[-1]
-    if any(hop.startswith("http://") for hop in chain[1:]) and final.startswith("https://"):
+    if any(hop.startswith("http://") for hop in chain[1:]) and final.startswith("https://"):  # kernveil-ignore: plain-HTTP detection
         return _check("redirect-chain", "Redirect chain", "warn", "The chain dips through plain HTTP.", " -> ".join(chain)[:200])
     if not final.startswith("https://"):
         return _check("redirect-chain", "Redirect chain", "fail", "The chain ends on plain HTTP.", " -> ".join(chain)[:200])

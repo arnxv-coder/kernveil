@@ -258,7 +258,7 @@ export async function readCapped(res, maxBytes = MAX_BODY_BYTES) {
 async function checkHttps(host) {
   // 1. Does cleartext get upgraded to TLS?
   try {
-    const res = await timedFetch(`http://${host}/`);
+    const res = await timedFetch(`http://${host}/`); // kernveil-ignore: cleartext probe
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get("location") || "";
       if (loc.startsWith("https://")) {
@@ -273,7 +273,7 @@ async function checkHttps(host) {
       };
     }
     // Served directly over cleartext.
-    const res2 = await timedFetch(`http://${host}/`, { method: "HEAD" });
+    const res2 = await timedFetch(`http://${host}/`, { method: "HEAD" }); // kernveil-ignore: cleartext probe
     const hs = res2.headers.get("strict-transport-security");
     if (!hs) {
       return {
@@ -973,7 +973,7 @@ async function checkHttpMethods(host) {
 
 async function checkRedirectChain(host) {
   const chain = [];
-  let url = `http://${host}/`;
+  let url = `http://${host}/`; // kernveil-ignore: cleartext probe
   for (let hop = 0; hop < 5; hop++) {
     let res;
     try {
@@ -1015,7 +1015,7 @@ async function checkRedirectChain(host) {
       weight: 5,
     };
   }
-  const downgrade = chain.slice(1).find((c) => String(c.url).startsWith("http://"));
+  const downgrade = chain.slice(1).find((c) => String(c.url).startsWith("http://")); // kernveil-ignore: plain-HTTP detection
   if (downgrade) {
     return {
       rule: "redirect-chain",

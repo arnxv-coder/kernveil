@@ -9,6 +9,7 @@
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import RichText from "../../components/RichText.jsx";
 import { gsap, reducedMotion, CONN_ICONS } from "../../lib/anim.jsx";
 import { WEBSITE_CHECKS, analyzeDemoSite, analyzeHostScan, normalizeHost } from "../../lib/websiteScan.js";
 import { useWorkspace } from "../../context/WorkspaceContext.jsx";
@@ -220,7 +221,7 @@ export default function DemoWebsiteChecks() {
               {error && (
                 <div className="conn-error" id="webError" role="alert">
                   <b>Scan failed</b>
-                  <span dangerouslySetInnerHTML={{ __html: error }} />
+                  <span><RichText text={error} /></span>
                   <span className="conn-error-actions">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setError(null)}>Dismiss</button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={runDemo}>Load the bundled sample instead</button>
@@ -275,7 +276,7 @@ export default function DemoWebsiteChecks() {
               {error && (
                 <div className="conn-error" id="webError" role="alert">
                   <b>Could not evaluate that host</b>
-                  <span dangerouslySetInnerHTML={{ __html: error }} />
+                  <span><RichText text={error} /></span>
                   <span className="conn-error-actions">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setError(null)}>Dismiss</button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={runDemo}>Load the bundled sample instead</button>

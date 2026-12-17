@@ -12,6 +12,7 @@
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import RichText from "../../components/RichText.jsx";
 import { animate } from "motion";
 import { gsap, reducedMotion, CONN_ICONS, TYPE_ICONS } from "../../lib/anim.jsx";
 import {
@@ -364,7 +365,7 @@ return (scan ? scan.alerts : []).map((s) => {
                           {f && (
                             <details className="bk-issue" id={`actWhy-${s.id}`}>
                               <summary>Why it matters · recommended action</summary>
-                              <p><b>Why:</b> {f.why}</p>
+                              <p><b>Why:</b> <RichText text={f.why} /></p>
                               <p><b>Recommended:</b> {f.steps[0]}</p>
                               <p className="bk-issue-link">
                                 <Link className="link-arrow" to={`/demo-finding?id=${f.id}`}>

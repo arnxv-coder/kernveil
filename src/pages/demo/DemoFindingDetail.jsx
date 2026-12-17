@@ -3,6 +3,7 @@
    ============================================================ */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import RichText from "../../components/RichText.jsx";
 import { gsap, reducedMotion, TYPE_ICONS } from "../../lib/anim.jsx";
 import { severityPill, statusBadge } from "../../components/demo/badges.jsx";
 import ActionModal from "../../components/demo/ActionModal.jsx";
@@ -134,7 +135,7 @@ export default function DemoFindingDetail() {
       ? <div className="detail-block action-block" style={{ marginTop: 0 }}>
           <h2>Recommended next step</h2>
           <div className="action-steps">
-            {f.steps.map((s, i) => <div className="action-step" key={i}><p>{s}</p></div>)}
+            {f.steps.map((s, i) => <div className="action-step" key={i}><p><RichText text={s} /></p></div>)}
           </div>
         </div>
       : <div className="detail-block" style={{ marginTop: 0 }}>
@@ -220,13 +221,13 @@ export default function DemoFindingDetail() {
               <div className="detail-cols">
                 <div className="panel detail-block">
                   <h2>What was detected</h2>
-                  <p dangerouslySetInnerHTML={{ __html: f.detected }} />
+                  <p><RichText text={f.detected} /></p>
                 </div>
 
                 <div className="panel detail-block">
                   <h2>Why it matters</h2>
                   {f.impact && <span className="impact-badge"><i></i>{f.impact}</span>}
-                  <p dangerouslySetInnerHTML={{ __html: f.why }} />
+                  <p><RichText text={f.why} /></p>
                 </div>
 
                 <div className="panel detail-block">

@@ -7,6 +7,7 @@
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import RichText from "../../components/RichText.jsx";
 import { animate } from "motion";
 import { gsap, reducedMotion, SEV_RANK, CONN_ICONS } from "../../lib/anim.jsx";
 import { RISK_SERIES } from "../../lib/data.js";
@@ -890,7 +891,7 @@ export default function DemoOverview() {
                 <div className="recommend-action">
                   <ol>
                     {(topOpen.steps || []).slice(0, 3).map((s, i) => (
-                      <li key={i} dangerouslySetInnerHTML={{ __html: s }} />
+                      <li key={i}><RichText text={s} /></li>
                     ))}
                   </ol>
                   <p className="remed-note" style={{ textAlign: "left", marginTop: "1rem" }}>
@@ -900,7 +901,7 @@ export default function DemoOverview() {
                 <div className="recommend-why">
                   <p>
                     <strong style={{ color: "var(--text-1)" }}>Why this first:</strong>{" "}
-                    <span dangerouslySetInnerHTML={{ __html: topOpen.why }} />
+                    <span><RichText text={topOpen.why} /></span>
                   </p>
                   <div className="recommend-explainer mono">
                     Affected asset: {topOpen.asset} · priority {PRIO_LABEL[prioLevel(topOpen)]}

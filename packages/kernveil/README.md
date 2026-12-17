@@ -127,6 +127,16 @@ npx kernveil scan ./my-app deep --ai
 `KERNVEIL_AI_URL`, `KERNVEIL_AI_KEY` and `KERNVEIL_AI_MODEL` are set (any
 OpenAI-compatible endpoint). Only the finding lines are sent - never your code.
 
+### Suppressing findings
+
+- **`.kernveilignore`** in the project root - one glob per line, `#` starts a
+  comment (`tests/`, `fixtures/*.json`). Ignored files are reported in
+  `ignoredFiles`, never silently dropped.
+- **Inline** - add `kernveil-ignore` to a comment on that line, for example a
+  scanner that must probe plain HTTP on purpose:
+  `await fetch("http://" + host + "/"); // kernveil-ignore: cleartext probe`.
+  It suppresses that line only, so keep it for code that is intentional.
+
 Secrets are masked in every finding. The result shape:
 
 ```js

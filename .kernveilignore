@@ -15,3 +15,12 @@ packages/kernveil-python/kernveil/code_scan.py
 
 # Internal audit notes (gitignored), contains pasted examples.
 AUDIT.md
+
+# Locally installed third-party agent skills - never shipped.
+.agents/
+
+# Local-only dev secrets; gitignored and never committed.
+.env.local
+
+# Local test/tool caches.
+**/.pytest_cache/

@@ -10,6 +10,7 @@
    here contacts a live backup tool — labels stay honest.
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
+import RichText from "../../components/RichText.jsx";
 import { Link } from "react-router-dom";
 import { animate } from "motion";
 import { gsap, reducedMotion, CONN_ICONS, TYPE_ICONS } from "../../lib/anim.jsx";
@@ -333,7 +334,7 @@ export default function DemoBackups() {
                         {s.issue && finding && (
                           <details className="bk-issue" id={`bkWhy-${s.id}`}>
                             <summary>Why it matters · recommended action</summary>
-                            <p><b>Why:</b> <span dangerouslySetInnerHTML={{ __html: s.why }} /></p>
+                            <p><b>Why:</b> <span><RichText text={s.why} /></span></p>
                             <p><b>Recommended:</b> {s.steps[0]}</p>
                             <p className="bk-issue-link">
                               <Link className="link-arrow" to={`/demo-finding?id=${finding.id}`}>

@@ -12,6 +12,7 @@
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import RichText from "../../components/RichText.jsx";
 import { animate } from "motion";
 import { gsap, reducedMotion, CONN_ICONS, TYPE_ICONS } from "../../lib/anim.jsx";
 import {
@@ -285,7 +286,7 @@ export default function DemoIdentity() {
                         {s.issue && finding && (
                           <details className="bk-issue" id={`idpWhy-${s.id}`}>
                             <summary>Why it matters · recommended action</summary>
-                            <p><b>Why:</b> {s.why}</p>
+                            <p><b>Why:</b> <RichText text={s.why} /></p>
                             <p><b>Recommended:</b> {s.steps[0]}</p>
                             <p className="bk-issue-link">
                               <Link className="link-arrow" to={`/demo-finding?id=${finding.id}`}>

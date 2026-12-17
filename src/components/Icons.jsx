@@ -29,14 +29,3 @@ export function LinkArrowIcon({ className = "" }) {
     </svg>
   );
 }
-
-/* ---------- inject raw, trusted inline SVG markup ---------- */
-export function RawSvg({ markup, className = "", ariaHidden = true }) {
-  return (
-    <span
-      className={className || undefined}
-      dangerouslySetInnerHTML={{ __html: markup }}
-      aria-hidden={ariaHidden === false ? undefined : "true"}
-    />
-  );
-}

@@ -239,9 +239,9 @@ const DEMO_CHECKS = [
     rule: "https-enforced",
     status: "fail",
     summary: "The API host still answers cleartext HTTP and sends no HSTS header.",
-    detected: "Requests to <code>http://api.acme.com</code> return <code class='bad'>200</code> instead of redirecting to HTTPS.",
+    detected: "Requests to <code>http://api.acme.com</code> return <code class='bad'>200</code> instead of redirecting to HTTPS.", // kernveil-ignore: demo copy
     evidence: [
-      { key: "Cleartext test", value: "http://api.acme.com → 200 OK (no redirect)" },
+      { key: "Cleartext test", value: "http://api.acme.com → 200 OK (no redirect)" }, // kernveil-ignore: demo copy
       { key: "HSTS header", value: "absent" },
     ],
   },
@@ -304,7 +304,7 @@ export function analyzeDemoSite() {
 
 function cleanChecks(host) {
   return [
-    { rule: "https-enforced", status: "pass", evidence: [{ key: "Cleartext test", value: `http://${host} → 301 → https` }, { key: "HSTS header", value: "max-age=63072000" }] },
+    { rule: "https-enforced", status: "pass", evidence: [{ key: "Cleartext test", value: `http://${host} → 301 → https` }, { key: "HSTS header", value: "max-age=63072000" }] }, // kernveil-ignore: demo copy
     { rule: "tls-certificate", status: "pass", evidence: [{ key: "Certificate", value: "Valid · in date" }, { key: "SAN", value: host }] },
     { rule: "security-headers", status: "pass", evidence: [{ key: "CSP", value: "present" }, { key: "X-Frame-Options", value: "DENY" }] },
     { rule: "spf", status: "pass", evidence: [{ key: "Record", value: `v=spf1 ip4:192.0.2.0/24 -all` }, { key: "Qualifier", value: "hardfail (-all)" }] },

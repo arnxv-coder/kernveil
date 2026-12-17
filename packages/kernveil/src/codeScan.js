@@ -123,6 +123,7 @@ function scanFile(file, rel) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (line.length > 4000) continue;
+    if (line.includes("kernveil-ignore")) continue;
     for (const p of FORMAT_PATTERNS) {
       const m = line.match(p.re);
       if (m) {
@@ -266,6 +267,7 @@ function patternChecks(files, rels) {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (line.length > 4000) continue;
+      if (line.includes("kernveil-ignore")) continue;
       for (const p of CODE_PATTERNS) {
         const probe = STRIP_STRINGS.has(p.id)
           ? line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g, "")
@@ -416,6 +418,7 @@ function entropySweep(files, rels) {
     for (let i = 0; i < lines.length && findings.length < 15; i++) {
       const line = lines[i];
       if (line.length > 2000) continue;
+      if (line.includes("kernveil-ignore")) continue;
       if (/integrity|sha(?:1|256|512)|checksum|data:image|sourceMappingURL/i.test(line)) continue;
       const tokens = line.match(/[A-Za-z0-9+/_=-]{32,}/g) || [];
       for (const token of tokens) {

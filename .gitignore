@@ -7,6 +7,9 @@
 # Security audit (lists weaknesses - never commit or serve)
 AUDIT.md
 
+# Locally installed agent skills
+.agents/
+
 # Node
 node_modules/
 dist/
@@ -34,3 +37,4 @@ probe_*.cjs
 test_mvp.py
 _final.cjs
 scratch/
+.pytest_cache/
