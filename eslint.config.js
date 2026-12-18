@@ -13,6 +13,7 @@ export default [
       "public/**",
       ".vercel/**",
       ".agents/**",
+      ".codex-attachments/**",
     ],
   },
   js.configs.recommended,

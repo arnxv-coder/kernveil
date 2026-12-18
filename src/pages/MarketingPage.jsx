@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
 import SpriteTurntable from "../components/SpriteTurntable.jsx";
-import HalftoneHover from "../components/HalftoneHover.jsx";
 import PixelAnimals from "../components/PixelAnimals.jsx";
 
 const SAFEGUARDS = [
@@ -55,8 +54,10 @@ const PLANS = [
    ============================================================ */
 export default function MarketingPage() {
   const rootRef = useRef(null);
+  const navigate = useNavigate();
   const [modalKey, setModalKey] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [quickDomain, setQuickDomain] = useState("");
 
   // Safeguards strip: edge fades while it scrolls, drag-to-scroll with a mouse.
   const stripRef = useRef(null);
@@ -114,6 +115,13 @@ export default function MarketingPage() {
   }, [location.hash, location.pathname]);
 
   useMarketingFx(rootRef);
+
+  const onQuickScan = (e) => {
+    e.preventDefault();
+    const domain = quickDomain.trim();
+    if (!domain) return;
+    navigate(`/scan?domain=${encodeURIComponent(domain)}`);
+  };
 
   useEffect(() => {
     const open = modalKey !== null || mobileOpen;
@@ -229,46 +237,56 @@ export default function MarketingPage() {
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
               <h1 className="hero-title">
-                <span className="line" data-hero-line>Know what's exposed before anyone else does.</span>
+                <span className="line" data-hero-line>Know what your domain exposes.</span>
                 <span className="line line-accent" data-hero-line>Fix what matters first.</span>
               </h1>
               <p className="hero-sub" data-hero-sub>
-                Kernveil checks HTTPS, security headers, email authentication and exposed
-                files on your domain, and explains each finding in plain English.
+                Check for missing protections and exposed files. Get the evidence and practical
+                fixes in plain English.
               </p>
-              <div className="hero-cta" data-hero-cta>
-                <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic>
-                  Check if your site is secure
-                  <ArrowIcon />
-                </Link>
-                <Link className="btn btn-secondary btn-lg" to="/demo-entry">
-                  Explore the demo
-                </Link>
-              </div>
-              <p className="hero-note" data-hero-note>
-                Free scan of your own domain. No signup.
-              </p>
+              <form className="hero-domain-form" onSubmit={onQuickScan} data-hero-cta>
+                <label className="hero-domain-label" htmlFor="hero-domain">Domain to scan</label>
+                <div className="hero-domain-row">
+                  <input
+                    id="hero-domain"
+                    className="hero-domain-input"
+                    type="text"
+                    inputMode="url"
+                    name="domain"
+                    autoComplete="url"
+                    spellCheck="false"
+                    placeholder="example.com"
+                    value={quickDomain}
+                    onChange={(e) => setQuickDomain(e.target.value)}
+                    required
+                  />
+                  <button className="hero-domain-submit" type="submit">
+                    Scan domain <ArrowIcon />
+                  </button>
+                </div>
+                <p className="hero-domain-note">11 standard checks. Free, with no account.</p>
+              </form>
+              <Link className="hero-demo-link" to="/demo-entry" data-hero-note>
+                Explore the sample workspace
+              </Link>
             </div>
 
-            <div className="hero-console mono" aria-hidden="true">
-              <span className="hero-prompt">$ kernveil scan yourdomain.com</span>
-              <span className="hero-run"><span className="hero-status">running 11 checks</span><span className="hero-caret"></span></span>
-            </div>
-
-            <div className="hero-finding" aria-hidden="true">
-              <HalftoneHover color="var(--signal)" spacing={13} radius={160} base={0.65} peak={4.4} opacity={0.22} />
+            <aside className="hero-finding" aria-labelledby="hero-sample-title" data-hero-sample>
               <div className="hero-finding-head">
-                <span className="hero-finding-host mono">yourdomain.com</span>
+                <div className="hero-finding-domain">
+                  <p className="hero-finding-kicker">Sample report · example data</p>
+                  <h2 className="hero-finding-host mono" id="hero-sample-title">example.com</h2>
+                </div>
                 <span className="hero-finding-grade mono">78 · B</span>
-                <span className="hero-finding-tag mono">sample</span>
               </div>
               <ul className="hero-finding-rows">
                 <li><span className="sev sev-high">High</span><span>No Content-Security-Policy</span></li>
                 <li><span className="sev sev-medium">Medium</span><span>SPF record allows any sender</span></li>
                 <li><span className="sev sev-resolved">Pass</span><span>HTTPS enforced, certificate valid</span></li>
               </ul>
-              <p className="hero-finding-fix">Add a CSP that allows only your own origin, then widen it as you audit the third parties you actually load.</p>
-            </div>
+              <p className="hero-finding-fix"><strong>First fix</strong> Add a Content-Security-Policy for the services your site actually uses.</p>
+              <p className="hero-finding-context">A real scan shows the evidence behind each result.</p>
+            </aside>
           </div>
 
           <div className="hero-ledger mono">

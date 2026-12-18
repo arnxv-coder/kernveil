@@ -61,7 +61,7 @@ The result shape:
 
 ```
 kernveil <domain> [--deep] [--json] [--ci]
-kernveil scan <directory> [standard|premium|deep] [--json] [--ci]
+kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 ```
 
 `--json` prints the raw result, `--ci` exits 1 when any check fails (handy in
@@ -123,9 +123,38 @@ npx kernveil scan ./my-app premium
 npx kernveil scan ./my-app deep --ai
 ```
 
-`--ai` (deep only) asks a model to triage the findings. It stays off unless
-`KERNVEIL_AI_URL`, `KERNVEIL_AI_KEY` and `KERNVEIL_AI_MODEL` are set (any
-OpenAI-compatible endpoint). Only the finding lines are sent - never your code.
+`--ai` (deep only) asks a configured model to review the deterministic findings
+as an advisory sidecar. It stays off unless `KERNVEIL_AI_URL`,
+`KERNVEIL_AI_KEY` and `KERNVEIL_AI_MODEL` are set. The endpoint uses the
+OpenAI-compatible `/chat/completions` API. Kernveil sends bounded finding
+metadata and masked scanner evidence in batches of up to 15 findings (at most
+three calls). It never reads or sends source excerpts from the CLI. Library
+callers can supply excerpts explicitly after obtaining consent.
+
+Known credential formats and credential-like values are redacted before a
+request and in returned text. Redaction is best effort; review the provider's
+data terms before sending security findings. The AI cannot alter the scanner's
+score, findings, or severity, and its response is rejected unless it matches
+the bundled strict review schema and per-finding checks. Results include
+coverage and skipped refs; they never claim complete security coverage.
+
+```sh
+KERNVEIL_AI_URL=https://api.provider.example/v1 \
+KERNVEIL_AI_KEY=your-key \
+KERNVEIL_AI_MODEL=your-model \
+npx kernveil scan ./my-app deep --ai
+```
+
+The 30 supplied model-evaluation fixtures can be checked without credentials:
+
+```sh
+cd node_modules/kernveil
+node evals/run-evals.mjs --offline
+```
+
+To evaluate an actual model, set the three variables above and run
+`node evals/run-evals.mjs --repeat 3`. Live scores measure that model's behavior;
+the offline check validates fixture integrity only.
 
 ### Suppressing findings
 

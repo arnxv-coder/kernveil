@@ -6,6 +6,7 @@
 */
 import fs from "node:fs";
 import { scan, codeScan, aiReview } from "../src/index.js";
+import { collectFindings } from "../src/aiReview.js";
 
 const HELP = `kernveil - curated website and codebase security checks
 
@@ -20,7 +21,7 @@ Codebase tiers:
 
 Options:
   --deep     add subdomain, redirect-chain and HTTP-method checks to a website scan
-  --ai       deep only: triage findings with the configured AI provider
+  --ai       deep only: review findings with the configured AI provider (advisory)
              (KERNVEIL_AI_URL, KERNVEIL_AI_KEY, KERNVEIL_AI_MODEL)
   --json     print the raw result as JSON
   --ci       exit with code 1 when any check fails
@@ -61,12 +62,43 @@ async function websiteScan(host, { depth, json, ci }) {
   if (ci && result.checks.some((c) => c.status === "fail")) process.exitCode = 1;
 }
 
+function printAiReview(review, report) {
+  console.log("");
+  console.log("AI review (advisory)");
+  if (!review.configured || review.error) {
+    console.log(review.error || "AI review is unavailable.");
+    return;
+  }
+  if (review.note) console.log(review.note);
+
+  const sources = new Map(collectFindings(report).map((finding) => [finding.ref, finding]));
+  for (const [index, batch] of review.batches.entries()) {
+    if (review.batches.length > 1) console.log(`Batch ${index + 1}/${review.batches.length}`);
+    if (batch.summary.headline) console.log(batch.summary.headline);
+    for (const priority of batch.summary.priorities) console.log(`  Priority: ${priority}`);
+    for (const item of batch.reviews) {
+      const source = sources.get(item.ref);
+      const location = source ? `${source.file}:${source.line}` : item.ref;
+      console.log(`  [${item.validation_status} / ${item.assessed_severity}] ${location}`);
+      if (item.explanation) console.log(`    ${item.explanation}`);
+      if (item.remediation.summary) console.log(`    Fix: ${item.remediation.summary}`);
+    }
+    for (const limitation of batch.summary.limitations) console.log(`  Limitation: ${limitation}`);
+  }
+  if (review.coverage) {
+    console.log(`Coverage: ${review.coverage.findings_reviewed}/${review.coverage.findings_received} findings reviewed; complete security coverage is not claimed.`);
+  }
+  for (const skipped of review.skipped || []) console.log(`  Not reviewed (${skipped.refs.length} finding(s)): ${skipped.reason}`);
+}
+
 async function codebaseScan(dir, tier, { json, ci, ai }) {
   const depth = tier === "deep" ? "deep" : tier === "premium" ? "premium" : "standard";
   const result = codeScan(dir, { depth });
 
+  const aiResult = ai && depth === "deep" ? await aiReview(result) : null;
+
   if (json) {
-    console.log(JSON.stringify(result, null, 2));
+    console.log(JSON.stringify(aiResult ? { ...result, aiReview: aiResult } : result, null, 2));
   } else {
     console.log(`kernveil - ${result.target} (codebase, ${result.depth}, ${result.filesScanned} files)`);
     console.log("");
@@ -82,12 +114,7 @@ async function codebaseScan(dir, tier, { json, ci, ai }) {
     console.log(`Score ${result.score}/100 (${result.grade}) - ${high} high, ${medium} medium, ${low} low`);
   }
 
-  if (ai && depth === "deep") {
-    const review = await aiReview(result);
-    console.log("");
-    console.log("AI review");
-    console.log(review.configured ? review.text || review.error : review.error);
-  }
+  if (aiResult && !json) printAiReview(aiResult, result);
 
   if (ci && result.totals.high > 0) process.exitCode = 1;
 }

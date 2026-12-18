@@ -408,6 +408,43 @@ body.demo-body {
   margin-left: 0.15rem;
 }
 
+.overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.2rem;
+  border-block: 1px solid var(--border-faint);
+}
+
+.overview-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.7rem 1rem 0.7rem 0;
+}
+
+.overview-metric + .overview-metric {
+  padding-left: 1rem;
+  border-left: 1px solid var(--border-faint);
+}
+
+.overview-metric-value {
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.overview-metric-label {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
 .overview-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -495,17 +532,46 @@ body.demo-body {
   transform: rotate(-90deg);
 }
 
-.remed-ring {
-  position: relative;
-  width: 128px;
-  height: 128px;
-  margin-inline: auto;
+.remed-progress {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.2rem 0 0.9rem;
 }
 
-.remed-ring svg {
+.remed-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.remed-progress-percent {
+  flex: none;
+  color: var(--accent-bright);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.remed-progress-bar {
+  display: block;
   width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
+  height: 8px;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: var(--inset);
+}
+
+.remed-progress-bar::-webkit-progress-bar {
+  background: var(--inset);
+}
+
+.remed-progress-bar::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.remed-progress-bar::-moz-progress-bar {
+  background: var(--accent);
 }
 
 .remed-rows {
@@ -2029,6 +2095,46 @@ body.demo-body {
   .overview-grid {
     grid-template-columns: 1fr;
   }
+  .queue-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "priority title status"
+      "severity asset source";
+    align-items: center;
+    gap: 0.55rem 0.7rem;
+    padding: 0.8rem 0.85rem;
+  }
+  .queue-item > .prio-chip {
+    grid-area: priority;
+    justify-self: start;
+  }
+  .queue-item > .queue-main {
+    grid-area: title;
+  }
+  .queue-main .cell-sub {
+    white-space: normal;
+  }
+  .queue-title {
+    overflow-wrap: anywhere;
+  }
+  .queue-item > .queue-asset {
+    grid-area: asset;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .queue-item > .queue-severity {
+    grid-area: severity;
+  }
+  .queue-item > .queue-src {
+    grid-area: source;
+    justify-self: start;
+  }
+  .queue-item > .status-badge {
+    grid-area: status;
+    justify-self: end;
+    white-space: nowrap;
+  }
   .next-card {
     grid-template-columns: 1fr;
   }
@@ -2070,6 +2176,20 @@ body.demo-body {
   }
   .kpi-val {
     font-size: 1.4rem;
+  }
+  .overview-metric {
+    gap: 0.25rem;
+    padding: 0.65rem 0.45rem 0.65rem 0;
+  }
+  .overview-metric + .overview-metric {
+    padding-left: 0.55rem;
+  }
+  .overview-metric-value {
+    font-size: 1.1rem;
+  }
+  .overview-metric-label {
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -3737,7 +3857,49 @@ body.demo-body {
     grid-template-columns: 1fr;
   }
   .ra-row {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "kind action"
+      "main main"
+      "asset severity"
+      "source status";
+    align-items: start;
+    gap: 0.55rem 0.75rem;
+  }
+  .ra-row-kind {
+    grid-area: kind;
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .ra-row-main {
+    grid-area: main;
+    width: 100%;
+  }
+  .ra-row-sub {
+    overflow-wrap: anywhere;
+  }
+  .ra-row > .queue-asset {
+    grid-area: asset;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ra-row > .sev {
+    grid-area: severity;
+    justify-self: end;
+  }
+  .ra-row > .queue-src {
+    grid-area: source;
+  }
+  .ra-row > .status-badge {
+    grid-area: status;
+    justify-self: end;
+  }
+  .ra-row-action {
+    grid-area: action;
+    justify-self: end;
   }
 }
 

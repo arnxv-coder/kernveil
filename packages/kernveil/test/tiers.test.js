@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { codeScan, aiReview } from "../src/index.js";
-import { aiConfigured } from "../src/aiReview.js";
+import { aiConfigured, buildBatches, collectFindings, loadSystemPrompt, redact, validateReview } from "../src/aiReview.js";
 
 function tmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "kernveil-"));
@@ -159,34 +159,167 @@ test(".kernveilignore excludes files and reports how many", () => {
   assert.equal(report.filesScanned, 2); // app.js + .kernveilignore
 });
 
-test("aiReview is off without configuration and never throws", async () => {
+function validReview(batch, overrides = {}) {
+  const review = {
+    schema_version: "kernveil.ai_review.v1",
+    request_id: batch.payload.request_id,
+    mode: batch.mode,
+    reviews: batch.refs.map((ref) => {
+      const finding = batch.payload.findings.find((item) => item.ref === ref);
+      return {
+        ref,
+        validation_status: "potential",
+        validation_basis: "The supplied scanner message identifies a possible issue, but this call has limited context.",
+        confidence: { level: "medium", reason: "Based on the scanner output only." },
+        assessed_severity: finding.scanner_severity || "not_assessed",
+        severity_vs_scanner: finding.scanner_severity ? "agrees" : "not_assessed",
+        severity_rationale: "The available input does not establish greater impact.",
+        exploit_evidence: "none",
+        explanation: "The scanner reported a possible issue; verify it in context.",
+        impact: "Impact depends on the surrounding application context.",
+        remediation: { summary: "Review the affected code path.", steps: [], code_example: null, side_effects: null },
+        verification: [],
+        needs_evidence: [],
+        related_refs: [],
+        cwe: [],
+        owasp: null,
+      };
+    }),
+    groups: [],
+    additional_observations: [],
+    summary: { headline: "Potential findings need contextual review.", priorities: [], residual_risk: "This response covers only supplied findings.", limitations: [], input_anomalies: [] },
+    coverage: { findings_received: batch.refs.length, findings_reviewed: batch.refs.length, not_reviewed_refs: [], claims_complete_security_coverage: false },
+    ...overrides,
+  };
+  return review;
+}
+
+test("AI review stays off unless all provider settings are present", async () => {
   assert.equal(aiConfigured({}), false);
-  const res = await aiReview({ checks: [] }, { env: {} });
-  assert.equal(res.configured, false);
-  assert.match(res.error, /KERNVEIL_AI_URL/);
+  assert.equal(aiConfigured({ KERNVEIL_AI_URL: "url", KERNVEIL_AI_KEY: "key" }), false);
+  const result = await aiReview({ checks: [] }, { env: {} });
+  assert.equal(result.configured, false);
+  assert.match(result.error, /KERNVEIL_AI_URL/);
 });
 
-test("aiReview sends only finding lines and returns the model text", async () => {
+test("AI review schema requires every field and rejects unknown properties", () => {
+  const report = { checks: [{ id: "secrets-in-files", findings: [{ rule: "secrets-in-files", severity: "high", file: ".env", line: 1, message: "Secret file", evidence: "[masked]" }] }] };
+  const [batch] = buildBatches(report);
+  const valid = validReview(batch);
+  assert.equal(validateReview(valid, batch).ok, true);
+  const missing = structuredClone(valid);
+  delete missing.reviews[0].impact;
+  assert.equal(validateReview(missing, batch).ok, false);
+  const extra = structuredClone(valid);
+  extra.unexpected = true;
+  assert.equal(validateReview(extra, batch).ok, false);
+  assert.match(loadSystemPrompt(), /Required output JSON Schema/);
+  assert.match(loadSystemPrompt(), /claims_complete_security_coverage/);
+});
+
+test("AI review sends bounded structured findings with credential redaction", async () => {
+  const secret = "AKIAABCDEFGHIJKLMNOP";
   const calls = [];
   const fetchImpl = async (url, init) => {
-    calls.push({ url, body: JSON.parse(init.body) });
-    return { ok: true, json: async () => ({ choices: [{ message: { content: " Looks fine. " } }] }) };
+    const body = JSON.parse(init.body);
+    calls.push({ url, body });
+    const user = body.messages[1].content;
+    const dataText = user.slice(user.indexOf("\n") + 1, user.lastIndexOf("\n"));
+    const payload = JSON.parse(dataText);
+    const batch = { refs: payload.findings.map((finding) => finding.ref), mode: payload.mode, payload };
+    const answer = validReview(batch);
+    answer.reviews[0].explanation = `Potential token ${secret} was identified.`;
+    return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(answer) } }] }) };
   };
-  const env = { KERNVEIL_AI_URL: "https://ai.example/v1/", KERNVEIL_AI_KEY: "k", KERNVEIL_AI_MODEL: "m" };
+  const env = { KERNVEIL_AI_URL: "https://ai.example/v1/chat/completions/", KERNVEIL_AI_KEY: "test-key", KERNVEIL_AI_MODEL: "test-model" };
   const report = {
-    checks: [{ title: "Dangerous code patterns", findings: [{ file: "a.js", line: 3, message: "eval() executes arbitrary strings", evidence: "use a parser" }] }],
+    checks: [{ id: "secrets-in-files", findings: [{ rule: "secrets-in-files", severity: "high", file: "a.js", line: 3, message: `AWS key ${secret} committed`, evidence: secret }] }],
   };
-  const res = await aiReview(report, { env, fetchImpl });
-  assert.equal(res.text, "Looks fine.");
+  const result = await aiReview(report, { env, fetchImpl });
+  assert.equal(result.configured, true);
+  assert.equal(result.coverage.findings_reviewed, 1);
   assert.equal(calls[0].url, "https://ai.example/v1/chat/completions");
-  assert.match(calls[0].body.messages[0].content, /a\.js:3/);
-  assert.equal(calls[0].body.model, "m");
+  assert.equal(calls[0].body.model, "test-model");
+  assert.doesNotMatch(calls[0].body.messages[1].content, new RegExp(secret));
+  assert.match(calls[0].body.messages[1].content, /\[masked value\]/);
+  assert.doesNotMatch(result.batches[0].reviews[0].explanation, new RegExp(secret));
 });
 
-test("aiReview reports provider errors without throwing", async () => {
-  const env = { KERNVEIL_AI_URL: "https://ai.example/v1", KERNVEIL_AI_KEY: "k", KERNVEIL_AI_MODEL: "m" };
-  const report = { checks: [{ title: "x", findings: [{ file: "a", line: 1, message: "m", evidence: "e" }] }] };
-  const res = await aiReview(report, { env, fetchImpl: async () => ({ ok: false, status: 429 }) });
-  assert.equal(res.configured, true);
-  assert.match(res.error, /429/);
+test("code excerpts are excluded unless explicitly supplied and preserve line breaks", () => {
+  const report = { checks: [{ id: "code-patterns", findings: [{ rule: "code-patterns", severity: "high", file: "a.js", line: 2, message: "SQL query", evidence: "Review the query." }] }] };
+  const defaultBatch = buildBatches(report)[0];
+  assert.equal(defaultBatch.mode, "findings_only");
+  assert.doesNotMatch(defaultBatch.user, /SELECT/);
+  const excerptMap = new Map([[defaultBatch.refs[0], { start_line: 1, text: "const query =\n  buildQuery(input);" }]]);
+  const [withExcerpt] = buildBatches(report, { excerpts: excerptMap });
+  assert.equal(withExcerpt.mode, "findings_with_excerpts");
+  assert.match(withExcerpt.user, /const query =\\n {2}buildQuery/);
+});
+
+test("excerpt observations must quote the same file and line", () => {
+  const text = "const query = `SELECT * FROM users WHERE id = ${req.params.id}`;\nawait db.query(query);";
+  const report = { checks: [{ id: "code-patterns", findings: [{ rule: "code-patterns", severity: "high", file: "src/db.js", line: 1, message: "Possible unsafe query", evidence: "Review the query." }] }] };
+  const preliminary = buildBatches(report)[0];
+  const [batch] = buildBatches(report, { excerpts: new Map([[preliminary.refs[0], { start_line: 1, text }]]) });
+  const answer = validReview(batch);
+  answer.reviews[0].validation_status = "confirmed";
+  answer.additional_observations.push({
+    file: "src/db.js", line: 1,
+    quote: "const query = `SELECT * FROM users WHERE id = ${req.params.id}`;",
+    title: "SQL query uses request input",
+    validation_status: "potential", assessed_severity: "high",
+    explanation: "The quoted query includes request input; verify parameterization at the database call.",
+    needs_evidence: [], cwe: ["CWE-89"],
+  });
+  assert.equal(validateReview(answer, batch).ok, true);
+  answer.additional_observations[0].quote = "unrelated code";
+  assert.equal(validateReview(answer, batch).ok, false);
+});
+
+test("duplicate findings get distinct stable refs and provider failures degrade safely", async () => {
+  const finding = { rule: "env-files", severity: "high", file: ".env", line: 1, message: "Environment file found", evidence: ".env" };
+  const report = { checks: [{ id: "env-files", findings: [finding, { ...finding }] }] };
+  const refs = collectFindings(report).map((item) => item.ref);
+  assert.equal(new Set(refs).size, 2);
+  const env = { KERNVEIL_AI_URL: "https://ai.example/v1", KERNVEIL_AI_KEY: "test", KERNVEIL_AI_MODEL: "model" };
+  const result = await aiReview(report, { env, fetchImpl: async () => ({ ok: false, status: 429 }) });
+  assert.equal(result.configured, true);
+  assert.equal(result.batches.length, 0);
+  assert.equal(result.coverage.findings_reviewed, 0);
+  assert.equal(result.skipped.length, 1);
+  assert.equal(result.coverage.not_reviewed_refs.length, 2);
+});
+
+test("AI review caps requests at three ranked batches and reports omitted refs", async () => {
+  const findings = Array.from({ length: 50 }, (_, index) => ({
+    rule: "code-patterns", severity: index === 49 ? "high" : "low", file: `src/${index}.js`, line: 1,
+    message: `Finding ${index}`, evidence: "Review the surrounding code.",
+  }));
+  const report = { checks: [{ id: "code-patterns", findings }] };
+  const batches = buildBatches(report);
+  assert.equal(batches.length, 3);
+  assert.ok(batches.every((batch) => batch.refs.length <= 15));
+  assert.equal(batches[0].payload.findings[0].scanner_severity, "high");
+
+  const fetchImpl = async (_url, init) => {
+    const content = JSON.parse(init.body).messages[1].content;
+    const payload = JSON.parse(content.slice(content.indexOf("\n") + 1, content.lastIndexOf("\n")));
+    const batch = { refs: payload.findings.map((finding) => finding.ref), mode: payload.mode, payload };
+    const answer = validReview(batch);
+    answer.summary.limitations.push("This response covers one batch; some findings were omitted by the review cap.");
+    return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(answer) } }] }) };
+  };
+  const result = await aiReview(report, {
+    env: { KERNVEIL_AI_URL: "https://ai.example/v1", KERNVEIL_AI_KEY: "test", KERNVEIL_AI_MODEL: "model" },
+    fetchImpl,
+  });
+  assert.equal(result.batches.length, 3);
+  assert.equal(result.coverage.findings_reviewed, 45);
+  assert.equal(result.coverage.omitted_by_cap, 5);
+  assert.equal(result.coverage.not_reviewed_refs.length, 5);
+});
+
+test("secret redaction covers private tokens and URL credentials", () => {
+  assert.doesNotMatch(redact("Authorization: Bearer abcdefghijklmnopqrstuvwxyz"), /abcdefghijklmnopqrstuvwxyz/);
+  assert.doesNotMatch(redact("https://user:password@example.test/?api_key=secret123456"), /secret123456/);
 });

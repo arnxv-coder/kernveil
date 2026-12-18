@@ -38,6 +38,33 @@ export interface ScanOptions {
   depth?: "standard" | "deep";
 }
 
+export interface AiReviewOptions {
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+  systemPrompt?: string;
+  /**
+   * Optional code excerpts keyed by finding ref. Excerpts are sent to the model,
+   * so callers should pass them only after explicit user consent.
+   */
+  excerpts?: Map<string, { start_line: number; text: string }> | Record<string, { start_line: number; text: string }>;
+}
+
+export interface AiReviewResult {
+  configured: boolean;
+  error?: string;
+  note?: string;
+  batches?: Array<Record<string, unknown>>;
+  skipped?: Array<{ refs: string[]; reason: string }>;
+  coverage?: {
+    findings_received: number;
+    findings_reviewed: number;
+    not_reviewed_refs: string[];
+    claims_complete_security_coverage: false;
+    omitted_by_cap?: number;
+    omitted_by_cap_refs?: string[];
+  };
+}
+
 export interface CheckInfo {
   id: string;
   title: string;
@@ -67,5 +94,7 @@ export declare function normalizeHost(input: unknown): string;
 export declare function isBlockedAddress(ip: string): boolean;
 export declare function parseAllowHeader(value: unknown): string[];
 export declare function readCapped(res: Response, maxBytes?: number): Promise<string>;
+/** Optional AI summary of deterministic deep codebase findings. Scanner output is never changed. */
+export declare function aiReview(report: Record<string, unknown>, options?: AiReviewOptions): Promise<AiReviewResult>;
 
 export default scan;

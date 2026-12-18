@@ -41,11 +41,16 @@
   "files": [
     "src",
     "bin",
+    "schemas",
+    "prompts",
+    "evals",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test",
-    "prepack": "node --test"
+    "prepack": "node --test",
+    "ai:evals": "node evals/run-evals.mjs",
+    "ai:evals:offline": "node evals/run-evals.mjs --offline"
   }
 }

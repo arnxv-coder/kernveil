@@ -380,6 +380,8 @@ export default function DemoOverview() {
     for (const f of allFindings) c[normalizeStatus(f.status)] += 1;
     return c;
   }, [allFindings]);
+  const resolvedPercent = o.total ? Math.round((o.resolved / o.total) * 100) : 0;
+  const severityMax = Math.max(o.critical, o.high, o.medium, o.low, 1);
 
   const overdue = useMemo(
     () =>
@@ -443,29 +445,22 @@ export default function DemoOverview() {
         </div>
       ) : (
         <>
-          <div className="kpi-grid" data-reveal-group>
-            <div className="kpi" style={{ "--kpi-c": "var(--accent)" }}>
-              <span className="kpi-val" data-count={o.risk}>0</span>
-              <span className="kpi-label">Risk score <span className="kpi-delta">▼ 6 this month</span></span>
+          <div className="overview-metrics" role="group" aria-label="Workspace summary">
+            <div className="overview-metric">
+              <span className="overview-metric-value" data-count={o.critical + o.high}>0</span>
+              <span className="overview-metric-label">Critical + high</span>
             </div>
-            <div className="kpi" style={{ "--kpi-c": "var(--red)" }}>
-              <span className="kpi-val" data-count={o.critical + o.high}>0</span>
-              <span className="kpi-label">
-                <span className="sev sev-critical">Critical + High</span>
-                <span className="kpi-sub">{o.critical} critical · {o.high} high</span>
-              </span>
+            <div className="overview-metric">
+              <span className="overview-metric-value" data-count={o.open}>0</span>
+              <span className="overview-metric-label">Open findings</span>
             </div>
-            <div className="kpi" style={{ "--kpi-c": "var(--orange)" }}>
-              <span className="kpi-val" data-count={o.open}>0</span>
-              <span className="kpi-label"><span className="sev sev-orange">Open findings</span></span>
-            </div>
-            <div className="kpi" style={{ "--kpi-c": "var(--cyan)" }}>
-              <span className="kpi-val" data-count={o.assets}>0</span>
-              <span className="kpi-label">Affected assets</span>
+            <div className="overview-metric">
+              <span className="overview-metric-value" data-count={o.assets}>0</span>
+              <span className="overview-metric-label">Affected assets</span>
             </div>
           </div>
 
-          <div className="overview-grid" data-reveal-group>
+          <div className="overview-grid">
             <section className="panel risk-panel">
               <span className="panel-label">Risk score</span>
               <div className="risk-score-row">
@@ -516,26 +511,27 @@ export default function DemoOverview() {
             <section className="panel severity-panel">
               <span className="panel-label">Findings by severity</span>
               <div className="severity-bars">
-                <div className="sev-row"><span className="sev sev-critical">Critical</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h="28" data-c="var(--red)"></span></span><span className="mono sev-count" data-count={o.critical}>0</span></div>
-                <div className="sev-row"><span className="sev sev-high">High</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h="56" data-c="var(--orange)"></span></span><span className="mono sev-count" data-count={o.high}>0</span></div>
-                <div className="sev-row"><span className="sev sev-medium">Medium</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h="30" data-c="var(--amber)"></span></span><span className="mono sev-count" data-count={o.medium}>0</span></div>
-                <div className="sev-row"><span className="sev sev-low">Low</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h="22" data-c="var(--slate)"></span></span><span className="mono sev-count" data-count={o.low}>0</span></div>
+                <div className="sev-row"><span className="sev sev-critical">Critical</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h={Math.round((o.critical / severityMax) * 100)} data-c="var(--red)"></span></span><span className="mono sev-count" data-count={o.critical}>0</span></div>
+                <div className="sev-row"><span className="sev sev-high">High</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h={Math.round((o.high / severityMax) * 100)} data-c="var(--orange)"></span></span><span className="mono sev-count" data-count={o.high}>0</span></div>
+                <div className="sev-row"><span className="sev sev-medium">Medium</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h={Math.round((o.medium / severityMax) * 100)} data-c="var(--amber)"></span></span><span className="mono sev-count" data-count={o.medium}>0</span></div>
+                <div className="sev-row"><span className="sev sev-low">Low</span><span className="sev-bar-track"><span className="sev-bar dash-sev" data-h={Math.round((o.low / severityMax) * 100)} data-c="var(--slate)"></span></span><span className="mono sev-count" data-count={o.low}>0</span></div>
               </div>
             </section>
 
             <section className="panel remed-panel">
               <span className="panel-label">Remediation progress</span>
-              <div className="remed-ring">
-                <svg viewBox="0 0 120 120" aria-hidden="true">
-                  <circle className="gauge-track" cx="60" cy="60" r="50" pathLength="100" />
-                  <circle className="gauge-value dash-remed" cx="60" cy="60" r="50" pathLength="100" stroke="var(--accent)" data-offset={100 - o.resolved} />
-                </svg>
-                <span className="gauge-center">
-                  <span className="gauge-num mono" data-count={o.resolved}>0</span>
-                  <span className="gauge-label">resolved</span>
-                </span>
+              <div className="remed-progress">
+                <div className="remed-progress-head">
+                  <span className="remed-note">{o.resolved} of {o.total} findings resolved</span>
+                  <span className="remed-progress-percent mono">{resolvedPercent}%</span>
+                </div>
+                <progress
+                  className="remed-progress-bar"
+                  max={Math.max(o.total, 1)}
+                  value={o.resolved}
+                  aria-label="Remediation progress"
+                />
               </div>
-              <p className="remed-note mono">{o.resolved} of {o.total} findings resolved</p>
               <div className="remed-rows">
                 <div className="remed-row"><span className="remed-dot" style={{ background: "var(--red)" }}></span><span>Proposed</span><b className="mono">{statusCounts.open}</b></div>
                 <div className="remed-row"><span className="remed-dot" style={{ background: "var(--amber)" }}></span><span>Awaiting approval</span><b className="mono">{statusCounts["awaiting-approval"]}</b></div>
@@ -701,7 +697,7 @@ export default function DemoOverview() {
                         {topFlag && <span className="queue-top-flag">Top priority</span>}
                       </span>
                       <span className="queue-asset">{assetName(f.asset)}</span>
-                      <span>{severityPill(f.severity)}</span>
+                      <span className="queue-severity">{severityPill(f.severity)}</span>
                       <span className="queue-src">
                         <span className="qdot" style={{ background: meta.dot }}></span>
                         {meta.label}

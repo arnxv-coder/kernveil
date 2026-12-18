@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { BrandMark } from "../components/Icons.jsx";
 import { getRef } from "../lib/attribution.js";
 
@@ -88,6 +88,8 @@ const ChecksList = memo(function ChecksList({ checks }) {
 });
 
 export default function ScanPage() {
+  const location = useLocation();
+  const requestedDomain = new URLSearchParams(location.search).get("domain")?.trim() || "";
   const [host, setHost] = useState("");
   const [email, setEmail] = useState("");
   // Honeypot field: hidden from people, so a filled value means a bot.
@@ -114,6 +116,7 @@ export default function ScanPage() {
   const inFlight = useRef(false);
   const codeInFlight = useRef(false);
   const runSeq = useRef(0);
+  const startedDomain = useRef("");
 
   useEffect(() => {
     const el = resultRef.current;
@@ -129,9 +132,9 @@ export default function ScanPage() {
     );
   }, [preview, report]);
 
-  const runScan = useCallback(async (withEmail) => {
+  const runScan = useCallback(async (withEmail, requestedHost) => {
     if (inFlight.current) return;
-    const value = host.trim();
+    const value = (requestedHost ?? host).trim();
     if (!value) {
       setError("Enter a domain to scan.");
       return;
@@ -184,6 +187,13 @@ export default function ScanPage() {
       setUnlocking(false);
     }
   }, [host, email, code, trap, depth]);
+
+  useEffect(() => {
+    if (!requestedDomain || startedDomain.current === requestedDomain) return;
+    startedDomain.current = requestedDomain;
+    setHost(requestedDomain);
+    runScan(false, requestedDomain);
+  }, [requestedDomain, runScan]);
 
   const onSubmit = (e) => {
     e.preventDefault();
