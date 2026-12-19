@@ -124,9 +124,8 @@ npx kernveil scan ./my-app deep --ai
 ```
 
 `--ai` (deep only) asks a configured model to review the deterministic findings
-as an advisory sidecar. It stays off unless `KERNVEIL_AI_URL`,
-`KERNVEIL_AI_KEY` and `KERNVEIL_AI_MODEL` are set. The endpoint uses the
-OpenAI-compatible `/chat/completions` API. Kernveil sends bounded finding
+as an advisory sidecar. It stays off unless a provider and its credentials are
+set. The endpoint uses the OpenAI-compatible `/chat/completions` API. Kernveil sends bounded finding
 metadata and masked scanner evidence in batches of up to 15 findings (at most
 three calls). It never reads or sends source excerpts from the CLI. Library
 callers can supply excerpts explicitly after obtaining consent.
@@ -145,6 +144,26 @@ KERNVEIL_AI_MODEL=your-model \
 npx kernveil scan ./my-app deep --ai
 ```
 
+For Cloudflare Workers AI, set `KERNVEIL_AI_PROVIDER=cloudflare`,
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The default model is
+`@cf/openai/gpt-oss-20b`, a reasoning model with lower token costs than the 70B
+option; override it with
+`KERNVEIL_AI_MODEL` if needed. Create a Cloudflare API token with the
+**Account > Workers AI > Read** permission. On Windows PowerShell:
+
+```powershell
+$env:KERNVEIL_AI_PROVIDER = "cloudflare"
+$env:CLOUDFLARE_ACCOUNT_ID = "your-32-character-account-id"
+$env:CLOUDFLARE_API_TOKEN = "your-api-token"
+node packages/kernveil/bin/cli.js scan . deep --ai
+```
+
+The default model does not use Cloudflare JSON mode, so the system prompt
+specifies the review schema and Kernveil validates every response locally.
+Workers AI's free allowance
+is shared across models and measured in Neurons per day, so actual scan volume
+depends on input and output size.
+
 The 30 supplied model-evaluation fixtures can be checked without credentials:
 
 ```sh
@@ -152,7 +171,7 @@ cd node_modules/kernveil
 node evals/run-evals.mjs --offline
 ```
 
-To evaluate an actual model, set the three variables above and run
+To evaluate an actual model, set its provider variables and run
 `node evals/run-evals.mjs --repeat 3`. Live scores measure that model's behavior;
 the offline check validates fixture integrity only.
 

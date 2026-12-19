@@ -5,6 +5,7 @@ import fs from "node:fs";
 
 export const MAX_FINDINGS_PER_CALL = 15;
 export const MAX_CALLS = 3;
+export const DEFAULT_CLOUDFLARE_MODEL = "@cf/openai/gpt-oss-20b";
 const MAX_RESPONSE_CHARS = 100_000;
 const SEVERITY = ["critical", "high", "medium", "low", "info", "not_assessed"];
 const EXCERPT_REQUIRED_RULES = new Set(["code-patterns", "entropy-sweep", "generic-credentials"]);
@@ -17,6 +18,14 @@ const SYSTEM_PROMPT = [
   "Required output JSON Schema:",
   JSON.stringify(SCHEMA, null, 2),
 ].join("\n\n");
+const CLOUDFLARE_JSON_MODELS = new Set([
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/meta/llama-3-8b-instruct",
+  "@cf/meta/llama-3.1-8b-instruct",
+  "@hf/nousresearch/hermes-2-pro-mistral-7b",
+  "@hf/thebloke/deepseek-coder-6.7b-instruct-awq",
+  "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+]);
 
 const SECRET_PATTERNS = [
   /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/gi,
@@ -291,7 +300,30 @@ export function loadSystemPrompt() {
 }
 
 export function aiConfigured(env = process.env) {
+  if (String(env.KERNVEIL_AI_PROVIDER || "").toLowerCase() === "cloudflare") {
+    return /^[a-f0-9]{32}$/i.test(String(env.CLOUDFLARE_ACCOUNT_ID || "").trim())
+      && typeof env.CLOUDFLARE_API_TOKEN === "string" && env.CLOUDFLARE_API_TOKEN.trim().length > 0;
+  }
   return [env.KERNVEIL_AI_URL, env.KERNVEIL_AI_KEY, env.KERNVEIL_AI_MODEL].every((value) => typeof value === "string" && value.trim().length > 0);
+}
+
+export function getAiProviderConfig(env = process.env) {
+  if (!aiConfigured(env)) return null;
+  if (String(env.KERNVEIL_AI_PROVIDER || "").toLowerCase() === "cloudflare") {
+    const model = String(env.KERNVEIL_AI_MODEL || DEFAULT_CLOUDFLARE_MODEL).trim();
+    return {
+      endpoint: `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID.trim()}/ai/v1/chat/completions`,
+      key: env.CLOUDFLARE_API_TOKEN.trim(),
+      model,
+      jsonMode: CLOUDFLARE_JSON_MODELS.has(model),
+    };
+  }
+  return {
+    endpoint: endpointFor(env.KERNVEIL_AI_URL.trim()),
+    key: env.KERNVEIL_AI_KEY.trim(),
+    model: env.KERNVEIL_AI_MODEL.trim(),
+    jsonMode: false,
+  };
 }
 
 function endpointFor(baseUrl) {
@@ -304,7 +336,8 @@ function endpointFor(baseUrl) {
  */
 export async function aiReview(report, options = {}) {
   const env = options.env || process.env;
-  if (!aiConfigured(env)) return { configured: false, error: "AI review is off. Set KERNVEIL_AI_URL, KERNVEIL_AI_KEY and KERNVEIL_AI_MODEL to enable it." };
+  if (!aiConfigured(env)) return { configured: false, error: "AI review is off. Configure a provider and its credentials to enable it." };
+  const provider = getAiProviderConfig(env);
 
   const findings = collectFindings(report);
   const batches = buildBatches(report, options);
@@ -329,15 +362,17 @@ export async function aiReview(report, options = {}) {
         const userContent = attempt === 0 || !lastReason.startsWith("schema:")
           ? batch.user
           : `${batch.user}\n\nYour prior response failed local validation (${lastReason.slice(7)}). Return corrected JSON only.`;
-        const response = await fetchImpl(endpointFor(env.KERNVEIL_AI_URL), {
+        const requestBody = {
+          model: provider.model,
+          temperature: 0,
+          max_tokens: 4000,
+          messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userContent }],
+        };
+        if (provider.jsonMode) requestBody.response_format = { type: "json_schema", json_schema: SCHEMA };
+        const response = await fetchImpl(provider.endpoint, {
           method: "POST",
-          headers: { "content-type": "application/json", authorization: `Bearer ${env.KERNVEIL_AI_KEY}` },
-          body: JSON.stringify({
-            model: env.KERNVEIL_AI_MODEL,
-            temperature: 0,
-            max_tokens: 4000,
-            messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userContent }],
-          }),
+          headers: { "content-type": "application/json", authorization: `Bearer ${provider.key}` },
+          body: JSON.stringify(requestBody),
           signal: AbortSignal.timeout(60_000),
         });
         if (!response.ok) {

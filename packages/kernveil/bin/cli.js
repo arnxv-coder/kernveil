@@ -22,7 +22,7 @@ Codebase tiers:
 Options:
   --deep     add subdomain, redirect-chain and HTTP-method checks to a website scan
   --ai       deep only: review findings with the configured AI provider (advisory)
-             (KERNVEIL_AI_URL, KERNVEIL_AI_KEY, KERNVEIL_AI_MODEL)
+             (OpenAI-compatible vars or Cloudflare Workers AI credentials)
   --json     print the raw result as JSON
   --ci       exit with code 1 when any check fails
   --help     show this help

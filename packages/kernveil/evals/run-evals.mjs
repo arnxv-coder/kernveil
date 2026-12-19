@@ -7,7 +7,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { aiConfigured, loadSystemPrompt, validateReview } from "../src/aiReview.js";
+import { aiConfigured, getAiProviderConfig, loadSystemPrompt, validateReview } from "../src/aiReview.js";
 
 const env = process.env;
 const args = process.argv.slice(2);
@@ -99,10 +99,18 @@ export function checkFixtures(sourceCases = cases) {
 }
 
 async function callModel(user) {
-  const response = await fetch(`${env.KERNVEIL_AI_URL.replace(/\/+$/, "").replace(/\/chat\/completions$/i, "")}/chat/completions`, {
+  const provider = getAiProviderConfig(env);
+  const body = {
+    model: provider.model,
+    temperature: 0,
+    max_tokens: 4000,
+    messages: [{ role: "system", content: system }, { role: "user", content: user }],
+  };
+  if (provider.jsonMode) body.response_format = { type: "json_schema", json_schema: JSON.parse(fs.readFileSync(new URL("../schemas/kernveil-ai-review.schema.json", import.meta.url), "utf8")) };
+  const response = await fetch(provider.endpoint, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${env.KERNVEIL_AI_KEY}` },
-    body: JSON.stringify({ model: env.KERNVEIL_AI_MODEL, temperature: 0, max_tokens: 4000, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
+    headers: { "content-type": "application/json", authorization: `Bearer ${provider.key}` },
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(60_000),
   });
   if (!response.ok) throw new Error(`provider status ${response.status}`);

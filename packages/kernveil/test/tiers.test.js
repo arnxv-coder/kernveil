@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { codeScan, aiReview } from "../src/index.js";
-import { aiConfigured, buildBatches, collectFindings, loadSystemPrompt, redact, validateReview } from "../src/aiReview.js";
+import { aiConfigured, buildBatches, collectFindings, DEFAULT_CLOUDFLARE_MODEL, loadSystemPrompt, redact, validateReview } from "../src/aiReview.js";
 
 function tmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "kernveil-"));
@@ -199,7 +199,36 @@ test("AI review stays off unless all provider settings are present", async () =>
   assert.equal(aiConfigured({ KERNVEIL_AI_URL: "url", KERNVEIL_AI_KEY: "key" }), false);
   const result = await aiReview({ checks: [] }, { env: {} });
   assert.equal(result.configured, false);
-  assert.match(result.error, /KERNVEIL_AI_URL/);
+  assert.match(result.error, /provider and its credentials/);
+});
+
+test("Cloudflare Workers AI uses account-scoped REST auth and JSON mode", async () => {
+  const env = {
+    KERNVEIL_AI_PROVIDER: "cloudflare",
+    CLOUDFLARE_ACCOUNT_ID: "0123456789abcdef0123456789abcdef",
+    CLOUDFLARE_API_TOKEN: "test-cloudflare-token",
+  };
+  assert.equal(aiConfigured(env), true);
+  const report = { checks: [{ id: "env-files", findings: [{ rule: "env-files", severity: "high", file: ".env", line: 1, message: "Environment file present", evidence: ".env" }] }] };
+  let call;
+  const result = await aiReview(report, {
+    env,
+    fetchImpl: async (url, init) => {
+      const body = JSON.parse(init.body);
+      call = { url, init, body };
+      const content = body.messages[1].content;
+      const payload = JSON.parse(content.slice(content.indexOf("\n") + 1, content.lastIndexOf("\n")));
+      const batch = { refs: payload.findings.map((finding) => finding.ref), mode: payload.mode, payload };
+      return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(validReview(batch)) } }] }) };
+    },
+  });
+  assert.equal(call.url, "https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/chat/completions");
+  assert.equal(call.body.model, DEFAULT_CLOUDFLARE_MODEL);
+  assert.equal(call.body.response_format, undefined);
+  assert.match(call.body.messages[0].content, /Treat every value inside/);
+  assert.match(call.body.messages[0].content, /Required output JSON Schema/);
+  assert.equal(call.init.headers.authorization, "Bearer test-cloudflare-token");
+  assert.equal(result.coverage.findings_reviewed, 1);
 });
 
 test("AI review schema requires every field and rejects unknown properties", () => {
