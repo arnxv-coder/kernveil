@@ -4,7 +4,7 @@ Curated website security checks as a dependency-free Node package. One call
 interrogates a live domain and returns a graded report:
 
 - **HTTPS enforcement** - cleartext upgrade and HSTS
-- **TLS certificate** - validity and expiry, from public certificate logs
+- **TLS certificate** - live chain validation; the serverless runtime does not expose the served certificate's exact expiry
 - **Security headers** - CSP, clickjacking, MIME sniffing, referrer policy
 - **SPF, DKIM, DMARC** - email authentication from live DNS
 - **DNSSEC and CAA**
@@ -13,8 +13,13 @@ interrogates a live domain and returns a graded report:
 - **Exposed sensitive files** - `.env`, `.git/config`, backups and friends, with
   catch-all detection so SPAs are not wrongly reported
 
-`--deep` adds **HTTP methods & stack disclosure**, the **redirect chain**, and
-**subdomain exposure**.
+The website API and package support three depths:
+
+- `standard` runs the core checks.
+- `premium` adds CORS preflight, homepage cookie-attribute and CSP-quality checks,
+  plus extra exposed-file paths.
+- `deep` includes Premium and adds scoped redirect, HTTP-method and subdomain checks.
+  Redirects outside the submitted hostname are recorded but not followed.
 
 A check that could not be completed reports `unknown` and says why. Nothing is
 guessed.
@@ -29,6 +34,7 @@ Or run the CLI without installing:
 
 ```sh
 npx kernveil example.com
+npx kernveil example.com --premium
 npx kernveil example.com --deep
 ```
 
@@ -55,12 +61,12 @@ The result shape:
 }
 ```
 
-`CHECKS` lists the curated set: `{ id, title, tier: "standard" | "deep" }`.
+`CHECKS` lists the curated set: `{ id, title, tier: "standard" | "premium" | "deep" }`.
 
 ## CLI
 
 ```
-kernveil <domain> [--deep] [--json] [--ci]
+kernveil <domain> [--premium|--deep] [--json] [--ci]
 kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 ```
 
@@ -104,7 +110,8 @@ The **premium** tier adds:
   verification, weak ciphers, static IVs, path traversal, prototype pollution,
   credentials in URLs, debug mode, secrets in logs
 - **Dependency vulnerabilities** - `npm audit` against the lockfile (reports
-  `unknown` when offline)
+  runtime dependencies at Premium and all dependencies at Deep. Only npm
+  lockfiles are audited; other ecosystems report `unknown`, never a clean pass.
 - **Secret files tracked by git** - `.env`, keys and certificates in the index
 
 The **deep** tier adds:
@@ -117,6 +124,9 @@ The **deep** tier adds:
 - **Infrastructure files** - Dockerfiles that run as root or use `:latest`,
   workflows with `pull_request_target`, `write-all` permissions, inherited
   secrets or actions pinned to a moving branch
+
+Every codebase tier reports coverage. If the file limit is reached, the report
+marks it incomplete and CI mode exits with a failure instead of implying a clean scan.
 
 ```sh
 npx kernveil scan ./my-app premium

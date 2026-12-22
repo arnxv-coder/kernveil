@@ -52,7 +52,7 @@ export default function TermsPage() {
             <h2>Plans</h2>
             <p>
               Paid plans are invoiced by email while online checkout is being set up. Prices are
-              in INR per month and deep-scan allowances reset every 7 days. Write to{" "}
+              in INR per month and Premium or Deep scan allowances reset every 7 days. Write to{" "}
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> for billing questions,
               changes or cancellation.
             </p>

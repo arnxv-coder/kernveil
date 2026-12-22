@@ -170,15 +170,18 @@ Rate limiting is best-effort. With `DATABASE_URL` set, the hourly limits are sha
 buckets in Postgres, so they hold across instances; without it they are in-memory and
 reset on cold start. The scanner's per-IP in-flight cap is always per-instance.
 
-### Deep scans and plans
+### Premium and Deep scans
 
-`POST /api/scan` also accepts `"depth": "deep"`. A deep scan adds subdomain exposure
-(12 common names, sensitive ones probed behind the same private-address guard),
-the redirect chain, HTTP method/stack disclosure, and 13 more exposed-file paths.
+`POST /api/scan` accepts `"depth": "premium"` or `"depth": "deep"`. Premium adds
+CORS preflight, homepage cookie-attribute and CSP-quality checks, plus five more
+exposed-file paths. Deep adds scoped subdomain, redirect-chain and HTTP-method
+checks, plus eight further exposed-file paths. Redirect destinations outside the
+submitted hostname are recorded but never requested.
 
-Deep scans are metered per 7 days because they cost roughly twice a standard scan:
+Premium and Deep scans share the existing advanced-scan allowance and are metered
+per 7 days:
 
-| Plan | Price (INR) | Deep scans / week |
+| Plan | Price (INR) | Premium or Deep scans / week |
 | --- | --- | --- |
 | Free | 0 | 2 |
 | Essential | 299 | 7 |

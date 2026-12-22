@@ -1,9 +1,9 @@
 /* ============================================================
-   Kernveil - plans and the weekly deep-scan allowance.
+   Kernveil - plans and the weekly advanced-scan allowance.
 
-   Deep scans are the expensive kind of scan (subdomains, redirect
-   chain, HTTP methods, a longer file list), so they are metered per
-   week instead of per hour. A plan is just a name attached to a
+   Premium and Deep scans share this allowance. Deep adds scoped
+   subdomains, redirect chain, HTTP methods and a longer file list.
+   A plan is just a name attached to a
    subscriber email; billing is a separate concern that is not
    connected yet.
    ============================================================ */
@@ -22,7 +22,7 @@ export function planFor(id) {
   return typeof id === "string" && Object.prototype.hasOwnProperty.call(PLANS, id) ? id : "free";
 }
 
-/** Weekly deep scans for a plan id (falls back to the free allowance). */
+/** Weekly advanced scans for a plan id (falls back to the free allowance). */
 export function deepLimitFor(id) {
   return PLANS[planFor(id)].deepPerWeek;
 }

@@ -26,7 +26,7 @@ export default function PrivacyPage() {
             <ul>
               <li><strong>Scan data.</strong> When you run a free scan we store the domain, the report, and the email address you submit so we can send the report and follow up about that scan.</li>
               <li><strong>Rate-limit counters.</strong> Short-lived counters keyed by network address or email to stop abuse. They expire on their own.</li>
-              <li><strong>Plan records.</strong> If you upgrade, we keep your email and plan so deep scans and monitoring know what applies.</li>
+              <li><strong>Plan records.</strong> If you upgrade, we keep your email and plan so advanced scans and monitoring know what applies.</li>
             </ul>
           </section>
 

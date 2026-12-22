@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* kernveil - curated security checks for the terminal.
 
-   Website scan:  kernveil <domain> [--deep] [--json] [--ci]
+   Website scan:  kernveil <domain> [--premium|--deep] [--json] [--ci]
    Codebase scan: kernveil scan <dir> [standard|premium|deep] [--ai] [--json] [--ci]
 */
 import fs from "node:fs";
@@ -11,7 +11,7 @@ import { collectFindings } from "../src/aiReview.js";
 const HELP = `kernveil - curated website and codebase security checks
 
 Usage:
-  kernveil <domain> [--deep] [--json] [--ci]
+  kernveil <domain> [--premium|--deep] [--json] [--ci]
   kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 
 Codebase tiers:
@@ -20,7 +20,8 @@ Codebase tiers:
   deep       + leaked secrets in git history, infrastructure files
 
 Options:
-  --deep     add subdomain, redirect-chain and HTTP-method checks to a website scan
+  --premium  add CORS, cookie, CSP-quality and extended-path checks to a website scan
+  --deep     add scoped subdomain, redirect-chain and HTTP-method checks to Premium
   --ai       deep only: review findings with the configured AI provider (advisory)
              (OpenAI-compatible vars or Cloudflare Workers AI credentials)
   --json     print the raw result as JSON
@@ -105,6 +106,7 @@ async function codebaseScan(dir, tier, { json, ci, ai }) {
     for (const check of result.checks) {
       const tag = (check.status === "pass" ? "PASS" : check.status === "unknown" ? "UNKN" : "WARN").padEnd(5);
       console.log(`[${tag}] ${check.title}`);
+      if (check.summary) console.log(`        ${check.summary}`);
       for (const f of check.findings) {
         console.log(`        ${f.file}:${f.line} ${f.message} (${f.evidence})`);
       }
@@ -116,7 +118,7 @@ async function codebaseScan(dir, tier, { json, ci, ai }) {
 
   if (aiResult && !json) printAiReview(aiResult, result);
 
-  if (ci && result.totals.high > 0) process.exitCode = 1;
+  if (ci && (result.totals.high > 0 || !result.coverage.complete)) process.exitCode = 1;
 }
 
 const [first, second, third] = positional;
@@ -131,12 +133,12 @@ if (flags.has("--help") || !first) {
   } else if (isDir(second)) {
     await codebaseScan(second, third || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
   } else {
-    const depth = third === "deep" || flags.has("--deep") ? "deep" : "standard";
+    const depth = third === "deep" || flags.has("--deep") ? "deep" : third === "premium" || flags.has("--premium") ? "premium" : "standard";
     await websiteScan(second, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
   }
 } else if (isDir(first)) {
   await codebaseScan(first, second || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
 } else {
-  const depth = flags.has("--deep") ? "deep" : "standard";
+  const depth = flags.has("--deep") ? "deep" : flags.has("--premium") ? "premium" : "standard";
   await websiteScan(first, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
 }

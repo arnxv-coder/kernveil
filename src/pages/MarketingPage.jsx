@@ -6,6 +6,8 @@ import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
 import SpriteTurntable from "../components/SpriteTurntable.jsx";
 import PixelAnimals from "../components/PixelAnimals.jsx";
+import MockSite from "../components/MockSite.jsx";
+import ScanStory from "../components/ScanStory.jsx";
 
 const SAFEGUARDS = [
   {
@@ -221,7 +223,7 @@ export default function MarketingPage() {
           </nav>
           <div className="mobile-menu-actions">
             <Link className="btn btn-primary" to="/scan" onClick={() => setMobileOpen(false)}>
-              Check if your site is secure
+              Check my website
             </Link>
           </div>
         </div>
@@ -237,12 +239,12 @@ export default function MarketingPage() {
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
               <h1 className="hero-title">
-                <span className="line" data-hero-line>Know what your domain exposes.</span>
-                <span className="line line-accent" data-hero-line>Fix what matters first.</span>
+                <span className="line" data-hero-line>Your website might have a weak spot.</span>
+                <span className="line line-accent" data-hero-line>Find it first.</span>
               </h1>
               <p className="hero-sub" data-hero-sub>
-                Check for missing protections and exposed files. Get the evidence and practical
-                fixes in plain English.
+                See potential security issues before they cost you customers, and know
+                what to fix next.
               </p>
               <form className="hero-domain-form" onSubmit={onQuickScan} data-hero-cta>
                 <label className="hero-domain-label" htmlFor="hero-domain">Domain to scan</label>
@@ -261,7 +263,7 @@ export default function MarketingPage() {
                     required
                   />
                   <button className="hero-domain-submit" type="submit">
-                    Scan domain <ArrowIcon />
+                    Check my website <ArrowIcon />
                   </button>
                 </div>
                 <p className="hero-domain-note">11 standard checks. Free, with no account.</p>
@@ -271,21 +273,9 @@ export default function MarketingPage() {
               </Link>
             </div>
 
-            <aside className="hero-finding" aria-labelledby="hero-sample-title" data-hero-sample>
-              <div className="hero-finding-head">
-                <div className="hero-finding-domain">
-                  <p className="hero-finding-kicker">Sample report · example data</p>
-                  <h2 className="hero-finding-host mono" id="hero-sample-title">example.com</h2>
-                </div>
-                <span className="hero-finding-grade mono">78 · B</span>
-              </div>
-              <ul className="hero-finding-rows">
-                <li><span className="sev sev-high">High</span><span>No Content-Security-Policy</span></li>
-                <li><span className="sev sev-medium">Medium</span><span>SPF record allows any sender</span></li>
-                <li><span className="sev sev-resolved">Pass</span><span>HTTPS enforced, certificate valid</span></li>
-              </ul>
-              <p className="hero-finding-fix"><strong>First fix</strong> Add a Content-Security-Policy for the services your site actually uses.</p>
-              <p className="hero-finding-context">A real scan shows the evidence behind each result.</p>
+            <aside className="hero-sample" aria-label="Example: a mock website being scanned">
+              <p className="hero-sample-label">Example</p>
+              <MockSite stage="next" />
             </aside>
           </div>
 
@@ -302,6 +292,9 @@ export default function MarketingPage() {
             </ul>
           </div>
         </section>
+
+        {/* ============ SCAN STORY ============ */}
+        <ScanStory />
 
         {/* ============ HOW IT WORKS ============ */}
         <section className="howitsworks" id="how-it-works">
@@ -419,7 +412,7 @@ export default function MarketingPage() {
                 </ul>
                 <div className="scan-promo-actions">
                   <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic>
-                    Check if your site is secure
+                    Check my website
                     <ArrowIcon />
                   </Link>
                   <span className="scan-promo-note mono">Free · no signup</span>
@@ -504,7 +497,7 @@ export default function MarketingPage() {
               <p className="section-lede">
                 The standard scan is free and unlimited. Paid plans add monitoring of your
                 domain - we re-scan and email you when something changes - plus a weekly
-                allowance of deep scans.
+                allowance of Premium and Deep scans.
               </p>
             </div>
 
@@ -520,7 +513,7 @@ export default function MarketingPage() {
                     <span className="plan-period">{p.price === 0 ? "forever" : "/ month"}</span>
                   </p>
                   <ul className="plan-list">
-                    <li><strong>{p.deep}</strong> deep scans per week</li>
+                    <li><strong>{p.deep}</strong> Premium or Deep scans per week</li>
                     <li>Unlimited standard scans</li>
                     <li>{p.price === 0 ? "Full report by email" : "Monitoring alerts by email"}</li>
                   </ul>
@@ -541,7 +534,7 @@ export default function MarketingPage() {
             </div>
 
             <p className="plan-note mono" data-reveal>
-              Prices in INR, per month. Deep-scan allowances reset every 7 days. Online checkout is being set up - upgrades are invoiced by email for now.
+              Prices in INR, per month. Advanced-scan allowances reset every 7 days. Online checkout is being set up - upgrades are invoiced by email for now.
             </p>
           </div>
         </section>
@@ -557,7 +550,7 @@ export default function MarketingPage() {
               </p>
               <div className="final-cta-actions">
                 <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic>
-                  Check if your site is secure
+                  Check my website
                   <ArrowIcon />
                 </Link>
               </div>

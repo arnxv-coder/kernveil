@@ -16,9 +16,9 @@ const USER_AGENT = "Kernveil-Scanner/1.0 (+https://kernveil.vercel.app)";
 const HTTP_TIMEOUT_MS = 6000;
 const DNS_TIMEOUT_MS = 4000;
 const OVERALL_DEADLINE_MS = 9000;
-// A deep scan runs roughly twice the checks (subdomain enumeration, redirect
-// chain, HTTP methods, a longer exposed-file list), so it gets its own budget.
-// The /api/scan function allows 30s on Vercel; this stays comfortably under it.
+// Premium adds response-policy checks; Deep adds scoped discovery. The
+// /api/scan function allows 30s on Vercel, so each tier keeps a bounded budget.
+const PREMIUM_DEADLINE_MS = 16000;
 const DEEP_DEADLINE_MS = 22000;
 
 /* ---------- host normalisation ---------- */
@@ -258,7 +258,7 @@ export async function readCapped(res, maxBytes = MAX_BODY_BYTES) {
 async function checkHttps(host) {
   // 1. Does cleartext get upgraded to TLS?
   try {
-    const res = await timedFetch(`http://${host}/`); // kernveil-ignore: cleartext probe
+    const res = await timedFetch(`http://${host}/`); // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get("location") || "";
       if (loc.startsWith("https://")) {
@@ -273,7 +273,7 @@ async function checkHttps(host) {
       };
     }
     // Served directly over cleartext.
-    const res2 = await timedFetch(`http://${host}/`, { method: "HEAD" }); // kernveil-ignore: cleartext probe
+    const res2 = await timedFetch(`http://${host}/`, { method: "HEAD" }); // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe
     const hs = res2.headers.get("strict-transport-security");
     if (!hs) {
       return {
@@ -296,6 +296,62 @@ async function checkHttps(host) {
   }
 }
 
+/**
+ * Assess the HSTS policy browsers will actually enforce. A present header is
+ * not enough: max-age=0 disables HSTS, and a very short lifetime offers only
+ * brief protection after a successful HTTPS visit.
+ */
+export function assessHsts(value) {
+  if (!value) {
+    return {
+      status: "fail",
+      maxAge: null,
+      summary: "Strict-Transport-Security is missing.",
+      weight: 6,
+    };
+  }
+
+  const directives = String(value).split(";").map((part) => part.trim());
+  const maxAgeDirectives = directives.filter((part) => /^max-age\s*=/i.test(part));
+  const values = maxAgeDirectives.map((part) => {
+    const match = part.match(/^max-age\s*=\s*(\d+)$/i);
+    return match && Number.isSafeInteger(Number(match[1])) ? Number(match[1]) : null;
+  });
+
+  if (values.length !== 1 || values[0] === null) {
+    return {
+      status: "fail",
+      maxAge: null,
+      summary: "Strict-Transport-Security must contain one valid numeric max-age directive.",
+      weight: 6,
+    };
+  }
+
+  const maxAge = values[0];
+  if (maxAge === 0) {
+    return {
+      status: "fail",
+      maxAge,
+      summary: "Strict-Transport-Security uses max-age=0, which disables HSTS.",
+      weight: 6,
+    };
+  }
+  if (maxAge < 31536000) {
+    return {
+      status: "warn",
+      maxAge,
+      summary: "Strict-Transport-Security expires in less than one year, leaving a shorter protection window.",
+      weight: 3,
+    };
+  }
+  return {
+    status: "pass",
+    maxAge,
+    summary: "Strict-Transport-Security is enabled for at least one year.",
+    weight: 0,
+  };
+}
+
 async function checkTlsDeep(host, enforced, note) {
   let res;
   try {
@@ -312,18 +368,29 @@ async function checkTlsDeep(host, enforced, note) {
 
   const headers = res.headers;
   const hsts = headers.get("strict-transport-security");
+  const hstsAssessment = assessHsts(hsts);
   const evidence = [
     { key: "HTTPS response", value: String(res.status) },
     { key: "HSTS", value: hsts || "absent" },
+    { key: "HSTS assessment", value: hstsAssessment.summary },
   ];
 
-  if (enforced && !hsts) {
+  if (enforced && hstsAssessment.status === "fail") {
     return {
       rule: "https-enforced",
       status: "fail",
-      summary: "HTTPS works but Strict-Transport-Security is missing, so the browser can still be downgraded to HTTP.",
+      summary: `HTTPS works, but ${hstsAssessment.summary.toLowerCase()} Browsers can still be downgraded to HTTP.`,
       evidence,
-      weight: 6,
+      weight: hstsAssessment.weight,
+    };
+  }
+  if (enforced && hstsAssessment.status === "warn") {
+    return {
+      rule: "https-enforced",
+      status: "warn",
+      summary: hstsAssessment.summary,
+      evidence,
+      weight: hstsAssessment.weight,
     };
   }
   if (!enforced) {
@@ -341,12 +408,18 @@ async function checkTlsDeep(host, enforced, note) {
 }
 
 async function checkTlsCertificate(host) {
-  // Serverless cannot open a raw TLS socket, so we infer chain validity
-  // from whether the platform's TLS client accepted the certificate, and
-  // pull expiry from Certificate Transparency logs when available.
-  let res;
   try {
-    res = await timedFetch(`https://${host}/`, { method: "GET" });
+    const res = await timedFetch(`https://${host}/`, { method: "GET" });
+    return {
+      rule: "tls-certificate",
+      status: "pass",
+      summary: "The TLS client accepted the certificate chain. The served certificate's exact expiry is unavailable in this runtime.",
+      evidence: [
+        { key: "HTTPS response", value: String(res.status) },
+        { key: "Certificate expiry", value: "Not available from the serverless TLS client" },
+      ],
+      weight: 0,
+    };
   } catch (err) {
     return {
       rule: "tls-certificate",
@@ -356,61 +429,6 @@ async function checkTlsCertificate(host) {
       weight: 12,
     };
   }
-
-  // Query crt.sh for the most recent certificate covering this host.
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 6000);
-    const crt = await fetch(
-      `https://crt.sh/?q=${encodeURIComponent(host)}&output=json&exclude=expired`,
-      { signal: ctrl.signal, headers: { "user-agent": USER_AGENT } }
-    );
-    clearTimeout(t);
-    if (crt.ok) {
-      const rows = await crt.json();
-      const dates = rows
-        .map((r) => r.not_after && Date.parse(r.not_after))
-        .filter((d) => Number.isFinite(d) && d > Date.now())
-        .sort((a, b) => b - a);
-      if (dates.length) {
-        // dates is sorted newest-expiry first, so the last entry is the
-        // certificate that expires soonest - that is the one to warn about.
-        const soonest = dates[dates.length - 1];
-        const days = Math.round((soonest - Date.now()) / 86400000);
-        return {
-          rule: "tls-certificate",
-          status: "pass",
-          summary:
-            days < 21
-              ? "Certificate is valid, but a certificate expires soon - confirm renewal is automated."
-              : "Certificate is valid and publicly trusted.",
-          evidence: [
-            { key: "HTTPS response", value: String(res.status) },
-            { key: "Valid certificates found", value: String(dates.length) },
-            { key: "Expiring within", value: days > 0 ? `${days} day(s)` : "none tracked" },
-          ],
-          weight: 0,
-        };
-      }
-      return {
-        rule: "tls-certificate",
-        status: "unknown",
-        summary: "HTTPS works and the certificate chain validated, but no unexpired certificate was found in public logs.",
-        evidence: [{ key: "HTTPS response", value: String(res.status) }],
-        weight: 0,
-      };
-    }
-  } catch {
-    /* fall through to the generic pass */
-  }
-
-  return {
-    rule: "tls-certificate",
-    status: "pass",
-    summary: "The certificate chain validated successfully.",
-    evidence: [{ key: "HTTPS response", value: String(res.status) }],
-    weight: 0,
-  };
 }
 
 const HEADER_CHECKS = [
@@ -418,6 +436,14 @@ const HEADER_CHECKS = [
   { header: "x-frame-options", key: "X-Frame-Options", weight: 4, why: "Blocks other sites from framing yours (clickjacking)." },
   { header: "x-content-type-options", key: "X-Content-Type-Options", weight: 3, why: "Stops the browser guessing file types (MIME sniffing)." },
   { header: "referrer-policy", key: "Referrer-Policy", weight: 1, why: "Keeps internal URLs out of outbound referrers." },
+];
+
+const PREMIUM_EXPOSED_PATHS = [
+  { path: "/.env.local", label: "Local environment file", why: "Local env files often hold live credentials." },
+  { path: "/.env.production", label: "Production environment file", why: "A leaked production env exposes live keys." },
+  { path: "/.aws/credentials", label: "AWS credentials", why: "Leaked cloud credentials can be used to take over your account." },
+  { path: "/config.json", label: "Config file", why: "Stray config files leak API keys and internal endpoints." },
+  { path: "/secrets.json", label: "Secrets file", why: "A file literally named secrets.json must never be public." },
 ];
 
 async function checkSecurityHeaders(host) {
@@ -463,6 +489,203 @@ async function checkSecurityHeaders(host) {
     ],
     weight,
   };
+}
+
+async function checkCors(host) {
+  const probeOrigin = "https://kernveil.invalid";
+  try {
+    const res = await timedFetch(`https://${host}/`, {
+      method: "OPTIONS",
+      headers: {
+        origin: probeOrigin,
+        "access-control-request-method": "GET",
+      },
+    });
+    const allowedOrigin = res.headers.get("access-control-allow-origin") || "absent";
+    const allowCredentials = (res.headers.get("access-control-allow-credentials") || "").toLowerCase() === "true";
+    const evidence = [
+      { key: "OPTIONS response", value: String(res.status) },
+      { key: "Access-Control-Allow-Origin", value: allowedOrigin },
+      { key: "Access-Control-Allow-Credentials", value: allowCredentials ? "true" : "false or absent" },
+    ];
+
+    if (allowedOrigin === probeOrigin && allowCredentials) {
+      return {
+        rule: "cors-policy",
+        status: "fail",
+        summary: "The server reflects an arbitrary origin and allows credentials, which may expose user data cross-origin.",
+        evidence,
+        weight: 8,
+      };
+    }
+    if (allowedOrigin === probeOrigin) {
+      return {
+        rule: "cors-policy",
+        status: "warn",
+        summary: "The server reflects an arbitrary origin. Review whether cross-origin access is intended and restricted to public data.",
+        evidence,
+        weight: 3,
+      };
+    }
+    if (allowedOrigin === "*" && allowCredentials) {
+      return {
+        rule: "cors-policy",
+        status: "warn",
+        summary: "Wildcard CORS is combined with Access-Control-Allow-Credentials. Browsers reject this combination; verify the intended policy.",
+        evidence,
+        weight: 2,
+      };
+    }
+    return {
+      rule: "cors-policy",
+      status: "pass",
+      summary: allowedOrigin === "*"
+        ? "The homepage allows wildcard CORS for non-credentialed requests. Confirm it serves only public data."
+        : "The homepage did not allow the scanner's arbitrary origin; other routes were not assessed.",
+      evidence,
+      weight: 0,
+    };
+  } catch (err) {
+    return {
+      rule: "cors-policy",
+      status: "unknown",
+      summary: "Could not inspect the CORS preflight response.",
+      evidence: [{ key: "Error", value: String(err && err.message ? err.message : err).slice(0, 140) }],
+      weight: 0,
+    };
+  }
+}
+
+function getSetCookieValues(headers) {
+  if (typeof headers.getSetCookie === "function") return headers.getSetCookie();
+  const combined = headers.get("set-cookie");
+  return combined ? [combined] : [];
+}
+
+async function checkCookieSecurity(host) {
+  try {
+    const res = await timedFetch(`https://${host}/`);
+    const cookies = getSetCookieValues(res.headers);
+    if (!cookies.length) {
+      return {
+        rule: "cookie-security",
+        status: "unknown",
+        summary: "No Set-Cookie header was observed on the homepage; authentication cookies on other routes were not assessed.",
+        evidence: [{ key: "Cookie headers", value: "none observed on /" }],
+        weight: 0,
+      };
+    }
+
+    const findings = [];
+    const evidence = [];
+    for (const raw of cookies.slice(0, 12)) {
+      const [pair = ""] = raw.split(";", 1);
+      const name = pair.split("=", 1)[0].trim().slice(0, 80) || "unnamed cookie";
+      const attrs = raw.split(";").slice(1).map((part) => part.trim().toLowerCase());
+      const sessionLike = /session|auth|token|jwt|sid/i.test(name);
+      const hasSecure = attrs.some((attr) => attr === "secure");
+      const hasHttpOnly = attrs.some((attr) => attr === "httponly");
+      const sameSite = attrs.find((attr) => attr.startsWith("samesite="));
+      const issues = [];
+
+      if (!hasSecure) issues.push("Secure missing");
+      if (sessionLike && !hasHttpOnly) issues.push("HttpOnly missing on a session-like cookie");
+      if (sessionLike && !sameSite) issues.push("SameSite missing on a session-like cookie");
+      if (sameSite === "samesite=none" && !hasSecure) issues.push("SameSite=None without Secure");
+      evidence.push({ key: name, value: issues.length ? issues.join("; ") : "observed flags present" });
+      if (issues.length) findings.push({ name, issues, sessionLike, hasSecure, hasHttpOnly, sameSite });
+    }
+
+    const hardFailures = findings.filter((item) =>
+      (!item.hasSecure && item.sessionLike) || item.issues.includes("SameSite=None without Secure")
+    );
+    if (hardFailures.length) {
+      return {
+        rule: "cookie-security",
+        status: "fail",
+        summary: `Security-sensitive cookies lack required transport protections: ${hardFailures.map((item) => item.name).join(", ")}.`,
+        evidence,
+        weight: 7,
+      };
+    }
+    if (findings.length) {
+      return {
+        rule: "cookie-security",
+        status: "warn",
+        summary: `Review cookie attributes on ${findings.map((item) => item.name).join(", ")}; only homepage cookies were inspected.`,
+        evidence,
+        weight: 3,
+      };
+    }
+    return {
+      rule: "cookie-security",
+      status: "pass",
+      summary: "Observed homepage cookies include the expected transport and session protections.",
+      evidence,
+      weight: 0,
+    };
+  } catch (err) {
+    return {
+      rule: "cookie-security",
+      status: "unknown",
+      summary: "Could not inspect homepage cookie headers.",
+      evidence: [{ key: "Error", value: String(err && err.message ? err.message : err).slice(0, 140) }],
+      weight: 0,
+    };
+  }
+}
+
+async function checkCspQuality(host) {
+  try {
+    const res = await timedFetch(`https://${host}/`);
+    const csp = res.headers.get("content-security-policy");
+    if (!csp) {
+      return {
+        rule: "csp-quality",
+        status: "unknown",
+        summary: "No Content-Security-Policy was observed; its absence is already covered by the security-headers check.",
+        evidence: [],
+        weight: 0,
+      };
+    }
+
+    const directives = new Map();
+    for (const part of csp.split(";")) {
+      const [name, ...values] = part.trim().split(/\s+/);
+      if (name) directives.set(name.toLowerCase(), values.map((value) => value.toLowerCase()));
+    }
+    const script = directives.get("script-src") || directives.get("default-src") || [];
+    const object = directives.get("object-src") || [];
+    const frame = directives.has("frame-ancestors") || Boolean(res.headers.get("x-frame-options"));
+    const risks = [];
+    if (!directives.has("default-src")) risks.push("default-src is absent");
+    if (script.some((value) => value === "*" || value === "'unsafe-inline'" || value === "'unsafe-eval'")) {
+      risks.push("script policy contains a wildcard or unsafe execution source");
+    }
+    if (!object.includes("'none'")) risks.push("object-src is not restricted to 'none'");
+    if (!frame) risks.push("neither frame-ancestors nor X-Frame-Options was observed");
+    const evidence = [
+      { key: "CSP directives", value: String(directives.size) },
+      { key: "Policy review", value: risks.length ? risks.join("; ") : "no common high-risk patterns observed" },
+    ];
+    return {
+      rule: "csp-quality",
+      status: risks.length ? "warn" : "pass",
+      summary: risks.length
+        ? `Review the homepage Content-Security-Policy: ${risks.join("; ")}. Other routes were not assessed.`
+        : "The homepage CSP avoids common high-risk patterns; this heuristic does not prove XSS resistance or cover other routes.",
+      evidence,
+      weight: risks.length ? Math.min(5, risks.length * 2) : 0,
+    };
+  } catch (err) {
+    return {
+      rule: "csp-quality",
+      status: "unknown",
+      summary: "Could not inspect Content-Security-Policy quality.",
+      evidence: [{ key: "Error", value: String(err && err.message ? err.message : err).slice(0, 140) }],
+      weight: 0,
+    };
+  }
 }
 
 async function checkSpf(host) {
@@ -804,16 +1027,10 @@ async function probeForFile(host, targetPath, baseline, rootFingerprint) {
   };
 }
 
-// Extra paths only probed by a deep scan: credential stores, dumps and
-// debug endpoints that are expensive to check but worth checking thoroughly.
+// Extra paths reserved for Deep after the Premium exposure list.
 const DEEP_EXPOSED_PATHS = [
-  { path: "/.env.local", label: "Local environment file", why: "Local env files often hold live credentials." },
-  { path: "/.env.production", label: "Production environment file", why: "A leaked production env exposes live keys." },
-  { path: "/.aws/credentials", label: "AWS credentials", why: "Leaked cloud credentials can be used to take over your account." },
   { path: "/.ssh/id_rsa", label: "SSH private key", why: "A leaked private key gives shell access to your servers." },
   { path: "/id_rsa", label: "SSH private key (root)", why: "A leaked private key gives shell access to your servers." },
-  { path: "/config.json", label: "Config file", why: "Stray config files leak API keys and internal endpoints." },
-  { path: "/secrets.json", label: "Secrets file", why: "A file literally named secrets.json must never be public." },
   { path: "/database.sql", label: "Database dump", why: "A database dump exposes all of your data." },
   { path: "/dump.sql", label: "Database dump", why: "A database dump exposes all of your data." },
   { path: "/backup.zip", label: "Backup archive", why: "Archives of the site leak source code and configuration." },
@@ -829,6 +1046,7 @@ async function checkExposedFiles(host, depth = "standard") {
     { path: "/backup.sql", label: "Database backup", why: "A stray database dump exposes all of your data." },
     { path: "/wp-config.php.bak", label: "WordPress config backup", why: "Backup files of config files leak credentials." },
     { path: "/.DS_Store", label: "macOS directory file", why: "Leaks folder structure and sometimes filenames." },
+    ...(depth === "premium" || depth === "deep" ? PREMIUM_EXPOSED_PATHS : []),
     ...(depth === "deep" ? DEEP_EXPOSED_PATHS : []),
   ];
 
@@ -899,7 +1117,7 @@ async function checkExposedFiles(host, depth = "standard") {
   };
 }
 
-/* ---------- deep-scan checks (opt-in) ---------- */
+/* ---------- Deep-only checks (opt-in) ---------- */
 
 // Common service names probed during a deep scan. www and cdn are ordinary;
 // the rest are the ones attackers try first.
@@ -971,32 +1189,90 @@ async function checkHttpMethods(host) {
   };
 }
 
+function safeUrlForEvidence(value) {
+  try {
+    const url = new URL(value);
+    return `${url.protocol}//${url.host}${url.pathname}`.slice(0, 180);
+  } catch {
+    return "unparseable redirect location";
+  }
+}
+
+function safeLocationForEvidence(location, base) {
+  try {
+    return safeUrlForEvidence(new URL(location, base).toString());
+  } catch {
+    return "unparseable redirect location";
+  }
+}
+
+function redirectIsInScope(url, host) {
+  if (!url || !["http:", "https:"].includes(url.protocol)) return false;
+  if (url.username || url.password || url.hostname.toLowerCase() !== host) return false;
+  return !url.port || (url.protocol === "http:" && url.port === "80") || (url.protocol === "https:" && url.port === "443");
+}
+
 async function checkRedirectChain(host) {
   const chain = [];
-  let url = `http://${host}/`; // kernveil-ignore: cleartext probe
+  let url = `http://${host}/`; // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe
+  let outOfScope = false;
   for (let hop = 0; hop < 5; hop++) {
+    let current;
+    try {
+      current = new URL(url);
+    } catch {
+      outOfScope = true;
+      break;
+    }
+    if (!redirectIsInScope(current, host)) {
+      outOfScope = true;
+      break;
+    }
+    try {
+      const dns = await resolvePublicHost(host);
+      if (dns.blocked || !dns.addresses.length) {
+        chain.push({ url, status: "blocked", location: null });
+        outOfScope = true;
+        break;
+      }
+    } catch {
+      chain.push({ url, status: "unknown", location: null });
+      break;
+    }
+
     let res;
     try {
       res = await timedFetch(url, { method: "GET" });
-    } catch (err) {
-      chain.push({ url, status: "error", location: String(err && err.message ? err.message : err).slice(0, 120) });
+    } catch {
+      chain.push({ url, status: "error", location: "request failed" });
       break;
     }
-    const location = res.headers.get("location");
-    chain.push({ url, status: res.status, location: location || null });
-    if (res.status >= 300 && res.status < 400 && location) {
-      try {
-        url = new URL(location, url).toString();
-      } catch {
-        break;
-      }
-    } else break;
+    const location = res.headers.get("location") || "";
+    chain.push({ url, status: res.status, location: location ? safeLocationForEvidence(location, url) : null });
+    if (res.status < 300 || res.status >= 400 || !location) break;
+
+    let next;
+    try {
+      next = new URL(location, url);
+    } catch {
+      outOfScope = true;
+      break;
+    }
+    // Never follow redirects to another hostname or a non-web/custom port.
+    // Report the destination as evidence, but keep the scan on the submitted host.
+    if (!redirectIsInScope(next, host)) {
+      url = next.toString();
+      outOfScope = true;
+      break;
+    }
+    url = next.toString();
   }
 
   const evidence = chain.map((c, i) => ({
     key: `Hop ${i + 1}`,
-    value: `${c.url} -> ${c.status}${c.location ? ` (${c.location})` : ""}`,
+    value: `${safeUrlForEvidence(c.url)} -> ${c.status}${c.location ? ` (${c.location})` : ""}`,
   }));
+  if (outOfScope) evidence.push({ key: "Scope", value: "Redirect destination was not requested because it left the scanned host or failed address validation." });
 
   const finalUrl = url;
   let finalHost = host;
@@ -1015,7 +1291,7 @@ async function checkRedirectChain(host) {
       weight: 5,
     };
   }
-  const downgrade = chain.slice(1).find((c) => String(c.url).startsWith("http://")); // kernveil-ignore: plain-HTTP detection
+  const downgrade = chain.slice(1).find((c) => String(c.url).startsWith("http://")); // kernveil-ignore: plain-HTTP detection // kernveil-ignore: plain-HTTP detection // kernveil-ignore: plain-HTTP detection
   if (downgrade) {
     return {
       rule: "redirect-chain",
@@ -1026,11 +1302,14 @@ async function checkRedirectChain(host) {
     };
   }
   const bareFinal = finalHost.replace(/^www\./, "");
-  if (bareFinal !== host) {
+  const bareOriginal = host.replace(/^www\./, "");
+  if (bareFinal !== bareOriginal || outOfScope) {
     return {
       rule: "redirect-chain",
       status: "warn",
-      summary: `Redirects end at a different hostname (${finalHost}), so cookies and HSTS may not carry over.`,
+      summary: bareFinal !== bareOriginal
+        ? `Redirects leave the scanned hostname for ${finalHost}; the destination was not requested.`
+        : "A redirect destination was not followed because it left the scanned host or could not be validated.",
       evidence,
       weight: 3,
     };
@@ -1088,14 +1367,14 @@ async function checkSubdomains(host) {
   }));
   for (const p of probes) evidence.push({ key: `Probe ${p.name}`, value: p.probe });
 
-  const open = probes.filter((p) => p.httpStatus === 200);
-  if (open.length) {
+  const reachable = probes.filter((p) => p.httpStatus === 200);
+  if (reachable.length) {
     return {
       rule: "subdomains",
-      status: "fail",
-      summary: `Sensitive subdomains answer publicly without a login: ${open.map((p) => p.name).join(", ")}.`,
+      status: "warn",
+      summary: `Sensitive subdomains returned HTTP 200: ${reachable.map((p) => p.name).join(", ")}. A 200 response does not establish whether authentication is required.`,
       evidence,
-      weight: 8,
+      weight: 2,
     };
   }
   const silent = probes.filter((p) => !p.httpStatus);
@@ -1109,6 +1388,26 @@ async function checkSubdomains(host) {
     };
   }
   const protectedOnes = probes.filter((p) => p.httpStatus === 401 || p.httpStatus === 403);
+  const redirects = probes.filter((p) => p.httpStatus >= 300 && p.httpStatus < 400);
+  if (redirects.length) {
+    return {
+      rule: "subdomains",
+      status: "warn",
+      summary: `Sensitive subdomains redirect to another page; review whether the destination is an authentication gate: ${redirects.map((p) => p.name).join(", ")}.`,
+      evidence,
+      weight: 2,
+    };
+  }
+  const serverErrors = probes.filter((p) => p.httpStatus >= 500);
+  if (serverErrors.length) {
+    return {
+      rule: "subdomains",
+      status: "unknown",
+      summary: `Sensitive subdomains returned server errors, so authentication could not be assessed: ${serverErrors.map((p) => p.name).join(", ")}.`,
+      evidence,
+      weight: 0,
+    };
+  }
   return {
     rule: "subdomains",
     status: "pass",
@@ -1134,13 +1433,16 @@ export const RULE_TITLES = {
   mx: "Mail routing (MX)",
   "security-txt": "security.txt",
   "exposed-files": "Exposed sensitive files",
+  "cors-policy": "Cross-origin policy",
+  "cookie-security": "Cookie security",
+  "csp-quality": "Content security policy quality",
   "http-methods": "HTTP methods & stack disclosure",
   "redirect-chain": "Redirect chain",
   subdomains: "Subdomain exposure",
 };
 
 const FIXES = {
-  "https-enforced": "Redirect every HTTP request to HTTPS and set Strict-Transport-Security: max-age=63072000; includeSubDomains; preload.",
+  "https-enforced": "Redirect HTTP to HTTPS and set Strict-Transport-Security with a max-age of at least one year. Add includeSubDomains only after verifying every subdomain supports HTTPS; treat preload as an explicit opt-in.",
   "tls-certificate": "Check that certificate renewal is automated and covers every hostname you serve (www and apex).",
   "security-headers": "Add Content-Security-Policy, X-Frame-Options: DENY, X-Content-Type-Options: nosniff and Referrer-Policy to your responses.",
   spf: "Add a v=spf1 record listing only your real mail servers and end it with -all.",
@@ -1151,6 +1453,9 @@ const FIXES = {
   mx: "Point MX records at mail hosts that still exist, and remove or publish a null MX for lapsed services.",
   "security-txt": "Publish /.well-known/security.txt with a Contact line so researchers know how to report issues.",
   "exposed-files": "Remove or block these files at the web server and rotate any credentials that were exposed.",
+  "cors-policy": "Allow only the origins that need access. Do not reflect arbitrary Origin values when credentials are allowed.",
+  "cookie-security": "Set Secure on cookies, HttpOnly on session cookies, and an appropriate SameSite policy. Recheck authentication routes, not just the homepage.",
+  "csp-quality": "Use a restrictive Content-Security-Policy; avoid wildcard script sources and unsafe-inline/unsafe-eval where feasible.",
   "http-methods": "Disable TRACE at the web server or CDN and strip version banners from Server and X-Powered-By.",
   "redirect-chain": "Redirect HTTP straight to HTTPS on the canonical hostname in one hop, and keep HSTS on the final host.",
   subdomains: "Retire unused subdomains, and put authentication in front of admin, dev, staging and portal names.",
@@ -1176,8 +1481,8 @@ function withDeadline(promise, rule, deadlineMs = OVERALL_DEADLINE_MS) {
 }
 
 export async function scanHost(rawHost, options = {}) {
-  const depth = options.depth === "deep" ? "deep" : "standard";
-  const deadline = depth === "deep" ? DEEP_DEADLINE_MS : OVERALL_DEADLINE_MS;
+  const depth = options.depth === "deep" ? "deep" : options.depth === "premium" ? "premium" : "standard";
+  const deadline = depth === "deep" ? DEEP_DEADLINE_MS : depth === "premium" ? PREMIUM_DEADLINE_MS : OVERALL_DEADLINE_MS;
   const host = normalizeHost(rawHost);
 
   const dns = await resolvePublicHost(host);
@@ -1215,8 +1520,17 @@ export async function scanHost(rawHost, options = {}) {
     withDeadline(checkRedirectChain(host), "redirect-chain", deadline),
     withDeadline(checkSubdomains(host), "subdomains", deadline),
   ];
+  const premiumChecks = [
+    withDeadline(checkCors(host), "cors-policy", deadline),
+    withDeadline(checkCookieSecurity(host), "cookie-security", deadline),
+    withDeadline(checkCspQuality(host), "csp-quality", deadline),
+  ];
 
-  const checks = await Promise.all(depth === "deep" ? [...standardChecks, ...deepChecks] : standardChecks);
+  const checks = await Promise.all([
+    ...standardChecks,
+    ...(depth === "premium" || depth === "deep" ? premiumChecks : []),
+    ...(depth === "deep" ? deepChecks : []),
+  ]);
 
   const scored = checks.map((c) => ({
     rule: c.rule,

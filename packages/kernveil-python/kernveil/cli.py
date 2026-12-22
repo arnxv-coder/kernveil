@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 from .ai import ai_review
 from .code_scan import code_scan
@@ -15,10 +16,11 @@ from .web_scan import scan
 
 USAGE = """kernveil - curated website and codebase security checks
 
-  kernveil <domain> [--deep] [--json] [--ci]
+  kernveil <domain> [--premium|--deep] [--json] [--ci]
   kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 
-  --deep    add HTTP methods, the redirect chain and subdomain exposure
+  --premium add CORS, cookie, CSP-quality and extended-path checks to a website scan
+  --deep    add scoped subdomain, redirect-chain and HTTP-method checks to Premium
   --ai      deep codebase scans: ask a model to triage the findings
             (needs KERNVEIL_AI_URL, KERNVEIL_AI_KEY, KERNVEIL_AI_MODEL)
   --json    print the raw report
@@ -48,6 +50,8 @@ def _print_code(report: dict) -> None:
     print()
     for c in report["checks"]:
         print(f"[{MARK.get(c['status'], '?'):<4}] {c['title']}")
+        if c.get("summary"):
+            print(f"        {c['summary']}")
         for f in c["findings"]:
             print(f"        {f['file']}:{f['line']} {f['message']} ({f['evidence']})")
     t = report["totals"]
@@ -58,10 +62,11 @@ def _print_code(report: dict) -> None:
 def _web(argv: list[str]) -> int:
     domain = argv[0]
     deep = "--deep" in argv
+    premium = "--premium" in argv or "premium" in argv[1:]
     as_json = "--json" in argv
     ci = "--ci" in argv
     try:
-        report = scan(domain, depth="deep" if deep else "standard")
+        report = scan(domain, depth="deep" if deep else "premium" if premium else "standard")
     except ValueError as err:
         print(str(err), file=sys.stderr)
         return 2
@@ -100,7 +105,7 @@ def _codebase(argv: list[str]) -> int:
                 print(ai["text"])
             else:
                 print("AI review: " + str(ai.get("error")))
-    if ci and any(c["findings"] for c in report["checks"]):
+    if ci and (any(c["findings"] for c in report["checks"]) or not report["coverage"]["complete"]):
         return 1
     return 0
 
@@ -114,7 +119,9 @@ def main(argv: list[str] | None = None) -> int:
         if len(args) < 2:
             print(USAGE)
             return 2
-        return _codebase(args[1:])
+        if Path(args[1]).is_dir():
+            return _codebase(args[1:])
+        return _web(args[1:])
     if args[0].startswith("-"):
         print(USAGE)
         return 2

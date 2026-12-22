@@ -47,7 +47,7 @@ export default function DashboardPage() {
             {state.user ? state.user.email : "Your account"}
           </h1>
           <p className="page-lede">
-            Your plan, your deep-scan allowance and the scans tied to your address.
+            Your plan, your advanced-scan allowance and the scans tied to your address.
           </p>
         </div>
       </section>
@@ -77,7 +77,7 @@ export default function DashboardPage() {
             <>
               <div className="auth-card">
                 <p>
-                  Plan: <strong>{state.user.plan.name}</strong> - {state.user.plan.deepPerWeek} deep scans a week
+                  Plan: <strong>{state.user.plan.name}</strong> - {state.user.plan.deepPerWeek} Premium or Deep scans a week
                   {state.user.plan.id === "free" ? " on the free tier." : "."}
                 </p>
                 <div className="auth-actions">

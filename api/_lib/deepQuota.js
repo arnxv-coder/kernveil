@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - weekly deep-scan quota.
+   Kernveil - weekly advanced-scan quota (Premium or Deep).
 
    One bucket per identity (a verified email, or the network when
    nobody is signed in), resetting every 7 days. Postgres is the
@@ -35,7 +35,7 @@ export function bumpWeeklyWindow(buckets, key, max, now = Date.now()) {
 
 const MEMORY = new Map();
 
-/** Counts one deep scan for `key` against `max` per week. */
+/** Counts one advanced scan for `key` against `max` per week. */
 export async function takeDeepQuota(key, max) {
   if (hasDb()) {
     try {

@@ -76,7 +76,12 @@ function mask(value) {
 function walk(root) {
   const files = [];
   const queue = [root];
-  while (queue.length && files.length < MAX_FILES) {
+  let truncated = false;
+  while (queue.length) {
+    if (files.length >= MAX_FILES) {
+      truncated = true;
+      break;
+    }
     const dir = queue.shift();
     let entries;
     try {
@@ -85,6 +90,10 @@ function walk(root) {
       continue;
     }
     for (const entry of entries) {
+      if (files.length >= MAX_FILES) {
+        truncated = true;
+        break;
+      }
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         if (!SKIP_DIRS.has(entry.name)) queue.push(full);
@@ -97,11 +106,10 @@ function walk(root) {
           continue;
         }
         files.push(full);
-        if (files.length >= MAX_FILES) break;
       }
     }
   }
-  return files;
+  return { files, truncated };
 }
 
 function readTextable(file) {
@@ -289,52 +297,82 @@ function patternChecks(files, rels) {
   return findings;
 }
 
-function dependencyAudit(root) {
+function dependencyAudit(root, rels, includeDev = false) {
   const base = { id: "dependencies", title: "Dependency vulnerabilities", findings: [], count: 0 };
-  const hasManifest = fs.existsSync(path.join(root, "package.json"));
-  const hasLock = fs.existsSync(path.join(root, "package-lock.json"));
-  if (!hasManifest) return { ...base, status: "pass" };
-  if (!hasLock) {
+  const hasManifest = rels.some((rel) => path.basename(rel) === "package.json");
+  const unsupportedNames = /^(?:requirements(?:\.[^.]+)?\.txt|requirements|Pipfile(?:\.lock)?|pyproject\.toml|poetry\.lock|uv\.lock|Cargo\.(?:toml|lock)|go\.(?:mod|sum)|Gemfile(?:\.lock)?|composer\.(?:json|lock)|pom\.xml)$/i;
+  const unsupported = rels.filter((rel) => unsupportedNames.test(path.basename(rel)));
+  const lockFiles = rels.filter((rel) => path.basename(rel) === "package-lock.json");
+  if (!hasManifest && !unsupported.length && !lockFiles.length) return { ...base, status: "pass" };
+  if (!lockFiles.length && !hasManifest) {
+    return {
+      ...base,
+      status: "unknown",
+      count: 1,
+      findings: [{ rule: "dependencies", severity: "low", file: unsupported[0], line: 1, message: "Dependency manifest detected, but this ecosystem is not audited by the built-in npm audit check", evidence: "Use an ecosystem-aware lockfile audit; Kernveil did not mark this as a pass" }],
+    };
+  }
+  if (!lockFiles.length) {
+    if (unsupported.length) {
+      return {
+        ...base,
+        status: "unknown",
+        count: 1,
+        findings: [{ rule: "dependencies", severity: "low", file: unsupported[0], line: 1, message: "A non-npm dependency manifest was found, but the built-in audit only supports npm lockfiles", evidence: "This ecosystem was not marked as passing" }],
+      };
+    }
     return { ...base, status: "unknown", findings: [{ rule: "dependencies", severity: "low", file: "package.json", line: 1, message: "No package-lock.json - dependency versions are not pinned", evidence: "run npm install to create one" }], count: 1 };
   }
-  let raw = "";
-  try {
-    raw = execFileSync("npm", ["audit", "--json", "--omit=dev"], {
-      cwd: root,
-      encoding: "utf8",
-      timeout: 60000,
-      maxBuffer: 16 * 1024 * 1024,
-      shell: process.platform === "win32",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-  } catch (err) {
-    raw = (err && err.stdout) || "";
-  }
-  let report;
-  try {
-    report = JSON.parse(raw);
-  } catch {
-    return { ...base, status: "unknown", findings: [{ rule: "dependencies", severity: "low", file: "package-lock.json", line: 1, message: "npm audit could not run (offline or no registry access)", evidence: "retry when online" }], count: 1 };
-  }
-  const v = (report.metadata && report.metadata.vulnerabilities) || {};
   const findings = [];
-  for (const [name, info] of Object.entries(report.vulnerabilities || {})) {
-    if (!info || info.severity === "info" || info.severity === "low") continue;
-    findings.push({
-      rule: "dependencies",
-      severity: info.severity === "critical" ? "high" : info.severity === "high" ? "high" : "medium",
-      file: "package-lock.json",
-      line: 1,
-      message: name + ": " + (info.via && info.via[0] && typeof info.via[0] === "object" ? info.via[0].title : "known vulnerability") + (info.fixAvailable ? " (fix available)" : ""),
-      evidence: info.severity,
-    });
+  let count = 0;
+  let auditFailed = false;
+  for (const rel of lockFiles) {
+    const cwd = path.join(root, path.dirname(rel));
+    const args = ["audit", "--json", ...(includeDev ? [] : ["--omit=dev"])];
+    let raw = "";
+    try {
+      raw = execFileSync("npm", args, {
+        cwd,
+        encoding: "utf8",
+        timeout: 60000,
+        maxBuffer: 16 * 1024 * 1024,
+        shell: process.platform === "win32",
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+    } catch (err) {
+      raw = (err && err.stdout) || "";
+    }
+    let report;
+    try {
+      report = JSON.parse(raw);
+    } catch {
+      auditFailed = true;
+      findings.push({ rule: "dependencies", severity: "low", file: rel, line: 1, message: "npm audit could not run (offline, unsupported lockfile version, or registry unavailable)", evidence: "retry with a supported npm version and registry access" });
+      continue;
+    }
+    const v = (report.metadata && report.metadata.vulnerabilities) || {};
+    count += (includeDev ? (v.low || 0) : 0) + (v.moderate || 0) + (v.high || 0) + (v.critical || 0);
+    for (const [name, info] of Object.entries(report.vulnerabilities || {})) {
+      if (!info || info.severity === "info" || (info.severity === "low" && !includeDev)) continue;
+      findings.push({
+        rule: "dependencies",
+        severity: info.severity === "critical" || info.severity === "high" ? "high" : info.severity === "moderate" ? "medium" : "low",
+        file: rel,
+        line: 1,
+        message: name + ": " + (info.via && info.via[0] && typeof info.via[0] === "object" ? info.via[0].title : "known vulnerability") + (info.fixAvailable ? " (fix available)" : ""),
+        evidence: info.severity,
+      });
+    }
+  }
+  if (unsupported.length) {
+    findings.push({ rule: "dependencies", severity: "low", file: unsupported[0], line: 1, message: `Unsupported dependency ecosystem(s) were not audited: ${unsupported.map((file) => path.basename(file)).join(", ")}`, evidence: "Only npm lockfiles are audited by this built-in check" });
   }
   return {
     id: "dependencies",
     title: "Dependency vulnerabilities",
-    status: findings.length ? "warn" : "pass",
+    status: findings.some((finding) => finding.severity !== "low") ? "warn" : auditFailed || unsupported.length ? "unknown" : findings.length ? "warn" : "pass",
     findings: findings.slice(0, 20),
-    count: (v.high || 0) + (v.critical || 0) + (v.moderate || 0),
+    count,
   };
 }
 
@@ -552,7 +590,8 @@ export function codeScan(root, options = {}) {
     throw new Error("Not a directory: " + root);
   }
   const ignore = loadIgnore(abs);
-  const walked = walk(abs);
+  const walkResult = walk(abs);
+  const walked = walkResult.files;
   const files = walked.filter((f) => !ignore(path.relative(abs, f).split(path.sep).join("/")));
   const ignoredFiles = walked.length - files.length;
   const rels = files.map((f) => path.relative(abs, f).split(path.sep).join("/"));
@@ -572,7 +611,7 @@ export function codeScan(root, options = {}) {
   }
 
   const extra = [];
-  if (depth !== "standard") extra.push(dependencyAudit(abs));
+  if (depth !== "standard") extra.push(dependencyAudit(abs, rels, depth === "deep"));
   if (depth === "deep") extra.push(gitHistoryScan(abs, ignore));
   const extraIds = new Set(extra.map((c) => c.id));
 
@@ -598,6 +637,17 @@ export function codeScan(root, options = {}) {
     for (const f of c.findings) all.push({ ...f, rule: c.id });
   }
 
+  checks.push({
+    id: "scan-coverage",
+    title: "Scan coverage",
+    status: walkResult.truncated ? "unknown" : "pass",
+    findings: [],
+    count: 0,
+    summary: walkResult.truncated
+      ? `The ${MAX_FILES.toLocaleString()}-file limit was reached; unvisited files may contain additional findings.`
+      : `All ${files.length.toLocaleString()} eligible files were inspected.`,
+  });
+
   let score = 100;
   for (const check of checks) {
     const hits = all.filter((f) => f.rule === check.id);
@@ -613,6 +663,7 @@ export function codeScan(root, options = {}) {
     depth,
     filesScanned: files.length,
     ignoredFiles,
+    coverage: { complete: !walkResult.truncated, fileLimit: MAX_FILES },
     score,
     grade,
     totals: {

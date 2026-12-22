@@ -134,18 +134,18 @@ def _mask(value: str) -> str:
     return value[:4] + "*" * min(12, len(value) - 4)
 
 
-def _walk(root: Path) -> list[Path]:
+def _walk(root: Path) -> tuple[list[Path], bool]:
     files: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.endswith(".egg-info")]
         for name in filenames:
             if len(files) >= MAX_FILES:
-                return files
+                return files, True
             p = Path(dirpath) / name
             if p.suffix.lower() in SKIP_EXT or p.is_symlink():
                 continue
             files.append(p)
-    return files
+    return files, False
 
 
 def _read_textable(file: Path) -> str | None:
@@ -256,36 +256,56 @@ def _pattern_findings(files: list[Path], rels: list[str]) -> list[dict]:
     return findings
 
 
-def _dependency_check(root: Path) -> dict:
+def _dependency_check(root: Path, rels: list[str], include_dev: bool = False) -> dict:
     base = {"id": "dependencies", "title": "Dependency vulnerabilities", "findings": [], "count": 0}
-    if not (root / "package.json").is_file():
+    unsupported_names = {"requirements.txt", "requirements-dev.txt", "Pipfile", "Pipfile.lock", "pyproject.toml", "poetry.lock", "uv.lock", "Cargo.toml", "Cargo.lock", "go.mod", "go.sum", "Gemfile", "Gemfile.lock", "composer.json", "composer.lock", "pom.xml"}
+    unsupported = [
+        rel for rel in rels
+        if Path(rel).name in unsupported_names
+        or (Path(rel).name.lower().startswith("requirements") and Path(rel).name.lower().endswith(".txt"))
+    ]
+    lock_files = [rel for rel in rels if Path(rel).name == "package-lock.json"]
+    has_manifest = any(Path(rel).name == "package.json" for rel in rels)
+    if not has_manifest and not unsupported and not lock_files:
         return {**base, "status": "pass"}
-    if not (root / "package-lock.json").is_file():
+    if not lock_files:
+        if unsupported:
+            name = unsupported[0]
+            return {**base, "status": "unknown", "count": 1, "findings": [{"rule": "dependencies", "severity": "low", "file": name, "line": 1, "message": "Dependency manifest detected, but this ecosystem is not audited by the built-in npm check", "evidence": "This ecosystem was not marked as passing"}]}
         return {**base, "status": "unknown", "count": 1, "findings": [{"rule": "dependencies", "severity": "low", "file": "package.json", "line": 1, "message": "No package-lock.json - dependency versions are not pinned", "evidence": "run npm install to create one"}]}
-    try:
-        proc = subprocess.run(["npm", "audit", "--json", "--omit=dev"], cwd=root, capture_output=True, text=True, timeout=90, shell=(os.name == "nt"))
-        raw = proc.stdout
-    except (OSError, subprocess.SubprocessError):
-        raw = ""
-    try:
-        report = json.loads(raw)
-    except (TypeError, ValueError):
-        return {**base, "status": "unknown", "count": 1, "findings": [{"rule": "dependencies", "severity": "low", "file": "package-lock.json", "line": 1, "message": "npm audit could not run (offline or no registry access)", "evidence": "retry when online"}]}
-    vulns = report.get("metadata", {}).get("vulnerabilities", {})
+
     findings = []
-    for name, info in (report.get("vulnerabilities") or {}).items():
-        sev = (info or {}).get("severity")
-        if sev not in ("moderate", "high", "critical"):
+    count = 0
+    audit_failed = False
+    args = ["npm", "audit", "--json"] + ([] if include_dev else ["--omit=dev"])
+    for rel in lock_files:
+        lock_dir = Path(rel).parent
+        cwd = root / lock_dir if str(lock_dir) != "." else root
+        try:
+            proc = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=90, shell=(os.name == "nt"))
+            report = json.loads(proc.stdout)
+        except (OSError, subprocess.SubprocessError, TypeError, ValueError):
+            audit_failed = True
+            findings.append({"rule": "dependencies", "severity": "low", "file": rel, "line": 1, "message": "npm audit could not run (offline, unsupported lockfile version, or registry unavailable)", "evidence": "retry with a supported npm version and registry access"})
             continue
-        via = (info.get("via") or [{}])[0]
-        title = via.get("title") if isinstance(via, dict) else "known vulnerability"
-        findings.append({
-            "rule": "dependencies", "severity": "high" if sev in ("high", "critical") else "medium",
-            "file": "package-lock.json", "line": 1,
-            "message": f"{name}: {title}" + (" (fix available)" if info.get("fixAvailable") else ""),
-            "evidence": sev,
-        })
-    return {"id": "dependencies", "title": "Dependency vulnerabilities", "status": "warn" if findings else "pass", "findings": findings[:20], "count": vulns.get("high", 0) + vulns.get("critical", 0) + vulns.get("moderate", 0)}
+        vulns = report.get("metadata", {}).get("vulnerabilities", {})
+        count += sum(vulns.get(key, 0) for key in (("low", "moderate", "high", "critical") if include_dev else ("moderate", "high", "critical")))
+        for name, info in (report.get("vulnerabilities") or {}).items():
+            sev = (info or {}).get("severity")
+            if sev not in (("low", "moderate", "high", "critical") if include_dev else ("moderate", "high", "critical")):
+                continue
+            via = (info.get("via") or [{}])[0]
+            title = via.get("title") if isinstance(via, dict) else "known vulnerability"
+            findings.append({
+                "rule": "dependencies", "severity": "high" if sev in ("high", "critical") else "medium" if sev == "moderate" else "low",
+                "file": rel, "line": 1,
+                "message": f"{name}: {title}" + (" (fix available)" if info.get("fixAvailable") else ""),
+                "evidence": sev,
+            })
+    if unsupported:
+        findings.append({"rule": "dependencies", "severity": "low", "file": unsupported[0], "line": 1, "message": "Unsupported dependency ecosystem(s) were not audited: " + ", ".join(unsupported), "evidence": "Only root npm dependencies are audited by this Python check"})
+    status = "warn" if any(item["severity"] != "low" for item in findings) else "unknown" if audit_failed or unsupported else "warn" if findings else "pass"
+    return {"id": "dependencies", "title": "Dependency vulnerabilities", "status": status, "findings": findings[:20], "count": count}
 
 
 def _tracked_secrets(root: Path) -> list[dict]:
@@ -445,7 +465,7 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
     if not abs_root.is_dir():
         raise NotADirectoryError("Not a directory: " + str(root))
     ignore = _load_ignore(abs_root)
-    walked = _walk(abs_root)
+    walked, truncated = _walk(abs_root)
     files = [f for f in walked if not ignore(f.relative_to(abs_root).as_posix())]
     ignored_files = len(walked) - len(files)
     rels = [f.relative_to(abs_root).as_posix() for f in files]
@@ -465,7 +485,7 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
 
     extra = []
     if depth != "standard":
-        extra.append(_dependency_check(abs_root))
+        extra.append(_dependency_check(abs_root, rels, include_dev=depth == "deep"))
     if depth == "deep":
         extra.append(_git_history_check(abs_root, ignore))
     extra_ids = {c["id"] for c in extra}
@@ -484,6 +504,12 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
         for f in c["findings"]:
             all_findings.append({**f, "rule": c["id"]})
 
+    checks.append({
+        "id": "scan-coverage", "title": "Scan coverage",
+        "status": "unknown" if truncated else "pass", "findings": [], "count": 0,
+        "summary": f"The {MAX_FILES:,}-file limit was reached; unvisited files may contain additional findings." if truncated else f"All {len(files):,} eligible files were inspected.",
+    })
+
     score = 100
     for check in checks:
         hits = [f for f in all_findings if f["rule"] == check["id"]]
@@ -498,6 +524,7 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
         "depth": depth,
         "filesScanned": len(files),
         "ignoredFiles": ignored_files,
+        "coverage": {"complete": not truncated, "fileLimit": MAX_FILES},
         "score": score,
         "grade": grade,
         "totals": {

@@ -105,10 +105,10 @@ export default function ScanPage() {
   const [code, setCode] = useState("");
   const [sendingCode, setSendingCode] = useState(false);
   const [fieldError, setFieldError] = useState(null);
-  // "standard" runs the 11 core checks; "deep" adds subdomain enumeration,
-  // the redirect chain, HTTP method probing and a longer exposed-file list.
+  // Standard is the small core pass. Premium adds response-policy checks;
+  // Deep adds scoped asset and redirect discovery on top of Premium.
   const [depth, setDepth] = useState("standard");
-  // The server's weekly deep-scan allowance for this visitor, when known.
+  // The server's weekly Premium/Deep allowance for this visitor, when known.
   const [quota, setQuota] = useState(null);
   const resultRef = useRef(null);
   // Guards against double submits (Enter twice) and against a late response
@@ -152,7 +152,7 @@ export default function ScanPage() {
         credentials: "same-origin", // carries the signed verification cookie
         body: JSON.stringify({
           host: value,
-          ...(depth === "deep" ? { depth: "deep" } : {}),
+          ...(depth !== "standard" ? { depth } : {}),
           ...(withEmail ? { email: email.trim(), code: code.trim() } : {}),
           ...(getRef() ? { ref: getRef() } : {}),
           ...(trap ? { website: trap } : {}),
@@ -309,6 +309,15 @@ export default function ScanPage() {
             <button
               type="button"
               className="scan-depth-opt"
+              data-active={depth === "premium"}
+              aria-pressed={depth === "premium"}
+              onClick={() => setDepth("premium")}
+            >
+              Premium
+            </button>
+            <button
+              type="button"
+              className="scan-depth-opt"
               data-active={depth === "deep"}
               aria-pressed={depth === "deep"}
               onClick={() => setDepth("deep")}
@@ -317,15 +326,17 @@ export default function ScanPage() {
             </button>
             <span className="scan-depth-note">
               {depth === "deep"
-                ? "Adds subdomain, redirect and HTTP-method checks, plus 13 more exposed-file paths. Takes longer."
-                : "The 11 core checks, in a few seconds."}
+                ? "Premium policy checks plus scoped subdomain, redirect and HTTP-method probes, with 13 additional exposure paths."
+                : depth === "premium"
+                  ? "The 11 core checks plus CORS, cookie and CSP review, with five additional exposure paths. Uses your advanced-scan allowance."
+                  : "The 11 core checks, in a few seconds."}
             </span>
           </div>
-          {quota && depth === "deep" && (
+          {quota && depth !== "standard" && (
             <p className="scan-quota" data-empty={quota.remaining <= 0}>
               {quota.remaining > 0
-                ? `Deep scans this week: ${quota.remaining} of ${quota.limit} left (${quota.planName} plan).`
-                : `No deep scans left this week on the ${quota.planName} plan.`}{" "}
+                ? `Premium and Deep scans this week: ${quota.remaining} of ${quota.limit} left (${quota.planName} plan).`
+                : `No Premium or Deep scans left this week on the ${quota.planName} plan.`}{" "}
               <a href="/#pricing">See plans</a>
             </p>
           )}
@@ -406,7 +417,7 @@ export default function ScanPage() {
                   </span>
                   <div className="scan-score-meta">
                     <strong>{preview.host}</strong>
-                    <span>{gradeWord(preview.grade)} — {preview.score}/100{preview.depth === "deep" ? " · Deep scan" : ""}</span>
+                    <span>{gradeWord(preview.grade)} — {preview.score}/100{preview.depth !== "standard" ? ` · ${preview.depth === "deep" ? "Deep" : "Premium"} scan` : ""}</span>
                   </div>
                 </div>
                 <p className="scan-teaser-line">

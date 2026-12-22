@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   CHECKS,
   DEEP_CHECK_IDS,
+  PREMIUM_CHECK_IDS,
   STANDARD_CHECK_IDS,
   isBlockedAddress,
   normalizeHost,
@@ -10,10 +11,15 @@ import {
   scan,
 } from "../src/index.js";
 
-test("the curated set has 11 standard checks and 3 deep checks", () => {
+test("the curated set has 11 standard, 3 premium, and 3 deep checks", () => {
   assert.equal(STANDARD_CHECK_IDS.length, 11);
+  assert.equal(PREMIUM_CHECK_IDS.length, 3);
   assert.equal(DEEP_CHECK_IDS.length, 3);
-  assert.equal(CHECKS.length, 14);
+  assert.equal(CHECKS.length, 17);
+  assert.deepEqual(
+    CHECKS.filter((c) => c.tier === "premium").map((c) => c.id),
+    [...PREMIUM_CHECK_IDS]
+  );
   assert.deepEqual(
     CHECKS.filter((c) => c.tier === "deep").map((c) => c.id),
     [...DEEP_CHECK_IDS]

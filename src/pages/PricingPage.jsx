@@ -6,7 +6,7 @@ import { usePageMeta } from "../lib/usePageMeta.js";
 export default function PricingPage() {
   usePageMeta(
     "Pricing - Kernveil",
-    "Free standard scans forever. Deep-scan allowances and monitoring from ₹299/month: Essential ₹299, Premium ₹399, Elite ₹499."
+    "Free standard scans forever. Premium and Deep scan allowances and monitoring from ₹299/month: Essential ₹299, Premium ₹399, Elite ₹499."
   );
 
   return (
@@ -17,7 +17,7 @@ export default function PricingPage() {
           <h1 className="page-title">Free to check. Cheap to keep watching.</h1>
           <p className="page-lede">
             The standard scan is free and unlimited. Paid plans add monitoring of your domain -
-            we re-scan and email you when something changes - plus a weekly allowance of deep scans.
+            we re-scan and email you when something changes - plus a weekly allowance of Premium and Deep scans.
           </p>
         </div>
       </section>
@@ -36,7 +36,7 @@ export default function PricingPage() {
                   <span className="plan-period">{p.price === 0 ? "forever" : "/ month"}</span>
                 </p>
                 <ul className="plan-list">
-                  <li><strong>{p.deep}</strong> deep scans per week</li>
+                  <li><strong>{p.deep}</strong> Premium or Deep scans per week</li>
                   <li>Unlimited standard scans</li>
                   <li>{p.price === 0 ? "Full report by email" : "Monitoring alerts by email"}</li>
                 </ul>
@@ -57,7 +57,7 @@ export default function PricingPage() {
           </div>
 
           <p className="plan-note mono">
-            Prices in INR, per month. Deep-scan allowances reset every 7 days. Online checkout is
+            Prices in INR, per month. Advanced-scan allowances reset every 7 days. Online checkout is
             being set up - upgrades are invoiced by email for now.
           </p>
         </div>
@@ -69,7 +69,7 @@ export default function PricingPage() {
             <div>
               <h2 className="page-callout-title">Not sure which plan fits?</h2>
               <p className="page-callout-lede">
-                Run a free scan first - it shows what your site exposes and what a deep scan adds.
+                Run a free scan first - it shows what your site exposes and what Premium and Deep scans add.
                 If you still have questions, email us and a human answers.
               </p>
             </div>

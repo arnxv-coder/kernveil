@@ -34,15 +34,9 @@ TYPE_CODES = {"A": 1, "AAAA": 28, "MX": 15, "TXT": 16, "CAA": 257, "DS": 43, "NS
 
 DKIM_SELECTORS = ["default", "google", "selector1", "selector2", "k1", "mail", "s1"]
 
-STANDARD_PATHS = [
-    ".env", ".git/config", "backup.zip", "database.sql", "config.json",
-    "wp-config.php", "phpinfo.php", "server-status", ".DS_Store", "dump.sql",
-    "secrets.json", "id_rsa",
-]
-DEEP_PATHS = [
-    ".env.local", ".env.production", ".aws/credentials", ".ssh/id_rsa",
-    ".svn/entries", "backup.tar.gz", "db.sqlite", "appsettings.json",
-]
+STANDARD_PATHS = [".env", ".git/config", "backup.sql", "wp-config.php.bak", ".DS_Store"]
+PREMIUM_PATHS = [".env.local", ".env.production", ".aws/credentials", "config.json", "secrets.json"]
+DEEP_PATHS = [".ssh/id_rsa", "id_rsa", "database.sql", "dump.sql", "backup.zip", "phpinfo.php", "server-status", ".svn/entries"]
 
 SUBDOMAIN_NAMES = ["admin", "dev", "staging", "test", "api", "mail", "vpn", "git", "internal", "jira", "jenkins", "db"]
 
@@ -58,6 +52,9 @@ CHECKS = [
     {"id": "mx", "title": "Mail routing (MX)", "tier": "standard"},
     {"id": "security-txt", "title": "security.txt", "tier": "standard"},
     {"id": "exposed-files", "title": "Exposed sensitive files", "tier": "standard"},
+    {"id": "cors-policy", "title": "Cross-origin policy", "tier": "premium"},
+    {"id": "cookie-security", "title": "Cookie security", "tier": "premium"},
+    {"id": "csp-quality", "title": "Content security policy quality", "tier": "premium"},
     {"id": "http-methods", "title": "HTTP methods & stack disclosure", "tier": "deep"},
     {"id": "redirect-chain", "title": "Redirect chain", "tier": "deep"},
     {"id": "subdomains", "title": "Subdomain exposure", "tier": "deep"},
@@ -66,11 +63,12 @@ CHECKS = [
 WEIGHTS = {
     "https": 15, "certificate": 15, "headers": 12, "spf": 6, "dkim": 6, "dmarc": 8,
     "dnssec": 6, "caa": 4, "mx": 3, "security-txt": 3, "exposed-files": 14,
+    "cors-policy": 8, "cookie-security": 7, "csp-quality": 5,
     "http-methods": 4, "redirect-chain": 4, "subdomains": 4,
 }
 
 FIXES = {
-    "https": "Redirect all HTTP traffic to HTTPS and send HSTS.",
+    "https": "Redirect HTTP to HTTPS and set HSTS with a max-age of at least one year. Add includeSubDomains only after verifying every subdomain supports HTTPS; treat preload as an explicit opt-in.",
     "certificate": "Renew the certificate and serve the full chain.",
     "headers": "Add Content-Security-Policy, X-Frame-Options and X-Content-Type-Options.",
     "spf": "Publish one SPF record ending in -all.",
@@ -81,6 +79,9 @@ FIXES = {
     "mx": "Add MX records if the domain receives mail.",
     "security-txt": "Publish /.well-known/security.txt with a Contact field.",
     "exposed-files": "Remove the file from the web root or block it at the server.",
+    "cors-policy": "Allow only required origins. Do not reflect arbitrary Origin values when credentials are allowed.",
+    "cookie-security": "Use Secure on cookies, HttpOnly on session cookies, and an appropriate SameSite policy; inspect authentication routes too.",
+    "csp-quality": "Use a restrictive Content-Security-Policy and avoid wildcard script sources or unsafe-inline/unsafe-eval where feasible.",
     "http-methods": "Disable OPTIONS/TRACE on the edge and hide stack headers.",
     "redirect-chain": "Redirect straight to the final HTTPS URL.",
     "subdomains": "Retire unused subdomains or put them behind auth.",
@@ -143,12 +144,19 @@ def _check(rule: str, title: str, status: str, summary: str, evidence: str | Non
 
 
 def _lower_headers(headers) -> dict[str, str]:
-    return {k.lower(): v for k, v in (headers or {}).items()}
+    result = {}
+    for key, value in (headers or {}).items():
+        lowered = key.lower()
+        if lowered == "set-cookie" and lowered in result:
+            result[lowered] += ", " + value
+        else:
+            result[lowered] = value
+    return result
 
 
-def _fetch(url: str, method: str = "GET", timeout: int = TIMEOUT, max_bytes: int = MAX_BODY) -> tuple[int, dict[str, str], bytes]:
+def _fetch(url: str, method: str = "GET", timeout: int = TIMEOUT, max_bytes: int = MAX_BODY, headers: dict[str, str] | None = None) -> tuple[int, dict[str, str], bytes]:
     """One request, no redirects followed. Returns (status, headers, body)."""
-    req = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    req = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT, "Accept": "*/*", **(headers or {})})
 
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *_args, **_kwargs):
@@ -198,18 +206,38 @@ def _home_page(host: str, cache: dict) -> tuple[int, dict[str, str], bytes] | No
     return cache["home"]
 
 
+def _assess_hsts(value: str | None) -> tuple[str, str]:
+    if not value:
+        return "warn", "Strict-Transport-Security is missing."
+    directives = [part.strip() for part in value.split(";")]
+    max_age = [part for part in directives if re.match(r"^max-age\s*=", part, re.I)]
+    if len(max_age) != 1:
+        return "fail", "HSTS must contain exactly one numeric max-age directive."
+    match = re.fullmatch(r"max-age\s*=\s*(\d+)", max_age[0], re.I)
+    if not match:
+        return "fail", "HSTS max-age is malformed."
+    age = int(match.group(1))
+    if age == 0:
+        return "fail", "HSTS max-age=0 disables the policy."
+    if age < 31_536_000:
+        return "warn", "HSTS expires in less than one year."
+    return "pass", "HSTS is enabled for at least one year."
+
+
 def _check_https(host: str, cache: dict) -> dict:
     try:
         status, headers, _ = _fetch("http://" + host + "/", timeout=6)  # kernveil-ignore: cleartext probe
     except Exception:
         status, headers = None, {}
     if status in (301, 302, 303, 307, 308) and (headers.get("location") or "").startswith("https://"):
-        hsts = headers.get("strict-transport-security")
         home = _home_page(host, cache)
-        hsts = hsts or (home[1].get("strict-transport-security") if home else None)
-        if hsts:
-            return _check("https", "HTTPS enforced", "pass", "HTTP redirects to HTTPS and HSTS is sent.", hsts[:140])
-        return _check("https", "HTTPS enforced", "warn", "HTTP redirects to HTTPS but HSTS is missing.", headers.get("location", "")[:140])
+        hsts = home[1].get("strict-transport-security") if home else None
+        hsts_status, hsts_summary = _assess_hsts(hsts)
+        if hsts_status == "fail":
+            return _check("https", "HTTPS enforced", "fail", "HTTP redirects to HTTPS, but " + hsts_summary.lower(), hsts or "malformed HSTS")
+        if hsts_status == "warn":
+            return _check("https", "HTTPS enforced", "warn", "HTTP redirects to HTTPS, but " + hsts_summary.lower(), hsts or "HTTP redirect observed")
+        return _check("https", "HTTPS enforced", "pass", "HTTP redirects to HTTPS and " + hsts_summary.lower(), hsts[:140])
     if status is None:
         return _check("https", "HTTPS enforced", "unknown", "Could not reach the host over HTTP.", "connection failed")
     return _check("https", "HTTPS enforced", "fail", "The site answers over plain HTTP without redirecting.", "HTTP " + str(status))
@@ -255,6 +283,96 @@ def _check_headers(host: str, cache: dict) -> dict:
     if len(missing) == len(HEADER_RULES):
         return _check("headers", "Security headers", "fail", "No security headers are sent.", "missing " + ", ".join(missing))
     return _check("headers", "Security headers", "warn", "Some security headers are missing.", "missing " + ", ".join(missing))
+
+
+def _check_cors(host: str) -> dict:
+    probe_origin = "https://kernveil.invalid"
+    try:
+        status, headers, _body = _fetch(
+            "https://" + host + "/", method="OPTIONS", timeout=6,
+            headers={"Origin": probe_origin, "Access-Control-Request-Method": "GET"},
+        )
+    except Exception as err:
+        return _check("cors-policy", "Cross-origin policy", "unknown", "Could not inspect the CORS preflight response.", str(err)[:140])
+    allowed = headers.get("access-control-allow-origin", "absent")
+    credentials = headers.get("access-control-allow-credentials", "").lower() == "true"
+    evidence = f"OPTIONS {status}; allow-origin={allowed}; allow-credentials={credentials}"
+    if allowed == probe_origin and credentials:
+        return _check("cors-policy", "Cross-origin policy", "fail", "The server reflects an arbitrary Origin and allows credentials.", evidence)
+    if allowed == probe_origin:
+        return _check("cors-policy", "Cross-origin policy", "warn", "The server reflects an arbitrary Origin; confirm cross-origin access is intentional.", evidence)
+    if allowed == "*":
+        return _check("cors-policy", "Cross-origin policy", "warn", "Wildcard CORS is enabled; confirm this endpoint serves only public data.", evidence)
+    return _check("cors-policy", "Cross-origin policy", "pass", "The homepage did not allow the scanner's arbitrary Origin; other routes were not assessed.", evidence)
+
+
+def _check_cookie_security(host: str) -> dict:
+    try:
+        _status, headers, _body = _fetch("https://" + host + "/", timeout=6)
+    except Exception as err:
+        return _check("cookie-security", "Cookie security", "unknown", "Could not inspect homepage cookie headers.", str(err)[:140])
+    raw = headers.get("set-cookie", "")
+    if not raw:
+        return _check("cookie-security", "Cookie security", "unknown", "No cookie was observed on the homepage; authentication routes were not assessed.", "no Set-Cookie on /")
+    # urllib may combine cookies; split only where a new cookie pair follows,
+    # preserving the comma inside Expires dates.
+    cookies = re.split(r",\s*(?=[^;,\s]+=)", raw)[:12]
+    problems = []
+    evidence = []
+    for cookie in cookies:
+        pair, *attributes = cookie.split(";")
+        name = pair.split("=", 1)[0].strip()[:80] or "unnamed cookie"
+        attrs = [part.strip().lower() for part in attributes]
+        session_like = bool(re.search(r"session|auth|token|jwt|sid", name, re.I))
+        secure = "secure" in attrs
+        httponly = "httponly" in attrs
+        samesite = next((item for item in attrs if item.startswith("samesite=")), "")
+        issues = []
+        if not secure:
+            issues.append("Secure missing")
+        if session_like and not httponly:
+            issues.append("HttpOnly missing")
+        if session_like and not samesite:
+            issues.append("SameSite missing")
+        if samesite == "samesite=none" and not secure:
+            issues.append("SameSite=None without Secure")
+        evidence.append(name + ": " + (", ".join(issues) if issues else "expected flags observed"))
+        if issues:
+            problems.append((name, session_like, secure, "SameSite=None without Secure" in issues, issues))
+    critical = [item for item in problems if (item[1] and not item[2]) or item[3]]
+    if critical:
+        return _check("cookie-security", "Cookie security", "fail", "Security-sensitive cookies lack required transport protections.", "; ".join(evidence)[:200])
+    if problems:
+        return _check("cookie-security", "Cookie security", "warn", "Review observed cookie attributes; only homepage cookies were inspected.", "; ".join(evidence)[:200])
+    return _check("cookie-security", "Cookie security", "pass", "Observed homepage cookies include the expected transport and session protections.", "; ".join(evidence)[:200])
+
+
+def _check_csp_quality(host: str) -> dict:
+    try:
+        _status, headers, _body = _fetch("https://" + host + "/", timeout=6)
+    except Exception as err:
+        return _check("csp-quality", "Content security policy quality", "unknown", "Could not inspect CSP quality.", str(err)[:140])
+    csp = headers.get("content-security-policy")
+    if not csp:
+        return _check("csp-quality", "Content security policy quality", "unknown", "No CSP was observed; its absence is already covered by the security-headers check.")
+    directives = {}
+    for part in csp.split(";"):
+        tokens = part.strip().split()
+        if tokens:
+            directives[tokens[0].lower()] = [value.lower() for value in tokens[1:]]
+    script = directives.get("script-src", directives.get("default-src", []))
+    risks = []
+    if "default-src" not in directives:
+        risks.append("default-src absent")
+    if any(value in ("*", "'unsafe-inline'", "'unsafe-eval'") for value in script):
+        risks.append("script policy contains a wildcard or unsafe source")
+    if "'none'" not in directives.get("object-src", []):
+        risks.append("object-src is not restricted to 'none'")
+    if "frame-ancestors" not in directives and not headers.get("x-frame-options"):
+        risks.append("no frame-ancestors or X-Frame-Options observed")
+    if risks:
+        return _check("csp-quality", "Content security policy quality", "warn", "Review the homepage CSP: " + "; ".join(risks) + ". Other routes were not assessed.", str(len(directives)) + " directives")
+    return _check("csp-quality", "Content security policy quality", "pass", "The homepage CSP avoids common high-risk patterns; this heuristic does not prove XSS resistance or cover other routes.", str(len(directives)) + " directives")
 
 
 def _check_spf(host: str) -> dict:
@@ -339,7 +457,7 @@ def _check_security_txt(host: str) -> dict:
 
 
 SIGNATURES = [
-    (re.compile(rb"^DB_|^APP_KEY=|^APP_SECRET=", re.MULTILINE), ".env"),
+    (re.compile(rb"^[A-Za-z0-9_]*(?:API[_-]?KEY|SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE[_-]?KEY|DB_|APP_KEY)[A-Za-z0-9_]*\s*=\s*\S+", re.IGNORECASE | re.MULTILINE), ".env"),
     (re.compile(rb"\[core\]"), ".git/config"),
     (re.compile(rb"<web-app"), "server-status"),
     (re.compile(rb"CREATE TABLE|INSERT INTO|-- MySQL dump", re.IGNORECASE), "SQL dump"),
@@ -351,7 +469,7 @@ SIGNATURES = [
 
 
 def _check_exposed_files(host: str, depth: str) -> dict:
-    paths = STANDARD_PATHS + (DEEP_PATHS if depth == "deep" else [])
+    paths = STANDARD_PATHS + (PREMIUM_PATHS if depth in ("premium", "deep") else []) + (DEEP_PATHS if depth == "deep" else [])
     # Catch-all detection: a random path that answers like a real page means
     # every 200 below is meaningless.
     probe = "kv-" + "".join(random.choice(string.ascii_lowercase + string.digits) for _ in range(12))
@@ -404,25 +522,71 @@ def _check_http_methods(host: str) -> dict:
 
 def _check_redirect_chain(host: str) -> dict:
     url = "http://" + host + "/"  # kernveil-ignore: cleartext probe
-    chain = [url]
+    chain = []
+    out_of_scope = False
     for _ in range(5):
+        parts = urllib.parse.urlsplit(url)
+        try:
+            port = parts.port
+        except ValueError:
+            out_of_scope = True
+            break
+        if (parts.scheme not in ("http", "https") or parts.hostname != host or parts.username or parts.password
+                or port not in (None, 80, 443)):
+            out_of_scope = True
+            break
+        try:
+            resolve_public(host)
+        except ValueError:
+            chain.append((_safe_url(url), "blocked", None))
+            out_of_scope = True
+            break
         try:
             status, headers, _body = _fetch(url, timeout=6)
-        except Exception as err:
-            return _check("redirect-chain", "Redirect chain", "unknown", "A hop could not be reached.", str(err)[:140])
+        except Exception:
+            chain.append((_safe_url(url), "error", None))
+            return _check("redirect-chain", "Redirect chain", "unknown", "A hop could not be reached.", "request failed; URL query data was omitted")
         location = headers.get("location")
+        chain.append((_safe_url(url), status, _safe_url(urllib.parse.urljoin(url, location)) if location else None))
         if status not in (301, 302, 303, 307, 308) or not location:
             break
-        url = urllib.parse.urljoin(url, location)
-        chain.append(url)
-    final = chain[-1]
-    if any(hop.startswith("http://") for hop in chain[1:]) and final.startswith("https://"):  # kernveil-ignore: plain-HTTP detection
-        return _check("redirect-chain", "Redirect chain", "warn", "The chain dips through plain HTTP.", " -> ".join(chain)[:200])
-    if not final.startswith("https://"):
-        return _check("redirect-chain", "Redirect chain", "fail", "The chain ends on plain HTTP.", " -> ".join(chain)[:200])
+        next_url = urllib.parse.urljoin(url, location)
+        next_parts = urllib.parse.urlsplit(next_url)
+        try:
+            next_port = next_parts.port
+        except ValueError:
+            out_of_scope = True
+            url = next_url
+            break
+        if (next_parts.scheme not in ("http", "https") or next_parts.hostname != host
+                or next_parts.username or next_parts.password or next_port not in (None, 80, 443)):
+            out_of_scope = True
+            url = next_url
+            break
+        url = next_url
+    evidence = " -> ".join(
+        f"{source} [{status}]" + (f" -> {destination}" if destination else "")
+        for source, status, destination in chain
+    )[:240]
+    if out_of_scope:
+        return _check("redirect-chain", "Redirect chain", "warn", "The chain leaves the scanned hostname or fails address validation; that destination was not requested.", evidence)
+    if not url.startswith("https://"):
+        return _check("redirect-chain", "Redirect chain", "fail", "The chain ends on plain HTTP.", evidence)
+    if len(chain) > 2 and any(source.startswith("http://") and source != chain[0][0] for source, _status, _dest in chain):  # kernveil-ignore: plain-HTTP detection
+        return _check("redirect-chain", "Redirect chain", "warn", "The chain revisits plain HTTP.", evidence)
     if len(chain) > 3:
-        return _check("redirect-chain", "Redirect chain", "warn", "Long redirect chain.", " -> ".join(chain)[:200])
-    return _check("redirect-chain", "Redirect chain", "pass", "The redirect chain is short and ends on HTTPS.", " -> ".join(chain)[:200])
+        return _check("redirect-chain", "Redirect chain", "warn", "Long redirect chain.", evidence)
+    return _check("redirect-chain", "Redirect chain", "pass", "The redirect chain is short and ends on HTTPS.", evidence)
+
+
+def _safe_url(url: str) -> str:
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname or ""
+        netloc = host + (f":{parts.port}" if parts.port else "")
+        return urllib.parse.urlunsplit((parts.scheme, netloc, parts.path, "", ""))[:180]
+    except (ValueError, TypeError):
+        return "unparseable redirect location"
 
 
 def _check_subdomains(host: str) -> dict:
@@ -451,11 +615,11 @@ def _is_ip(value: str) -> bool:
 # ---------------------------------------------------------------- entry
 
 def scan(raw_host: str, depth: str = "standard") -> dict:
-    """Scan a domain. depth: "standard" | "deep".
+    """Scan a domain. depth: "standard" | "premium" | "deep".
 
     Raises ValueError with a visitor-facing message for bad or private hosts.
     """
-    depth = "deep" if depth == "deep" else "standard"
+    depth = "deep" if depth == "deep" else "premium" if depth == "premium" else "standard"
     host = normalize_host(raw_host)
     addresses = resolve_public(host)
     cache: dict = {}
@@ -473,6 +637,8 @@ def scan(raw_host: str, depth: str = "standard") -> dict:
         _check_security_txt(host),
         _check_exposed_files(host, depth),
     ]
+    if depth in ("premium", "deep"):
+        checks.extend([_check_cors(host), _check_cookie_security(host), _check_csp_quality(host)])
     if depth == "deep":
         checks.extend([_check_http_methods(host), _check_redirect_chain(host), _check_subdomains(host)])
 

@@ -3,8 +3,9 @@
    Public domain scanner.
 
    POST { host }                     -> redacted preview (score + issue count)
-   POST { host, depth: "deep" }     -> same, with the extra deep-scan checks
-                                        (metered per week by plan)
+   POST { host, depth: "premium" } -> CORS, cookie and CSP review, plus extra paths
+   POST { host, depth: "deep" }     -> Premium plus scoped discovery checks
+                                        (both advanced depths share the weekly allowance)
    POST { host, email, code }        -> verified; report emailed to the visitor
                                         and the lead is emailed to the owner
 
@@ -168,8 +169,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Malformed request." });
     }
     host = raw.host;
-    // Deep is the only alternative; anything else falls back to standard.
-    depth = raw.depth === "deep" ? "deep" : "standard";
+    depth = raw.depth === "deep" ? "deep" : raw.depth === "premium" ? "premium" : "standard";
     email = typeof raw.email === "string" ? raw.email.trim().toLowerCase() : "";
     code = typeof raw.code === "string" ? raw.code.trim() : "";
     // Campaign source from the bio link (?ref=ig). Cosmetic, so sanitize
@@ -179,9 +179,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Malformed request." });
   }
 
-  // A deep scan runs roughly twice the checks and probes many more paths, so
-  // it gets a tighter network budget than a standard scan.
-  const ipMax = depth === "deep" ? Math.max(4, Math.floor(MAX_PER_WINDOW / 3)) : MAX_PER_WINDOW;
+  // Advanced scans add network probes, so use tighter per-IP limits.
+  const ipMax = depth === "deep"
+    ? Math.max(4, Math.floor(MAX_PER_WINDOW / 3))
+    : depth === "premium"
+      ? Math.max(4, Math.floor(MAX_PER_WINDOW / 2))
+      : MAX_PER_WINDOW;
   if (await overLimit(`scan:ip:${clientKey(req)}`, ipMax)) {
     return res.status(429).json({
       error: "Too many scans from this network. Try again later, or email us and we will run it for you.",
@@ -208,11 +211,11 @@ export default async function handler(req, res) {
     });
   }
 
-  // Deep scans are metered per week: 2 on the free plan, more on paid plans.
+  // Premium and Deep scans share the existing weekly advanced-scan allowance.
   // The identity is the verified email when there is one, otherwise the
   // network. With no database everyone is on the free plan.
   let quota = null;
-  if (depth === "deep") {
+  if (depth === "premium" || depth === "deep") {
     const identity = verifiedEmail ? `email:${verifiedEmail}` : `ip:${clientKey(req)}`;
     let planId = "free";
     if (verifiedEmail && hasDb()) {
@@ -234,7 +237,7 @@ export default async function handler(req, res) {
     };
     if (used.blocked) {
       return res.status(429).json({
-        error: `Deep scan limit reached (${limit} per week on ${PLANS[planId].name}). Upgrade your plan or try again in ${used.retryMins} minutes.`,
+        error: `Advanced scan limit reached (${limit} per week on ${PLANS[planId].name}). Upgrade your plan or try again in ${used.retryMins} minutes.`,
         code: "DEEP_QUOTA",
         quota,
       });

@@ -20,10 +20,10 @@ import { aiReview } from "./aiReview.js";
 
 export { isBlockedAddress, normalizeHost, parseAllowHeader, readCapped, scanHost, toPreview, codeScan, aiReview };
 
-/** Codebase scan tiers. Only standard runs locally; premium and deep are plan-gated. */
+/** Codebase scan tiers. Local libraries and CLIs can run every tier. */
 export const CODE_TIERS = Object.freeze(["standard", "premium", "deep"]);
 
-/** The checks every scan runs. */
+/** The checks every website scan runs. */
 export const STANDARD_CHECK_IDS = Object.freeze([
   "https-enforced",
   "tls-certificate",
@@ -38,18 +38,21 @@ export const STANDARD_CHECK_IDS = Object.freeze([
   "exposed-files",
 ]);
 
-/** The extra checks a deep scan adds. */
+/** Extra website checks added at Premium depth. */
+export const PREMIUM_CHECK_IDS = Object.freeze(["cors-policy", "cookie-security", "csp-quality"]);
+
+/** Extra website checks added at Deep depth. */
 export const DEEP_CHECK_IDS = Object.freeze(["http-methods", "redirect-chain", "subdomains"]);
 
 /**
  * The curated check set, in report order:
- * `{ id, title, tier: "standard" | "deep" }`.
+ * `{ id, title, tier: "standard" | "premium" | "deep" }`.
  */
 export const CHECKS = Object.freeze(
   Object.entries(RULE_TITLES).map(([id, title]) => ({
     id,
     title,
-    tier: DEEP_CHECK_IDS.includes(id) ? "deep" : "standard",
+    tier: DEEP_CHECK_IDS.includes(id) ? "deep" : PREMIUM_CHECK_IDS.includes(id) ? "premium" : "standard",
   }))
 );
 
@@ -57,12 +60,12 @@ export const CHECKS = Object.freeze(
  * Scans one host and returns the graded report.
  *
  * @param {string} host a domain name, with or without a scheme or path
- * @param {{ depth?: "standard" | "deep" }} [options]
+ * @param {{ depth?: "standard" | "premium" | "deep" }} [options]
  * @returns {Promise<object>} `{ host, depth, scannedAt, dnsOk, addresses?, checks, score, grade, totals }`
  * @throws when the host is malformed or resolves to a private address
  */
 export async function scan(host, options = {}) {
-  return scanHost(host, { depth: options.depth === "deep" ? "deep" : "standard" });
+  return scanHost(host, { depth: options.depth === "deep" ? "deep" : options.depth === "premium" ? "premium" : "standard" });
 }
 
 export default scan;

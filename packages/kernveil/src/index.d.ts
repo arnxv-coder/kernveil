@@ -24,7 +24,7 @@ export interface ScanTotals {
 
 export interface ScanResult {
   host: string;
-  depth: "standard" | "deep";
+  depth: "standard" | "premium" | "deep";
   scannedAt: string;
   dnsOk: boolean;
   addresses?: string[];
@@ -35,7 +35,7 @@ export interface ScanResult {
 }
 
 export interface ScanOptions {
-  depth?: "standard" | "deep";
+  depth?: "standard" | "premium" | "deep";
 }
 
 export interface AiReviewOptions {
@@ -68,10 +68,11 @@ export interface AiReviewResult {
 export interface CheckInfo {
   id: string;
   title: string;
-  tier: "standard" | "deep";
+  tier: "standard" | "premium" | "deep";
 }
 
 export declare const STANDARD_CHECK_IDS: readonly string[];
+export declare const PREMIUM_CHECK_IDS: readonly string[];
 export declare const DEEP_CHECK_IDS: readonly string[];
 export declare const CHECKS: readonly CheckInfo[];
 
@@ -88,7 +89,7 @@ export declare function toPreview(result: ScanResult): {
   grade: string;
   totals: ScanTotals;
   issues: number;
-  depth: "standard" | "deep";
+  depth: "standard" | "premium" | "deep";
 };
 export declare function normalizeHost(input: unknown): string;
 export declare function isBlockedAddress(ip: string): boolean;

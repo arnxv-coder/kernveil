@@ -6,8 +6,8 @@ package: curated website and codebase security checks, zero dependencies
 
 - **Website scan** - HTTPS/HSTS, TLS certificate, security headers, SPF,
   DKIM, DMARC, DNSSEC, CAA, MX, security.txt and exposed sensitive files.
-  `deep` adds HTTP methods & stack disclosure, the redirect chain and
-  subdomain exposure.
+  `premium` adds CORS preflight, homepage cookie and CSP-quality checks plus
+  extra file paths; `deep` adds scoped redirects, HTTP-method and subdomain checks.
 - **Codebase scan** - three tiers: `standard` (secrets by known format,
   high-entropy assignments, `.env` hygiene, credential files), `premium`
   (dangerous code patterns, dependency audit, secret files tracked by git)
@@ -27,7 +27,7 @@ pip install kernveil
 ## CLI
 
 ```
-kernveil <domain> [--deep] [--json] [--ci]
+kernveil <domain> [--premium|--deep] [--json] [--ci]
 kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 ```
 
@@ -36,7 +36,7 @@ kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 ```python
 from kernveil import scan, code_scan
 
-web = scan("example.com", depth="deep")       # raises ValueError for bad/private hosts
+web = scan("example.com", depth="premium")    # standard | premium | deep
 print(web["score"], web["grade"])
 
 code = code_scan("./my-app", depth="premium")
