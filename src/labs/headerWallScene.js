@@ -12,7 +12,7 @@ export function mountHeaderWall(canvas) {
     width: LOGICAL_W,
     height: LOGICAL_H,
     grid: 24,
-    theme: "light",
+    theme: "dark",
   });
 
   let sim = { on: {}, lastBlocked: null, hover: null, reduce: false };

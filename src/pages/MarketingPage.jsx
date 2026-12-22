@@ -4,10 +4,7 @@ import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
-import SpriteTurntable from "../components/SpriteTurntable.jsx";
-import PixelAnimals from "../components/PixelAnimals.jsx";
 import MockSite from "../components/MockSite.jsx";
-import ScanStory from "../components/ScanStory.jsx";
 
 const SAFEGUARDS = [
   {
@@ -293,9 +290,6 @@ export default function MarketingPage() {
           </div>
         </section>
 
-        {/* ============ SCAN STORY ============ */}
-        <ScanStory />
-
         {/* ============ HOW IT WORKS ============ */}
         <section className="howitsworks" id="how-it-works">
           <ScanRouteStage />
@@ -303,36 +297,6 @@ export default function MarketingPage() {
 
         {/* ============ HEADER WALL LAB ============ */}
         <HeaderWallLab />
-
-        {/* ============ SPRITE TURNTABLE ============ */}
-        <section className="sprite-turntable-section" id="sprite-turntable" aria-labelledby="sprite-turntable-title">
-          <div className="container">
-            <div className="section-head" data-reveal>
-              <span className="eyebrow">Craft</span>
-              <h2 className="section-title" id="sprite-turntable-title">Built pixel by pixel</h2>
-              <p className="section-lede">
-                Our brand mark rendered as a rotatable pixel-art turntable — four orthographic views
-                carved into a voxel stack, then spun in the browser with zero external assets.
-              </p>
-            </div>
-            <div className="sprite-turntable-wrap" data-reveal>
-              <SpriteTurntable
-                slicesSrc="/sprite-slices.png"
-                sliceCount={36}
-                sliceSize={{ w: 42, h: 42 }}
-                autoSpin={true}
-                spinSpeed={15}
-                squash={0.75}
-                spacing={1.0}
-                scale={6}
-                aria-label="Kernveil security shield — interactive pixel turntable. Drag to rotate."
-              />
-            </div>
-            <div className="pixel-pets-wrap" data-reveal>
-              <PixelAnimals />
-            </div>
-          </div>
-        </section>
 
         {/* ============ EXAMPLE FINDING ============ */}
         <section className="example-finding" id="example-finding">
