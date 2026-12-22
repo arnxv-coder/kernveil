@@ -3358,3 +3358,11 @@
     max-width: none;
   }
 }
+
+/* ---- page canvas: dark behind marketing pages (overscroll, load) ---- */
+body:has(.marketing-page) {
+  background: #0a0a0b;
+}
+.marketing-page {
+  color-scheme: dark;
+}
