@@ -18,6 +18,7 @@ import { canReachVisitors, send } from "./_lib/mailer.js";
 import { validateEmail } from "./_lib/emailGuard.js";
 import { issueToken, checkToken, newCode, cookieHeader, tokenFromCookie } from "./_lib/verifyToken.js";
 import { hasDb, query } from "./_lib/db.js";
+import { rejectCrossOrigin } from "./_lib/originGuard.js";
 import { hitLimit, getPlan } from "./_lib/store.js";
 import { maskEmail } from "./_lib/logSafe.js";
 import { startSession, endSession, sessionUser } from "./_lib/session.js";
@@ -384,6 +385,7 @@ async function logout(req, res) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   const action = String((req.query && req.query.action) || "");
 
   try {

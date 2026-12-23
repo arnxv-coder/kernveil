@@ -232,7 +232,7 @@ export default function DemoLayout({ page, children }) {
               className="avatar"
               id="accountBtn"
               type="button"
-              aria-label={`Account menu — ${accountInitials}`}
+              aria-label={accountInitials}
               aria-expanded={accountOpen}
               aria-haspopup="menu"
               onClick={(e) => {
@@ -297,7 +297,7 @@ export default function DemoLayout({ page, children }) {
         </div>
         <div className="sidebar-spacer"></div>
         <p
-          style={{ fontSize: "0.75rem", color: "var(--text-3)", padding: "0 0.7rem", lineHeight: "1.5" }}
+          style={{ fontSize: "0.75rem", color: "var(--text-2)", padding: "0 0.7rem", lineHeight: "1.5" }}
           className="mono"
         >
           Demo workspace · fictional sample data · not a real security scan

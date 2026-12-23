@@ -190,7 +190,7 @@ body.demo-body {
   align-items: center;
   gap: 0.4rem;
   font-size: 0.82rem;
-  color: var(--text-3);
+  color: var(--text-2);
   padding: 0.4rem 0.7rem;
   border-radius: var(--r-sm);
   transition: color var(--dur), background var(--dur);
@@ -767,6 +767,7 @@ body.demo-body {
   font-size: 0.9rem;
   color: var(--text-1);
   line-height: 1.5;
+  min-width: 0;
 }
 
 .recommend-action li::before {
@@ -1055,6 +1056,7 @@ body.demo-body {
 
 .seg {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
   background: var(--inset);
   border: 1px solid var(--border-faint);
@@ -3943,7 +3945,7 @@ body.demo-body {
 
 .rpt-list-date {
   font-size: 0.75rem;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .rpt-list-title-row {
@@ -3975,7 +3977,7 @@ body.demo-body {
   display: inline-block;
   margin-left: 0.5rem;
   font-size: 0.75rem;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .rpt-list-cta {
@@ -4748,14 +4750,14 @@ body.demo-body {
   background: var(--surface-2);
   font-weight: 600;
 }
-.pl-matrix-head em { color: var(--text-3); font-size: 0.75rem; font-style: normal; font-weight: 400; }
+.pl-matrix-head em { color: var(--text-2); font-size: 0.75rem; font-style: normal; font-weight: 400; }
 .pl-matrix-group-label {
   padding: 0.5rem 0.8rem 0.2rem;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-3);
+  color: var(--text-2);
   background: var(--inset);
 }
 .pl-matrix-row b { color: var(--text-1); font-weight: 600; }
@@ -5567,9 +5569,15 @@ body.demo-body {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
+.recommend-body > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .recommend-action,
 .recommend-why {
   min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 720px) {

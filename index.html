@@ -25,81 +25,8 @@
   <link rel="preload" href="/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/ibm-plex-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem("kernveil.motion") === "on") {
-          document.documentElement.classList.add("kv-motion");
-        }
-        if (localStorage.getItem("kernveil.theme") === "light") {
-          document.documentElement.dataset.theme = "light";
-          var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute("content", "#f6f5f1");
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://kernveil.vercel.app/#org",
-          "name": "Kernveil",
-          "url": "https://kernveil.vercel.app/",
-          "email": "playnav.yt@gmail.com"
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://kernveil.vercel.app/#site",
-          "name": "Kernveil",
-          "url": "https://kernveil.vercel.app/",
-          "publisher": { "@id": "https://kernveil.vercel.app/#org" }
-        },
-        {
-          "@type": "SoftwareApplication",
-          "name": "Kernveil",
-          "applicationCategory": "SecurityApplication",
-          "operatingSystem": "Web",
-          "url": "https://kernveil.vercel.app/scan",
-          "description": "Free website security scan: HTTPS, security headers, email authentication and exposed files, with plain-English findings.",
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
-        }
-      ]
-    }
-  </script>
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://kernveil.vercel.app/#org",
-          "name": "Kernveil",
-          "url": "https://kernveil.vercel.app/",
-          "email": "playnav.yt@gmail.com"
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://kernveil.vercel.app/#site",
-          "name": "Kernveil",
-          "url": "https://kernveil.vercel.app/",
-          "publisher": { "@id": "https://kernveil.vercel.app/#org" }
-        },
-        {
-          "@type": "SoftwareApplication",
-          "name": "Kernveil",
-          "applicationCategory": "SecurityApplication",
-          "operatingSystem": "Web",
-          "url": "https://kernveil.vercel.app/scan",
-          "description": "Free website security scan: HTTPS, security headers, email authentication and exposed files, with plain-English findings and what to fix first.",
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
-        }
-      ]
-    }
-  </script>
-  <script type="application/ld+json">
+  <script src="/theme-init.js"></script>
+      <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [

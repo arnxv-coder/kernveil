@@ -1,3 +1,5 @@
+import { rejectCrossOrigin } from "./_lib/originGuard.js";
+
 /* ============================================================
    Kernveil - /api/vitals
    Accepts one Core Web Vitals sample from the browser and stores it
@@ -34,6 +36,7 @@ function rateLimited(key) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");

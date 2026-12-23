@@ -14,6 +14,7 @@ import { issueToken, cookieHeader, newCode } from "./_lib/verifyToken.js";
 import { hasDb } from "./_lib/db.js";
 import { hitLimit } from "./_lib/store.js";
 import { maskEmail } from "./_lib/logSafe.js";
+import { rejectCrossOrigin } from "./_lib/originGuard.js";
 
 const MAX_SENDS_PER_IP_HOUR = 5;
 const MAX_SENDS_PER_ADDRESS_HOUR = 3;
@@ -76,6 +77,7 @@ function clientIp(req) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Use POST." });

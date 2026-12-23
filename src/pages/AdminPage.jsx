@@ -1,12 +1,17 @@
 /* ============================================================
    Kernveil - internal admin
    Reads saved leads and scans from /api/admin. Protected by
-   ADMIN_SECRET, which is kept in sessionStorage only.
+   ADMIN_SECRET, which stays in memory for this page session.
    ============================================================ */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../../styles/admin.css";
 
-const SECRET_KEY = "kv-admin-secret";
+try {
+  // Remove credentials left behind by older builds that used sessionStorage.
+  sessionStorage.removeItem("kv-admin-secret");
+} catch {
+  // Storage may be unavailable in locked-down browser contexts.
+}
 
 async function adminFetch(secret, path, options = {}) {
   const res = await fetch(path, {
@@ -71,7 +76,7 @@ function ScanDetail({ scan, onClose }) {
 }
 
 export default function AdminPage() {
-  const [secret, setSecret] = useState(() => sessionStorage.getItem(SECRET_KEY) || "");
+  const [secret, setSecret] = useState("");
   const [authed, setAuthed] = useState(false);
   const [tab, setTab] = useState("leads");
   const [leads, setLeads] = useState([]);
@@ -119,7 +124,6 @@ export default function AdminPage() {
           setScans((prev) => (offset ? [...prev, ...(data.scans || [])] : data.scans || []));
         }
         setAuthed(true);
-        sessionStorage.setItem(SECRET_KEY, givenSecret);
       } catch (e) {
         if (run === seq.current) {
           setError(e.message);
@@ -181,6 +185,7 @@ export default function AdminPage() {
             placeholder="Admin secret"
             autoFocus
           />
+          <p className="admin-muted">The key stays in memory and clears on lock or refresh.</p>
           <button className="admin-btn admin-btn-primary" type="submit" disabled={loading || !secret}>
             {loading ? "Checking…" : "Unlock"}
           </button>
@@ -200,7 +205,6 @@ export default function AdminPage() {
             className="admin-btn"
             type="button"
             onClick={() => {
-              sessionStorage.removeItem(SECRET_KEY);
               setSecret("");
               setAuthed(false);
             }}

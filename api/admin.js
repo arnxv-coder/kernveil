@@ -12,6 +12,7 @@ import { isAdmin } from "./_lib/adminAuth.js";
 import { hasDb } from "./_lib/db.js";
 import { getScan, hitLimit, listLeads, listScans, saveScan, vitalSummary } from "./_lib/store.js";
 import { scanHost } from "./_lib/scanCore.js";
+import { rejectCrossOrigin } from "./_lib/originGuard.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -63,6 +64,7 @@ function clampLimit(value) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   if (!isAdmin(req)) {
     const ip = clientIp(req);

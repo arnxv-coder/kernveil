@@ -1,3 +1,5 @@
+import { rejectCrossOrigin } from "./_lib/originGuard.js";
+
 /* ============================================================
    Kernveil — /api/scan
    Public domain scanner.
@@ -152,6 +154,7 @@ function verifySubmittedCode(req, res, email, submitted) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Use POST." });
