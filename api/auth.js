@@ -1,15 +1,17 @@
 /* ============================================================
-   Kernveil - accounts
+   Accounts
    One endpoint with actions, so the 12-function Vercel limit keeps
    breathing room:
 
-     POST /api/auth?action=request   { email }        -> emails a code
-     POST /api/auth?action=verify    { email, code }  -> sets the session
-     GET  /api/auth?action=me                         -> user + history
-     POST /api/auth?action=logout                    -> drops the session
+     POST /api/auth?action=register  { name, email, password }  -> creates the account and signs in
+     POST /api/auth?action=login     { email, password }        -> signs in with a password
+     POST /api/auth?action=request   { email }                  -> emails a one-time code
+     POST /api/auth?action=verify    { email, code }            -> signs in with the code (creates the account if new)
+     GET  /api/auth?action=me                                   -> user + history
+     POST /api/auth?action=logout                               -> drops the session
 
-   There are no passwords: proving you own the address is the whole
-   of both sign-up and sign-in.
+   Passwords are hashed with scrypt (api/_lib/password.js). The emailed
+   code stays as the passwordless alternative to sign-in.
    ============================================================ */
 
 import { canReachVisitors, send } from "./_lib/mailer.js";
@@ -20,12 +22,18 @@ import { hitLimit, getPlan } from "./_lib/store.js";
 import { maskEmail } from "./_lib/logSafe.js";
 import { startSession, endSession, sessionUser } from "./_lib/session.js";
 import { PLANS, planFor } from "./_lib/plans.js";
+import { hashPassword, verifyPassword, validatePassword, burnPasswordCheck } from "./_lib/password.js";
+import { ensureAuthSchema } from "./_lib/authSchema.js";
 
 const TOKEN_TTL_SECONDS = 10 * 60;
 const HOUR_MS = 60 * 60 * 1000;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const RESEND_AFTER_MS = 60 * 1000;
 const MAX_SENDS_PER_IP_HOUR = 10;
 const MAX_SENDS_PER_ADDRESS_HOUR = 5;
+const MAX_REGISTER_PER_IP_HOUR = 10;
+const MAX_LOGIN_PER_IP = 40;
+const MAX_LOGIN_PER_ADDRESS = 10;
 
 // Fallback buckets when the database is not configured (per instance only).
 const memory = new Map();
@@ -66,6 +74,153 @@ function clientIp(req) {
 function readBody(req) {
   if (typeof req.body === "string") return JSON.parse(req.body || "{}");
   return req.body || {};
+}
+
+/** Display name for the account. Kept short and stripped of control characters. */
+export function cleanName(input) {
+  const name = String(input || "").replace(/\s+/g, " ").trim();
+  if (!name) return { ok: false, error: "Enter your name.", field: "name" };
+  if (name.length < 2) return { ok: false, error: "Your name should be at least 2 characters.", field: "name" };
+  if (name.length > 60) return { ok: false, error: "Keep your name under 60 characters.", field: "name" };
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f<>]/.test(name)) {
+    return { ok: false, error: "That name contains characters we cannot use.", field: "name" };
+  }
+  return { ok: true, name };
+}
+
+async function register(req, res) {
+  let raw;
+  try {
+    raw = readBody(req);
+  } catch {
+    return res.status(400).json({ error: "Malformed request." });
+  }
+  // Honeypot: hidden from people, so anything in it is a bot.
+  if (typeof raw.website === "string" && raw.website.trim()) {
+    return res.status(400).json({ error: "Malformed request." });
+  }
+
+  const nameCheck = cleanName(raw.name);
+  if (!nameCheck.ok) return res.status(400).json({ error: nameCheck.error, field: "name" });
+
+  const emailCheck = validateEmail(raw.email);
+  if (!emailCheck.ok) return res.status(400).json({ error: emailCheck.error, field: "email" });
+
+  const passwordCheck = validatePassword(raw.password, emailCheck.email);
+  if (!passwordCheck.ok) return res.status(400).json({ error: passwordCheck.error, field: "password" });
+
+  if (!hasDb()) {
+    return res.status(503).json({
+      error: "Accounts are not available on this deployment yet.",
+      code: "NO_DATABASE",
+    });
+  }
+  await ensureAuthSchema();
+
+  const ip = await limit(`auth:register:ip:${clientIp(req)}`, MAX_REGISTER_PER_IP_HOUR, HOUR_MS);
+  if (ip.blocked) {
+    return res.status(429).json({
+      error: `Too many accounts created from this network. Try again in ${ip.retryMins} minute${ip.retryMins > 1 ? "s" : ""}.`,
+    });
+  }
+
+  const { rows: existing } = await query(
+    "select id, email, name, password_hash from users where lower(email) = lower($1)",
+    [emailCheck.email],
+  );
+  const taken = { error: "An account with this email already exists. Log in instead.", field: "email", code: "EMAIL_TAKEN" };
+  if (existing[0] && existing[0].password_hash) {
+    return res.status(409).json(taken);
+  }
+
+  const passwordHash = await hashPassword(raw.password);
+  let user;
+  if (existing[0]) {
+    // Passwordless account claiming a password: same person, new credential.
+    const { rows } = await query(
+      `update users set name = $2, password_hash = $3, last_seen_at = now()
+        where id = $1
+        returning id, email, name, created_at`,
+      [existing[0].id, nameCheck.name, passwordHash],
+    );
+    user = rows[0];
+  } else {
+    const { rows } = await query(
+      `insert into users (email, name, password_hash) values ($1, $2, $3)
+       on conflict (email) do nothing
+       returning id, email, name, created_at`,
+      [emailCheck.email, nameCheck.name, passwordHash],
+    );
+    user = rows[0];
+  }
+  if (!user) return res.status(409).json(taken);
+
+  const sessionCookie = await startSession(user.id);
+  res.setHeader("Set-Cookie", sessionCookie);
+  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || nameCheck.name } });
+}
+
+async function login(req, res) {
+  let raw;
+  try {
+    raw = readBody(req);
+  } catch {
+    return res.status(400).json({ error: "Malformed request." });
+  }
+  if (typeof raw.website === "string" && raw.website.trim()) {
+    return res.status(400).json({ error: "Malformed request." });
+  }
+
+  const emailCheck = validateEmail(raw.email);
+  if (!emailCheck.ok) return res.status(400).json({ error: emailCheck.error, field: "email" });
+
+  const password = typeof raw.password === "string" ? raw.password : "";
+  if (!password) return res.status(400).json({ error: "Enter your password.", field: "password" });
+  if (password.length > 1024) return res.status(400).json({ error: "Email or password is incorrect.", field: "password" });
+
+  if (!hasDb()) {
+    return res.status(503).json({
+      error: "Sign-in is not available on this deployment yet.",
+      code: "NO_DATABASE",
+    });
+  }
+  await ensureAuthSchema();
+
+  const ip = await limit(`auth:login:ip:${clientIp(req)}`, MAX_LOGIN_PER_IP, LOGIN_WINDOW_MS);
+  if (ip.blocked) {
+    return res.status(429).json({
+      error: `Too many sign-in attempts from this network. Try again in ${ip.retryMins} minute${ip.retryMins > 1 ? "s" : ""}.`,
+    });
+  }
+  const addr = await limit(`auth:login:addr:${emailCheck.email}`, MAX_LOGIN_PER_ADDRESS, LOGIN_WINDOW_MS);
+  if (addr.blocked) {
+    return res.status(429).json({
+      error: `Too many sign-in attempts for that account. Try again in ${addr.retryMins} minute${addr.retryMins > 1 ? "s" : ""}, or sign in with an email code.`,
+    });
+  }
+
+  const { rows } = await query(
+    "select id, email, name, password_hash from users where lower(email) = lower($1)",
+    [emailCheck.email],
+  );
+  const user = rows[0];
+  if (!user || !user.password_hash) {
+    // Same work and same answer as a wrong password, so neither timing nor
+    // wording reveals whether the address has an account.
+    await burnPasswordCheck(password);
+    return res.status(401).json({ error: "Email or password is incorrect.", field: "password" });
+  }
+
+  const ok = await verifyPassword(password, user.password_hash);
+  if (!ok) {
+    return res.status(401).json({ error: "Email or password is incorrect.", field: "password" });
+  }
+
+  await query("update users set last_seen_at = now() where id = $1", [user.id]);
+  const sessionCookie = await startSession(user.id);
+  res.setHeader("Set-Cookie", sessionCookie);
+  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || null } });
 }
 
 async function requestCode(req, res) {
@@ -167,10 +322,11 @@ async function verifyCode(req, res) {
     return res.status(401).json({ error: result.error, field: "code", locked: Boolean(result.locked) });
   }
 
+  await ensureAuthSchema();
   const { rows } = await query(
     `insert into users (email) values ($1)
      on conflict (email) do update set last_seen_at = now()
-     returning id, email, created_at`,
+     returning id, email, name, created_at`,
     [check.email],
   );
   const user = rows[0];
@@ -182,11 +338,12 @@ async function verifyCode(req, res) {
     "kv_token=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
   ]);
 
-  return res.status(200).json({ ok: true, user: { email: user.email } });
+  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || null } });
 }
 
 async function me(req, res) {
   if (!hasDb()) return res.status(503).json({ error: "Accounts are not available on this deployment yet.", code: "NO_DATABASE" });
+  await ensureAuthSchema();
   const user = await sessionUser(req);
   if (!user) return res.status(401).json({ user: null });
 
@@ -205,6 +362,8 @@ async function me(req, res) {
   return res.status(200).json({
     user: {
       email: user.email,
+      name: user.name || null,
+      hasPassword: Boolean(user.has_password),
       createdAt: user.created_at,
       plan: { id: plan.id, name: plan.name, deepPerWeek: plan.deepPerWeek },
       scans: scans.map((s) => ({
@@ -228,6 +387,8 @@ export default async function handler(req, res) {
   const action = String((req.query && req.query.action) || "");
 
   try {
+    if (action === "register" && req.method === "POST") return await register(req, res);
+    if (action === "login" && req.method === "POST") return await login(req, res);
     if (action === "request" && req.method === "POST") return await requestCode(req, res);
     if (action === "verify" && req.method === "POST") return await verifyCode(req, res);
     if (action === "me" && req.method === "GET") return await me(req, res);

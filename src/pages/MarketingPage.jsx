@@ -200,10 +200,14 @@ export default function MarketingPage() {
             <a href="#example-finding" className="nav-link">Example report</a>
             <a href="#pricing" className="nav-link">Pricing</a>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
+            <Link className="nav-link" to="/login">Log in</Link>
           </nav>
 
           <div className="header-actions">
             <ThemeToggle />
+            <Link className="btn btn-secondary btn-sm header-signup" to="/register">
+              Sign up
+            </Link>
             <Link className="btn btn-primary btn-sm" to="/scan">
               Free scan
             </Link>
@@ -230,6 +234,8 @@ export default function MarketingPage() {
             <a href="#example-finding" className="mm-link" onClick={() => setMobileOpen(false)}>Example report</a>
             <a href="#pricing" className="mm-link" onClick={() => setMobileOpen(false)}>Pricing</a>
             <Link className="mm-link" to="/demo-entry" onClick={() => setMobileOpen(false)}>Demo</Link>
+            <Link className="mm-link" to="/login" onClick={() => setMobileOpen(false)}>Log in</Link>
+            <Link className="mm-link" to="/register" onClick={() => setMobileOpen(false)}>Create account</Link>
           </nav>
           <div className="mobile-menu-actions">
             <Link className="btn btn-primary" to="/scan" onClick={() => setMobileOpen(false)}>
@@ -558,6 +564,8 @@ export default function MarketingPage() {
             <a href="#safeguards">Safeguards</a>
             <a href="#pricing">Pricing</a>
             <Link to="/scan">Free scan</Link>
+            <Link to="/login">Log in</Link>
+            <Link to="/register">Create account</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Explore">

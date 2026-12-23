@@ -52,6 +52,12 @@
   color: var(--ink);
 }
 
+/* Headings on marketing/shell pages follow the page ink, not the dashboard's
+   light-theme --text-1 token (which is near-black and vanished in dark mode). */
+.marketing-page :is(h1, h2, h3, h4, h5) {
+  color: var(--ink);
+}
+
 .marketing-page h1,
 .marketing-page h2,
 .marketing-page h3 {
@@ -203,6 +209,20 @@
   border-color: var(--ink);
   /* Secondary actions stay still: motion is reserved for the primary one. */
   transform: none;
+}
+
+/* Ghost buttons inherit the dashboard's darker token from base.css; give the
+   marketing pages their own quiet style so the label stays legible in both themes. */
+.marketing-page .btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+
+.marketing-page .btn-ghost:hover {
+  color: var(--ink);
+  border-color: var(--rule);
+  background: transparent;
 }
 
 .marketing-page .btn-sm {
@@ -2107,7 +2127,9 @@
   padding: clamp(52px, 8vw, 104px) 0 0;
 }
 
-.page-title {
+/* Scoped so the legacy global .page-title rules in dashboard.css (loaded after
+   this file) do not shrink the shell page titles. */
+.marketing-page .page-title {
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 5vw, 4rem);
   font-weight: 500;
@@ -2116,6 +2138,7 @@
   margin-top: 12px;
   text-wrap: balance;
   max-width: 24ch;
+  color: var(--ink);
 }
 
 .page-lede {
@@ -2275,7 +2298,8 @@
   gap: 8px;
 }
 
-.auth-field span {
+.auth-field > span,
+.auth-field > label {
   font-size: 0.78rem;
   font-weight: 560;
   letter-spacing: 0.02em;
@@ -2283,6 +2307,8 @@
 }
 
 .auth-field input {
+  width: 100%;
+  min-width: 0;
   height: 48px;
   padding: 0 14px;
   font: inherit;
@@ -2291,6 +2317,10 @@
   background: var(--paper);
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
+}
+
+.auth-field input[aria-invalid="true"] {
+  border-color: var(--stamp);
 }
 
 .auth-field input:focus-visible {
@@ -3499,4 +3529,140 @@ html[data-theme="light"] .hwl {
 
 html[data-theme="light"] .hero-sample {
   box-shadow: 0 30px 70px -40px rgba(20, 22, 26, 0.35);
+}
+
+/* ============================================================
+   Accounts - password and email-code forms (login + register)
+   ============================================================ */
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--paper-3);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-md);
+}
+
+.auth-tab {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 560;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--r-md) - 2px);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+
+.auth-tab:hover {
+  color: var(--ink);
+}
+
+.auth-tab[aria-pressed="true"] {
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.auth-pass {
+  position: relative;
+  display: grid;
+}
+
+.auth-pass input {
+  padding-inline-end: 70px;
+}
+
+.auth-pass-toggle {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  min-height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 560;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.auth-pass-toggle:hover {
+  color: var(--ink);
+}
+
+.auth-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.auth-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.auth-honeypot input {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+}
+
+.auth-alt {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.auth-alt a {
+  color: var(--signal);
+  font-weight: 560;
+  text-underline-offset: 3px;
+}
+
+.auth-signed {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.auth-signed strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.auth-card .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* The header has room for the extra "Sign up" button from 1120px up; below
+   that the mobile menu carries the link instead. */
+@media (max-width: 1119px) {
+  .header-actions .header-signup {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .mobile-menu {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }

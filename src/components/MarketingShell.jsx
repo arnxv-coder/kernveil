@@ -45,11 +45,12 @@ export default function MarketingShell({ children }) {
             <Link className="nav-link" to="/pricing">Pricing</Link>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
             <Link className="nav-link" to="/about">About</Link>
-            <Link className="nav-link" to="/login">Sign in</Link>
+            <Link className="nav-link" to="/login">Log in</Link>
           </nav>
 
           <div className="header-actions">
             <ThemeToggle />
+            <Link className="btn btn-secondary btn-sm header-signup" to="/register">Sign up</Link>
             <Link className="btn btn-primary btn-sm" to="/scan">Free scan</Link>
             <button
               className="mobile-toggle"
@@ -73,7 +74,8 @@ export default function MarketingShell({ children }) {
             <Link className="mm-link" to="/pricing" onClick={close}>Pricing</Link>
             <Link className="mm-link" to="/demo-entry" onClick={close}>Demo</Link>
             <Link className="mm-link" to="/about" onClick={close}>About</Link>
-            <Link className="mm-link" to="/login" onClick={close}>Sign in</Link>
+            <Link className="mm-link" to="/login" onClick={close}>Log in</Link>
+            <Link className="mm-link" to="/register" onClick={close}>Create account</Link>
           </nav>
           <div className="mobile-menu-actions">
             <Link className="btn btn-primary" to="/scan" onClick={close}>
@@ -105,7 +107,8 @@ export default function MarketingShell({ children }) {
             <Link to="/scan">Free scan</Link>
             <Link to="/pricing">Pricing</Link>
             <Link to="/demo-entry">Demo workspace</Link>
-            <Link to="/login">Sign in</Link>
+            <Link to="/login">Log in</Link>
+            <Link to="/register">Create account</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Explore">

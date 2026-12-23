@@ -44,9 +44,10 @@ export default function DashboardPage() {
         <div className="container">
           <p className="eyebrow">Dashboard</p>
           <h1 className="page-title">
-            {state.user ? state.user.email : "Your account"}
+            {state.user ? state.user.name || state.user.email : "Your account"}
           </h1>
           <p className="page-lede">
+            {state.user && state.user.name ? `Signed in as ${state.user.email}. ` : ""}
             Your plan, your advanced-scan allowance and the scans tied to your address.
           </p>
         </div>
@@ -67,8 +68,9 @@ export default function DashboardPage() {
             <div className="auth-card">
               <p>You are not signed in.</p>
               <div className="auth-actions">
-                <Link className="btn btn-primary" to="/login">Sign in</Link>
-                <Link className="btn btn-secondary" to="/scan">Run a free scan</Link>
+                <Link className="btn btn-primary" to="/login">Log in</Link>
+                <Link className="btn btn-secondary" to="/register">Create account</Link>
+                <Link className="btn btn-ghost" to="/scan">Run a free scan</Link>
               </div>
             </div>
           )}
@@ -76,6 +78,12 @@ export default function DashboardPage() {
           {state.user && (
             <>
               <div className="auth-card">
+                <p>
+                  Signed in as <strong>{state.user.email}</strong>
+                  {state.user.hasPassword
+                    ? " with a password."
+                    : " with an email code - add a password next time you register to use one."}
+                </p>
                 <p>
                   Plan: <strong>{state.user.plan.name}</strong> - {state.user.plan.deepPerWeek} Premium or Deep scans a week
                   {state.user.plan.id === "free" ? " on the free tier." : "."}

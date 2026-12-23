@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { issueToken } from "../api/_lib/verifyToken.js";
+import { hashPassword } from "../api/_lib/password.js";
 
 // The auth endpoint talks to Postgres for users/sessions and to a mail
 // provider for the code. Both are stubbed at the module boundary so the
@@ -196,6 +197,164 @@ describe("POST /api/auth?action=logout", () => {
     await handler(req({ query: { action: "logout" }, headers: { cookie: "kv_session=abc" } }), res);
     expect(res.statusCode).toBe(200);
     expect(res.headers["set-cookie"]).toContain("Max-Age=0");
+  });
+});
+
+describe("POST /api/auth?action=register", () => {
+  const goodBody = { name: "Ada Lovelace", email: "ada@example.com", password: "correct-horse-1" };
+
+  it("creates the account, hashes the password and starts a session", async () => {
+    let inserted = null;
+    dbState.query = vi.fn(async (sql, params) => {
+      if (/insert into users/.test(sql)) {
+        inserted = { sql, params };
+        return { rows: [{ id: "u-new", email: params[0], name: params[1], created_at: new Date().toISOString() }] };
+      }
+      return { rows: [] };
+    });
+    const res = mockRes();
+    await handler(req({ query: { action: "register" }, body: goodBody }), res);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.user).toEqual({ email: "ada@example.com", name: "Ada Lovelace" });
+    expect(res.headers["set-cookie"]).toContain("kv_session=");
+    expect(inserted.params[0]).toBe("ada@example.com");
+    expect(inserted.params[1]).toBe("Ada Lovelace");
+    expect(inserted.params[2]).toMatch(/^scrypt\$/);
+    expect(inserted.params[2]).not.toContain("correct-horse-1");
+  });
+
+  it("rejects a bad name, email or password with the field to fix", async () => {
+    let res = mockRes();
+    await handler(req({ query: { action: "register" }, body: { ...goodBody, name: "A" } }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.field).toBe("name");
+
+    res = mockRes();
+    await handler(req({ query: { action: "register" }, body: { ...goodBody, email: "nope" } }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.field).toBe("email");
+
+    res = mockRes();
+    await handler(req({ query: { action: "register" }, body: { ...goodBody, password: "short1" } }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.field).toBe("password");
+  });
+
+  it("rejects the honeypot quietly", async () => {
+    const res = mockRes();
+    await handler(req({ query: { action: "register" }, body: { ...goodBody, website: "spam.biz" } }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error).toBe("Malformed request.");
+  });
+
+  it("returns 409 when the address already has a password account", async () => {
+    dbState.query = vi.fn(async (sql) => {
+      if (/from users/.test(sql)) {
+        return { rows: [{ id: "u1", email: "ada@example.com", password_hash: "scrypt$1" }] };
+      }
+      return { rows: [] };
+    });
+    const res = mockRes();
+    await handler(req({ query: { action: "register" }, body: goodBody }), res);
+    expect(res.statusCode).toBe(409);
+    expect(res.body.code).toBe("EMAIL_TAKEN");
+  });
+
+  it("returns NO_DATABASE when persistence is not configured", async () => {
+    dbState.hasDb = false;
+    const res = mockRes();
+    await handler(req({ query: { action: "register" }, body: goodBody }), res);
+    expect(res.statusCode).toBe(503);
+    expect(res.body.code).toBe("NO_DATABASE");
+  });
+});
+
+describe("POST /api/auth?action=login", () => {
+  it("signs in with the right password", async () => {
+    const hash = await hashPassword("correct-horse-1");
+    dbState.query = vi.fn(async (sql) => {
+      if (/select id, email, name, password_hash/.test(sql)) {
+        return { rows: [{ id: "u1", email: "ada@example.com", name: "Ada", password_hash: hash }] };
+      }
+      return { rows: [] };
+    });
+    const res = mockRes();
+    await handler(
+      req({ query: { action: "login" }, body: { email: "ada@example.com", password: "correct-horse-1" } }),
+      res,
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.body.user).toEqual({ email: "ada@example.com", name: "Ada" });
+    expect(res.headers["set-cookie"]).toContain("kv_session=");
+  });
+
+  it("gives the same 401 for a wrong password and an unknown account", async () => {
+    const hash = await hashPassword("correct-horse-1");
+    dbState.query = vi.fn(async (sql) => {
+      if (/select id, email, name, password_hash/.test(sql)) {
+        return { rows: [{ id: "u1", email: "ada@example.com", name: "Ada", password_hash: hash }] };
+      }
+      return { rows: [] };
+    });
+    let res = mockRes();
+    await handler(
+      req({ query: { action: "login" }, body: { email: "ada@example.com", password: "wrong-horse-1" } }),
+      res,
+    );
+    expect(res.statusCode).toBe(401);
+    const wrong = res.body.error;
+
+    dbState.query = vi.fn(async () => ({ rows: [] }));
+    res = mockRes();
+    await handler(
+      req({ query: { action: "login" }, body: { email: "nobody@example.com", password: "whatever-1" } }),
+      res,
+    );
+    expect(res.statusCode).toBe(401);
+    expect(res.body.error).toBe(wrong);
+    expect(res.body.field).toBe("password");
+  });
+
+  it("refuses a passwordless account until a password is set", async () => {
+    dbState.query = vi.fn(async (sql) => {
+      if (/select id, email, name, password_hash/.test(sql)) {
+        return { rows: [{ id: "u1", email: "ada@example.com", name: null, password_hash: null }] };
+      }
+      return { rows: [] };
+    });
+    const res = mockRes();
+    await handler(
+      req({ query: { action: "login" }, body: { email: "ada@example.com", password: "correct-horse-1" } }),
+      res,
+    );
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("rate-limits repeated attempts per address", async () => {
+    storeState.hitLimit = vi.fn(async (key) =>
+      key.startsWith("auth:login:addr")
+        ? { blocked: true, retryMins: 15, count: 11, max: 10 }
+        : { blocked: false, retryMins: 0, count: 1, max: 40 },
+    );
+    const res = mockRes();
+    await handler(
+      req({ query: { action: "login" }, body: { email: "ada@example.com", password: "correct-horse-1" } }),
+      res,
+    );
+    expect(res.statusCode).toBe(429);
+    expect(res.body.error).toMatch(/Too many sign-in attempts/);
+  });
+
+  it("validates the email and requires a password", async () => {
+    let res = mockRes();
+    await handler(req({ query: { action: "login" }, body: { email: "nope", password: "x" } }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.field).toBe("email");
+
+    res = mockRes();
+    await handler(req({ query: { action: "login" }, body: { email: "ada@example.com", password: "" } }), res);
+    expect(res.statusCode).toBe(400);
+    expect(res.body.field).toBe("password");
   });
 });
 

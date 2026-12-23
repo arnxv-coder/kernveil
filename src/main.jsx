@@ -47,8 +47,9 @@ const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
 
-// Accounts: passwordless sign-in and the personal dashboard.
+// Accounts: password or email-code sign-in, registration and the dashboard.
 const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
 
 function BodyClass() {
@@ -93,6 +94,7 @@ function AppRoutes() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/demo-entry" element={<DemoEntry />} />
               <Route path="/demo" element={<DemoLayout page="overview"><DemoOverview /></DemoLayout>} />
