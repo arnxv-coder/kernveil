@@ -12,7 +12,7 @@ package: curated website and codebase security checks, zero dependencies
   high-entropy assignments, `.env` hygiene, credential files), `premium`
   (dangerous code patterns, dependency audit, secret files tracked by git)
   and `deep` (git history, a base64-aware entropy sweep, infrastructure
-  files) with an optional AI triage.
+  files, Cloudflare Workers configuration) with optional AI triage.
 
 Private, loopback, link-local and cloud-metadata addresses are refused
 before anything is contacted, and codebase scans run entirely on your

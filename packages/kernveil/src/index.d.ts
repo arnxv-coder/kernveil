@@ -49,6 +49,40 @@ export interface AiReviewOptions {
   excerpts?: Map<string, { start_line: number; text: string }> | Record<string, { start_line: number; text: string }>;
 }
 
+export interface CodeScanOptions {
+  depth?: "standard" | "premium" | "deep";
+}
+
+export interface CodeScanFinding {
+  rule: string;
+  severity: "high" | "medium" | "low";
+  file: string;
+  line: number;
+  message: string;
+  evidence: string;
+}
+
+export interface CodeScanCheck {
+  id: string;
+  title: string;
+  status: CheckStatus;
+  findings: CodeScanFinding[];
+  count: number;
+  summary?: string;
+}
+
+export interface CodeScanResult {
+  target: string;
+  depth: "standard" | "premium" | "deep";
+  filesScanned: number;
+  ignoredFiles: number;
+  coverage: { complete: boolean; fileLimit: number };
+  score: number;
+  grade: string;
+  totals: { high: number; medium: number; low: number };
+  checks: CodeScanCheck[];
+}
+
 export interface AiReviewResult {
   configured: boolean;
   error?: string;
@@ -75,6 +109,7 @@ export declare const STANDARD_CHECK_IDS: readonly string[];
 export declare const PREMIUM_CHECK_IDS: readonly string[];
 export declare const DEEP_CHECK_IDS: readonly string[];
 export declare const CHECKS: readonly CheckInfo[];
+export declare const CODE_TIERS: readonly ("standard" | "premium" | "deep")[];
 
 /**
  * Scans one host and returns the graded report.
@@ -82,6 +117,7 @@ export declare const CHECKS: readonly CheckInfo[];
  */
 export declare function scan(host: string, options?: ScanOptions): Promise<ScanResult>;
 export declare function scanHost(host: string, options?: ScanOptions): Promise<ScanResult>;
+export declare function codeScan(root: string, options?: CodeScanOptions): CodeScanResult;
 export declare function toPreview(result: ScanResult): {
   host: string;
   resolvable: boolean;

@@ -17,7 +17,7 @@ Usage:
 Codebase tiers:
   standard   secrets, environment files, credential configs, gitignore gaps
   premium    + dangerous code patterns, dependency audit, git-tracked secrets
-  deep       + leaked secrets in git history, infrastructure files
+  deep       + git history, infrastructure and Cloudflare Workers config
 
 Options:
   --premium  add CORS, cookie, CSP-quality and extended-path checks to a website scan

@@ -1,6 +1,6 @@
 {
   "name": "kernveil",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Curated, dependency-free website security checks: HTTPS, TLS, security headers, email authentication, DNS and exposed files.",
   "type": "module",
   "license": "MIT",

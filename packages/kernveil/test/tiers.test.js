@@ -134,6 +134,96 @@ test("deep flags package install scripts", () => {
   assert.equal(infra.findings[0].severity, "high");
 });
 
+test("deep parses JSONC Workers config and checks bindings, observability and ctx patterns", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "wrangler.jsonc"), `{
+    // compatibility date predates automatic node compatibility
+    "compatibility_date": "2026-01-01",
+    "vars": { "API_TOKEN": "k9Qv2Lm8Xp4Rt7Zc1Wb6Ny3", },
+    "observability": { "enabled": false, "traces": { "enabled": false, }, },
+  }`);
+  fs.writeFileSync(path.join(dir, "worker.ts"), [
+    "import { randomUUID } from 'node:crypto';",
+    "interface Env { TOKEN: string }",
+    "const { waitUntil } = ctx;",
+    "ctx.passThroughOnException();",
+  ].join("\n"));
+  const check = codeScan(dir, { depth: "deep" }).checks.find((item) => item.id === "cloudflare");
+  assert.equal(check.status, "warn");
+  const messages = check.findings.map((item) => item.message).join(" | ");
+  assert.match(messages, /Node.js compatibility/);
+  assert.match(messages, /looks like a secret/);
+  assert.match(messages, /observability logs/);
+  assert.match(messages, /trace observability/);
+  assert.match(messages, /hand-written Env/);
+  assert.match(messages, /passThroughOnException/);
+  assert.match(messages, /Destructuring waitUntil/);
+  assert.doesNotMatch(JSON.stringify(check), /k9Qv2Lm8Xp4Rt7Zc1Wb6Ny3/);
+});
+
+test("deep accepts current Node compatibility defaults and TOML config", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "wrangler.toml"), [
+    'compatibility_date = "2026-09-01"',
+    'compatibility_flags = ["nodejs_compat"]',
+    "[observability]", "enabled = true", "[observability.traces]", "enabled = true",
+  ].join("\n"));
+  fs.writeFileSync(path.join(dir, "worker.js"), "import 'node:crypto';\n");
+  const check = codeScan(dir, { depth: "deep" }).checks.find((item) => item.id === "cloudflare");
+  assert.equal(check.status, "warn");
+  assert.ok(check.findings.some((item) => /TOML/.test(item.message)));
+  assert.ok(!check.findings.some((item) => /Node.js compatibility|observability/.test(item.message)));
+});
+
+test("deep flags credential-like Worker vars without flagging public URLs", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "wrangler.jsonc"), JSON.stringify({
+    compatibility_date: "2026-12-01",
+    observability: { enabled: true, traces: { enabled: true } },
+    vars: {
+      PUBLIC_URL: "https://demo.example/store",
+      SUPPORT_EMAIL: "support-team@demo.example",
+      DATABASE_URL: "postgres://app:supersecret@db.example/app",
+      STRIPE_SECRET: ["sk", "live", "abcdefghijklmnopqrstuvwx1234567890"].join("_"),
+    },
+  }));
+  const check = codeScan(dir, { depth: "deep" }).checks.find((item) => item.id === "cloudflare");
+  const messages = check.findings.map((item) => item.message).join(" | ");
+  assert.match(messages, /DATABASE_URL/);
+  assert.match(messages, /STRIPE_SECRET/);
+  assert.doesNotMatch(messages, /PUBLIC_URL|SUPPORT_EMAIL/);
+  assert.doesNotMatch(JSON.stringify(check), /supersecret|sk_live_abcdef/);
+});
+
+test("deep flags missing and stale compatibility dates", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "wrangler.json"), JSON.stringify({ compatibility_date: "2000-01-01" }));
+  let check = codeScan(dir, { depth: "deep" }).checks.find((item) => item.id === "cloudflare");
+  assert.ok(check.findings.some((item) => /more than one year old/.test(item.message)));
+  fs.writeFileSync(path.join(dir, "wrangler.json"), "{}");
+  check = codeScan(dir, { depth: "deep" }).checks.find((item) => item.id === "cloudflare");
+  assert.ok(check.findings.some((item) => /missing compatibility_date/.test(item.message)));
+});
+
+test("kernveil-ignore suppresses code-pattern findings", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "worker.js"), "eval(input); // kernveil-ignore\n");
+  const patterns = codeScan(dir, { depth: "premium" }).checks.find((item) => item.id === "code-patterns");
+  assert.equal(patterns.status, "pass");
+});
+
+test("deep protects .dev.vars while preserving the .dev.vars.example exception", { skip: !git }, () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, ".dev.vars"), "API_TOKEN=local-secret\n");
+  fs.writeFileSync(path.join(dir, ".dev.vars.example"), "API_TOKEN=replace-me\n");
+  fs.writeFileSync(path.join(dir, ".gitignore"), ".dev.vars*\n!.dev.vars.example\n");
+  execFileSync("git", ["-C", dir, "init", "-q"], { stdio: "ignore" });
+  execFileSync("git", ["-C", dir, "add", "-f", ".dev.vars"], { stdio: "ignore" });
+  const cloudflare = codeScan(dir, { depth: "deep" }).checks.find((item) => item.id === "cloudflare");
+  assert.ok(cloudflare.findings.some((item) => /tracked by git/.test(item.message)));
+  assert.ok(!cloudflare.findings.some((item) => /not covered by \.gitignore/.test(item.message)));
+});
+
 test("deep finds generic credential assignments in history", { skip: !git }, () => {
   const dir = tmp();
   execFileSync("git", ["-C", dir, "init", "-q"], { stdio: "ignore" });

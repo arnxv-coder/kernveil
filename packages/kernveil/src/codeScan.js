@@ -24,11 +24,14 @@ const MAX_BYTES = 1024 * 1024;
 const SKIP_DIRS = new Set([
   "node_modules", ".git", "dist", "build", ".next", ".nuxt", "out",
   "coverage", "vendor", ".cache", ".vercel", ".turbo", "target", "bin", "obj",
+  "__pycache__", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+  "site-packages", "egg-info", ".wrangler",
 ]);
 
 const SKIP_EXT = new Set([
   ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".gz",
   ".tar", ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".mp3", ".mov", ".lockb",
+  ".pyc", ".so", ".dll", ".exe", ".bin", ".sqlite", ".db",
 ]);
 
 // Known credential formats. Ordered from most to least specific.
@@ -96,7 +99,7 @@ function walk(root) {
       }
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) queue.push(full);
+        if (!SKIP_DIRS.has(entry.name) && !entry.name.endsWith(".egg-info")) queue.push(full);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (SKIP_EXT.has(ext)) continue;
@@ -223,22 +226,22 @@ function configFindings(rels) {
 const CODE_PATTERNS = [
   { id: "eval", severity: "high", re: /\beval\s*\(/, message: "eval() executes arbitrary strings", fix: "Parse the data (JSON.parse) or use a lookup table." },
   { id: "new-function", severity: "high", re: /\bnew Function\s*\(/, message: "new Function() is eval in disguise", fix: "Use a real function or a parser." },
-  { id: "tls-bypass", severity: "high", re: /rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0|verify\s*:\s*false/, message: "TLS certificate verification disabled", fix: "Never disable verification outside a test." },
+  { id: "tls-bypass", severity: "high", re: /rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0|verify\s*:\s*false|verify\s*=\s*False|CERT_NONE/, message: "TLS certificate verification disabled", fix: "Never disable verification outside a test." },
   { id: "sql-concat", severity: "high", re: /\b(?:SELECT|INSERT INTO|UPDATE|DELETE FROM)\b[^;'"`]{0,80}["'`]\s*\+/i, message: "SQL built by string concatenation", fix: "Use parameterised queries." },
-  { id: "shell-exec", severity: "high", re: /\bexec(?:Sync)?\s*\([^)]*(?:`|\$\{|\)\s*\+)/, message: "Shell command built from a string", fix: "Use execFile with an argument array." },
-  { id: "weak-hash", severity: "medium", re: /createHash\s*\(\s*["'](?:md5|sha1)["']/i, message: "Weak hash (md5/sha1)", fix: "Use sha256+; for passwords scrypt/argon2/bcrypt." },
-  { id: "insecure-random", severity: "medium", re: /(?:token|secret|password|nonce|salt|key)\w*\s*[:=][^;\n]{0,40}Math\.random\(\)/i, message: "Math.random() used for a security value", fix: "Use crypto.randomBytes or crypto.randomUUID." },
-  { id: "cors-open", severity: "medium", re: /origin\s*:\s*(?:true|["']\*["'])/, message: "CORS allows any origin", fix: "Allow only your own origins." },
+  { id: "shell-exec", severity: "high", re: /\b(?:exec|execSync|os\.system|subprocess\.\w+)\s*\([^)]*(?:`|\$\{|\)\s*\+|shell\s*=\s*True)/, message: "Shell command built from a string", fix: "Use an argument list and never pass shell=True with input." },
+  { id: "weak-hash", severity: "medium", re: /createHash\s*\(\s*["'](?:md5|sha1)["']|hashlib\.(?:md5|sha1)\s*\(/i, message: "Weak hash (md5/sha1)", fix: "Use sha256+; for passwords scrypt/argon2/bcrypt." },
+  { id: "insecure-random", severity: "medium", re: /(?:token|secret|password|nonce|salt|key)\w*\s*[:=][^;\n]{0,40}(?:Math\.random\(\)|random\.random\(\))/i, message: "Insecure random used for a security value", fix: "Use crypto.randomBytes / secrets.token_bytes." },
+  { id: "cors-open", severity: "medium", re: /origin\s*:\s*(?:true|["']\*["'])|allow_origins\s*=\s*\[\s*["']\*["']/, message: "CORS allows any origin", fix: "Allow only your own origins." },
   { id: "react-html", severity: "medium", re: /dangerouslySetInnerHTML/, message: "Raw HTML injected into React", fix: "Render text, or sanitise with a tested library." },
   { id: "open-redirect", severity: "medium", re: /redirect\s*\(\s*(?:req|request)\.(?:query|params|body)/, message: "Redirect target taken from the request", fix: "Allow-list the destination paths." },
-  { id: "deserialize", severity: "high", re: /\b(?:pickle\.loads?|yaml\.load\s*\(|unserialize\s*\(|vm\.runIn)/, message: "Unsafe deserialisation", fix: "Use yaml.safeLoad, JSON.parse, or a schema-validated parser." },
-  { id: "jwt-misuse", severity: "high", re: /jwt\.decode\s*\(|algorithms?\s*:\s*\[\s*["']none["']|jwt\.verify\s*\([^)]*verify\s*:\s*false/, message: "JWT handled without verification", fix: "Always verify the signature and pin the algorithm." },
-  { id: "weak-cipher", severity: "medium", re: /["'](?:aes-\d+-ecb|des-ede3?|rc4)["']|createCipheriv\s*\([^)]*ecb/i, message: "Weak cipher or ECB mode", fix: "Use AES-256-GCM with a random IV." },
+  { id: "deserialize", severity: "high", re: /\b(?:pickle\.loads?|yaml\.load\s*\(|unserialize\s*\(|vm\.runIn)/, message: "Unsafe deserialisation", fix: "Use yaml.safe_load / JSON.parse, or a schema-validated parser." },
+  { id: "jwt-misuse", severity: "high", re: /jwt\.decode\s*\(|algorithms?\s*:\s*\[\s*["']none["']]|jwt\.verify\s*\([^)]*verify\s*:\s*false|verify_signature["']?\s*:\s*False/, message: "JWT handled without verification", fix: "Always verify the signature and pin the algorithm." },
+  { id: "weak-cipher", severity: "medium", re: /["'](?:aes-\d+-ecb|des-ede3?|rc4)["']|createCipheriv\s*\([^)]*ecb|MODE_ECB/i, message: "Weak cipher or ECB mode", fix: "Use AES-256-GCM with a random IV." },
   { id: "static-iv", severity: "medium", re: /createCipheriv\s*\([^)]*,\s*["'][^"']{8,}["']\s*\)/, message: "Static IV in encryption", fix: "Generate a random IV per message and store it with the ciphertext." },
-  { id: "path-traversal", severity: "high", re: /(?:readFile|createReadStream|sendFile|readFileSync)\s*\([^)]*(?:req|request)\.(?:query|params|body)/, message: "File path taken from the request", fix: "Resolve inside a fixed root and reject paths that escape it." },
-  { id: "proto-pollution", severity: "medium", re: /(?:Object\.assign|merge|extend)\s*\([^,)]+,\s*(?:req|request)\.body/, message: "User input merged into an object", fix: "Pick known fields or use a null-prototype object." },
+  { id: "path-traversal", severity: "high", re: /(?:readFile|createReadStream|sendFile|readFileSync|open)\s*\([^)]*(?:req|request)\.(?:query|params|body)/, message: "File path taken from the request", fix: "Resolve inside a fixed root and reject paths that escape it." },
+  { id: "proto-pollution", severity: "medium", re: /(?:Object\.assign|merge|extend|update)\s*\([^,)]+,\s*(?:req|request)\.body/, message: "User input merged into an object", fix: "Pick known fields or use a null-prototype object." },
   { id: "debug-on", severity: "low", re: /debug\s*[:=]\s*true|app\.run\([^)]*debug\s*=\s*True/i, message: "Debug mode enabled", fix: "Turn it off outside local development." },
-  { id: "log-secret", severity: "medium", re: /console\.(?:log|error)\([^)]*(?:password|secret|token|api[_-]?key)/i, message: "Possible secret written to logs", fix: "Log an id or a masked value instead." },
+  { id: "log-secret", severity: "medium", re: /(?:console\.(?:log|error)|print|logger\.\w+)\s*\([^)]*(?:password|secret|token|api[_-]?key)/i, message: "Possible secret written to logs", fix: "Log an id or a masked value instead." },
   { id: "credential-url", severity: "high", re: /https?:\/\/[^/\s:@"']+:[^/\s@"']+@/, message: "Credentials embedded in a URL", fix: "Move the credential to an environment variable." },
   { id: "innerhtml", severity: "medium", re: /\.innerHTML\s*=/, message: "innerHTML assignment", fix: "Use textContent or a sanitiser." },
   { id: "plain-http", severity: "low", re: /\bhttp:\/\/(?!localhost\b|127\.0\.0\.1\b|0\.0\.0\.0\b|www\.w3\.org|schemas\.xmlsoap\.org|www\.sitemaps\.org|ns\.adobe\.com|schemas\.android\.com|purl\.org)/, message: "Plain HTTP URL", fix: "Use https:// so traffic cannot be read or changed in transit." },
@@ -304,21 +307,13 @@ function dependencyAudit(root, rels, includeDev = false) {
   const unsupported = rels.filter((rel) => unsupportedNames.test(path.basename(rel)));
   const lockFiles = rels.filter((rel) => path.basename(rel) === "package-lock.json");
   if (!hasManifest && !unsupported.length && !lockFiles.length) return { ...base, status: "pass" };
-  if (!lockFiles.length && !hasManifest) {
-    return {
-      ...base,
-      status: "unknown",
-      count: 1,
-      findings: [{ rule: "dependencies", severity: "low", file: unsupported[0], line: 1, message: "Dependency manifest detected, but this ecosystem is not audited by the built-in npm audit check", evidence: "Use an ecosystem-aware lockfile audit; Kernveil did not mark this as a pass" }],
-    };
-  }
   if (!lockFiles.length) {
     if (unsupported.length) {
       return {
         ...base,
         status: "unknown",
         count: 1,
-        findings: [{ rule: "dependencies", severity: "low", file: unsupported[0], line: 1, message: "A non-npm dependency manifest was found, but the built-in audit only supports npm lockfiles", evidence: "This ecosystem was not marked as passing" }],
+        findings: [{ rule: "dependencies", severity: "low", file: unsupported[0], line: 1, message: "Dependency manifest detected, but this ecosystem is not audited by the built-in npm audit check", evidence: "Use an ecosystem-aware lockfile audit; Kernveil did not mark this as a pass" }],
       };
     }
     return { ...base, status: "unknown", findings: [{ rule: "dependencies", severity: "low", file: "package.json", line: 1, message: "No package-lock.json - dependency versions are not pinned", evidence: "run npm install to create one" }], count: 1 };
@@ -388,7 +383,7 @@ function trackedSecrets(root) {
   for (const rel of out.split(/\r?\n/)) {
     if (!rel) continue;
     const base = path.basename(rel);
-    if (/^\.env(\.|$)/.test(base) && !/\.(example|sample)$/.test(base)) {
+    if ((/^\.env(\.|$)/.test(base) && !/\.(example|sample)$/.test(base)) || (/^\.dev\.vars(?:\.|$)/.test(base) && !/\.(example|sample)$/.test(base))) {
       findings.push({ rule: "tracked-secrets", severity: "high", file: rel, line: 1, message: "Environment file is tracked by git", evidence: "git rm --cached " + rel });
     } else if (/\.(pem|key|p12|pfx)$/.test(base) || base === "id_rsa" || base === "id_ed25519") {
       findings.push({ rule: "tracked-secrets", severity: "high", file: rel, line: 1, message: "Key material is tracked by git", evidence: "git rm --cached " + rel });
@@ -536,6 +531,210 @@ function infraChecks(files, rels) {  const findings = [];
   return findings;
 }
 
+function stripJsoncComments(source) {
+  let result = "";
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (inString) {
+      result += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      result += ch;
+    } else if (ch === "/" && next === "/") {
+      while (i < source.length && source[i] !== "\n") i++;
+      result += "\n";
+    } else if (ch === "/" && next === "*") {
+      i += 2;
+      while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) i++;
+      i++;
+      result += " ";
+    } else {
+      result += ch;
+    }
+  }
+  let clean = "";
+  inString = false;
+  escaped = false;
+  for (let i = 0; i < result.length; i++) {
+    const ch = result[i];
+    if (inString) {
+      clean += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      clean += ch;
+    } else if (ch === ",") {
+      let j = i + 1;
+      while (/\s/.test(result[j] || "")) j++;
+      if (result[j] === "}" || result[j] === "]") continue;
+      clean += ch;
+    } else clean += ch;
+  }
+  return clean;
+}
+
+function parseTomlWorkerConfig(text) {
+  const config = { vars: {} };
+  let section = "";
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/\s+#.*$/, "").trim();
+    if (!line || line.startsWith("#")) continue;
+    const table = line.match(/^\[([^\]]+)\]$/);
+    if (table) {
+      section = table[1].trim();
+      continue;
+    }
+    const assignment = line.match(/^([A-Za-z0-9_.-]+)\s*=\s*(.*?)\s*$/);
+    if (!assignment) continue;
+    const [, key, rawValue] = assignment;
+    const value = rawValue.replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/, (_m, d, s) => d ?? s ?? "");
+    if (!section) config[key] = value;
+    if (section === "vars" || /^env\.[^.]+\.vars$/.test(section)) config.vars[key] = value;
+    if (section === "observability") config.observability = { ...(config.observability || {}), [key]: value === "true" };
+    if (section === "observability.traces") {
+      config.observability = { ...(config.observability || {}), traces: { ...(config.observability?.traces || {}), [key]: value === "true" } };
+    }
+  }
+  return config;
+}
+
+function workerConfig(text, ext) {
+  const clean = text.replace(/^\uFEFF/, ""); // Windows editors may save a UTF-8 BOM
+  if (ext === ".toml") return parseTomlWorkerConfig(clean);
+  return JSON.parse(stripJsoncComments(clean));
+}
+
+function isSecretWorkerVar(name, value) {
+  if (typeof value !== "string") return false;
+  const v = value.trim();
+  if (v.length < 8 || isPlaceholder(v)) return false;
+  if (/^(?:true|false|yes|no|on|off|none|null|undefined)$/i.test(v)) return false;
+  // A URL with embedded credentials is a secret; a plain URL is public config.
+  if (/^[a-z][a-z0-9+.-]*:\/\/[^/\s:@]+:[^/\s@]+@/i.test(v)) return true;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) return false;
+  const keyLooksSecret = /(?:secret|token|password|passwd|api[_-]?key|access[_-]?key|credential|private[_-]?key|client[_-]?secret|auth[_-]?key)/i.test(name);
+  if (keyLooksSecret) return true;
+  if (v.length < 20 || !/^[A-Za-z0-9+/=_.-]+$/.test(v)) return false;
+  if (!/[0-9]/.test(v) && !(/[A-Z]/.test(v) && /[a-z]/.test(v))) return false;
+  return shannon(v) >= 3.5;
+}
+
+function isIgnoredByGitignore(root, rel) {
+  let source = "";
+  try { source = fs.readFileSync(path.join(root, ".gitignore"), "utf8"); } catch { return false; }
+  const base = path.basename(rel);
+  let ignored = false;
+  for (const raw of source.split(/\r?\n/)) {
+    let rule = raw.trim();
+    if (!rule || rule.startsWith("#")) continue;
+    const negate = rule.startsWith("!");
+    if (negate) rule = rule.slice(1);
+    if (rule.startsWith("/")) rule = rule.slice(1);
+    const hasSlash = rule.includes("/");
+    const candidate = hasSlash ? rel : base;
+    let pattern = "^";
+    for (let i = 0; i < rule.length; i++) {
+      const ch = rule[i];
+      if (ch === "*") pattern += ".*";
+      else pattern += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    pattern += "$";
+    try {
+      if (new RegExp(pattern).test(candidate)) ignored = !negate;
+    } catch { /* malformed patterns do not establish ignore coverage */ }
+  }
+  return ignored;
+}
+
+function cloudflareCheck(root, files, rels) {
+  const byName = new Map(rels.map((rel, i) => [path.basename(rel), { rel, file: files[i] }]));
+  const configNames = ["wrangler.jsonc", "wrangler.json", "wrangler.toml"];
+  const configs = configNames.map((name) => byName.get(name)).filter(Boolean);
+  const typedConfig = byName.get("cloudflare.config.ts");
+  const hasDevVars = rels.some((rel) => path.basename(rel).startsWith(".dev.vars"));
+  const relevant = files.map((file, i) => ({ file, rel: rels[i], text: readTextable(file) })).filter((item) => item.text !== null);
+  const cloudflareCode = relevant.filter(({ text }) => /\b(?:ctx\s*\.\s*passThroughOnException\s*\(|\bctx\b|\bwaitUntil\b|\bnode:)/.test(text));
+  if (!configs.length && !typedConfig && !cloudflareCode.length && !hasDevVars) {
+    return { id: "cloudflare", title: "Cloudflare Workers configuration", status: "pass", findings: [], count: 0, summary: "No Cloudflare Workers configuration or runtime patterns were detected." };
+  }
+
+  const findings = [];
+  const add = (severity, file, message, evidence) => findings.push({ rule: "cloudflare", severity, file, line: 1, message, evidence });
+  if (byName.has("wrangler.toml")) add("low", "wrangler.toml", "Wrangler uses TOML; JSONC is easier for tooling and supports comments.", "wrangler.jsonc is the preferred config format");
+
+  let config = {};
+  let configFile = configs[0]?.rel || typedConfig?.rel || "cloudflare.config.ts";
+  let configParsed = false;
+  if (configs.length) {
+    try {
+      config = workerConfig(fs.readFileSync(configs[0].file, "utf8"), path.extname(configs[0].rel));
+      configParsed = true;
+    } catch {
+      add("low", configs[0].rel, "Worker config could not be parsed, so configuration checks are incomplete.", "fix JSONC/JSON/TOML syntax");
+    }
+  }
+
+  if (configParsed) {
+    const dateText = typeof config.compatibility_date === "string" ? config.compatibility_date : "";
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(dateText) ? new Date(`${dateText}T00:00:00Z`) : null;
+    if (!dateText) add("medium", configFile, "Worker config is missing compatibility_date.", "set an explicit YYYY-MM-DD date");
+    else if (!date || Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== dateText) add("medium", configFile, "Worker compatibility_date is not a valid YYYY-MM-DD date.", dateText.slice(0, 40));
+    else if ((Date.now() - date.getTime()) / 86400000 > 365) add("low", configFile, "Worker compatibility_date is more than one year old.", dateText);
+
+    const nodeImport = relevant.some(({ text }) => /(?:\bfrom\s*|\bimport\s*\(|\brequire\s*\()\s*["']node:|\bimport\s*["']node:/.test(text));
+    const flags = Array.isArray(config.compatibility_flags) ? config.compatibility_flags : typeof config.compatibility_flags === "string" ? [...config.compatibility_flags.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]) : [];
+    const dateEnablesNodeCompat = date && !Number.isNaN(date.valueOf()) && dateText >= "2026-08-04";
+    if (nodeImport && !flags.includes("nodejs_compat") && !dateEnablesNodeCompat) add("medium", configFile, "Code imports node: APIs but Node.js compatibility is not enabled.", "add nodejs_compat to compatibility_flags");
+
+    const vars = { ...(config.vars || {}) };
+    for (const env of Object.values(config.env || {})) Object.assign(vars, env?.vars || {});
+    for (const [name, value] of Object.entries(vars)) {
+      if (isSecretWorkerVar(name, value)) add("high", configFile, `Worker vars entry ${name} looks like a secret; vars are plain text config.`, "move the value to a Wrangler secret; value omitted");
+    }
+
+    const observability = config.observability || {};
+    if (observability.enabled !== true) add("low", configFile, "Worker observability logs are not enabled.", "set observability.enabled = true");
+    if (observability.traces?.enabled !== true) add("low", configFile, "Worker trace observability is not enabled.", "set observability.traces.enabled = true");
+  } else if (!configs.length && typedConfig) {
+    add("low", typedConfig.rel, "cloudflare.config.ts is present; runtime configuration checks are not parsed by this scanner.", "review compatibility, vars and observability manually");
+  }
+
+  const devVars = rels.filter((rel) => path.basename(rel).startsWith(".dev.vars") && !/\.(?:example|sample)$/i.test(rel));
+  for (const rel of devVars) if (!isIgnoredByGitignore(root, rel)) add("high", rel, "Local .dev.vars file is not covered by .gitignore.", "add .dev.vars* to .gitignore");
+  if (hasGit(root)) {
+    try {
+      const tracked = git(root, ["ls-files"]).split(/\r?\n/).filter((rel) => path.basename(rel).startsWith(".dev.vars") && !/\.(?:example|sample)$/i.test(rel));
+      for (const rel of tracked) add("high", rel, "Local .dev.vars file is tracked by git.", "remove it from the index and rotate any exposed secrets");
+    } catch {
+      add("low", ".git", "Could not inspect tracked .dev.vars files.", "git ls-files failed");
+    }
+  }
+
+  const generatedTypes = rels.some((rel) => path.basename(rel) === "worker-configuration.d.ts");
+  const handWrittenEnv = relevant.some(({ rel, text }) => /\.(?:ts|tsx)$/.test(rel) && /\b(?:interface\s+Env\b|type\s+Env\s*=)/.test(text));
+  if (handWrittenEnv && !generatedTypes) add("low", "TypeScript", "A hand-written Env type exists without worker-configuration.d.ts.", "generate binding types with wrangler types");
+
+  for (const { rel, text } of relevant) {
+    if (/\bctx\s*\.\s*passThroughOnException\s*\(/.test(text)) add("low", rel, "ctx.passThroughOnException() can hide Worker failures by forwarding to the origin.", "return an explicit error response and log the failure");
+    if (/\b(?:const|let|var)\s*\{[^}]*\bwaitUntil\b[^}]*\}\s*=\s*ctx\b/.test(text)) add("low", rel, "Destructuring waitUntil from ctx loses its receiver.", "call ctx.waitUntil(...) directly");
+  }
+
+  const status = findings.some((f) => f.severity === "high" || f.severity === "medium") ? "warn" : configs.length && !configParsed ? "unknown" : findings.length ? "warn" : "pass";
+  return { id: "cloudflare", title: "Cloudflare Workers configuration", status, findings, count: findings.length };
+}
+
 const RULES = [
   { id: "secrets-in-files", title: "Known credential formats", weight: 20 },
   { id: "generic-credentials", title: "Generic credential assignments", weight: 12 },
@@ -548,6 +747,7 @@ const RULES = [
   { id: "git-history", title: "Leaked secrets in git history", weight: 18, tier: "deep" },
   { id: "entropy-sweep", title: "Wide entropy sweep", weight: 12, tier: "deep" },
   { id: "infra", title: "Infrastructure files", weight: 10, tier: "deep" },
+  { id: "cloudflare", title: "Cloudflare Workers configuration", weight: 12, tier: "deep" },
 ];
 
 function globToRegExp(pattern) {
@@ -612,7 +812,10 @@ export function codeScan(root, options = {}) {
 
   const extra = [];
   if (depth !== "standard") extra.push(dependencyAudit(abs, rels, depth === "deep"));
-  if (depth === "deep") extra.push(gitHistoryScan(abs, ignore));
+  if (depth === "deep") {
+    extra.push(gitHistoryScan(abs, ignore));
+    extra.push(cloudflareCheck(abs, files, rels));
+  }
   const extraIds = new Set(extra.map((c) => c.id));
 
   const activeRules = RULES.filter(

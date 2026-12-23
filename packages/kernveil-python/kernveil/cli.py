@@ -20,8 +20,8 @@ USAGE = """kernveil - curated website and codebase security checks
   kernveil scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
 
   --premium add CORS, cookie, CSP-quality and extended-path checks to a website scan
-  --deep    add scoped subdomain, redirect-chain and HTTP-method checks to Premium
-  --ai      deep codebase scans: ask a model to triage the findings
+  --deep    add scoped web checks and deeper codebase checks, including Cloudflare config
+  --ai      deep codebase scans only: ask a model to triage findings
             (needs KERNVEIL_AI_URL, KERNVEIL_AI_KEY, KERNVEIL_AI_MODEL)
   --json    print the raw report
   --ci      exit 1 when a check fails
@@ -61,7 +61,7 @@ def _print_code(report: dict) -> None:
 
 def _web(argv: list[str]) -> int:
     domain = argv[0]
-    deep = "--deep" in argv
+    deep = "--deep" in argv or "deep" in argv[1:]
     premium = "--premium" in argv or "premium" in argv[1:]
     as_json = "--json" in argv
     ci = "--ci" in argv
@@ -84,7 +84,7 @@ def _codebase(argv: list[str]) -> int:
     tier = next((a for a in argv[1:] if a in ("standard", "premium", "deep")), "standard")
     as_json = "--json" in argv
     ci = "--ci" in argv
-    want_ai = "--ai" in argv
+    want_ai = "--ai" in argv and tier == "deep"
     try:
         report = code_scan(directory, depth=tier)
     except (NotADirectoryError, OSError) as err:
@@ -105,7 +105,7 @@ def _codebase(argv: list[str]) -> int:
                 print(ai["text"])
             else:
                 print("AI review: " + str(ai.get("error")))
-    if ci and (any(c["findings"] for c in report["checks"]) or not report["coverage"]["complete"]):
+    if ci and (report["totals"]["high"] > 0 or not report["coverage"]["complete"]):
         return 1
     return 0
 

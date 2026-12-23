@@ -109,8 +109,8 @@ The **premium** tier adds:
   request-driven redirects, unsafe deserialisation, JWT handled without
   verification, weak ciphers, static IVs, path traversal, prototype pollution,
   credentials in URLs, debug mode, secrets in logs
-- **Dependency vulnerabilities** - `npm audit` against the lockfile (reports
-  runtime dependencies at Premium and all dependencies at Deep. Only npm
+- **Dependency vulnerabilities** - `npm audit` against lockfiles (reports
+  runtime dependencies at Premium and all dependencies at Deep). Only npm
   lockfiles are audited; other ecosystems report `unknown`, never a clean pass.
 - **Secret files tracked by git** - `.env`, keys and certificates in the index
 
@@ -124,6 +124,9 @@ The **deep** tier adds:
 - **Infrastructure files** - Dockerfiles that run as root or use `:latest`,
   workflows with `pull_request_target`, `write-all` permissions, inherited
   secrets or actions pinned to a moving branch
+- **Cloudflare Workers configuration** - Wrangler compatibility date and
+  Node.js compatibility, secret-like `vars`, observability, `.dev.vars`
+  protection, generated binding types and risky `ctx` patterns
 
 Every codebase tier reports coverage. If the file limit is reached, the report
 marks it incomplete and CI mode exits with a failure instead of implying a clean scan.

@@ -38,3 +38,7 @@ test_mvp.py
 _final.cjs
 scratch/
 .pytest_cache/
+
+# Python bytecode
+__pycache__/
+*.pyc
