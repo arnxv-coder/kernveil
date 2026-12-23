@@ -25,7 +25,12 @@ export function db() {
   return client;
 }
 
-/** Runs one parameterized statement. Throws when no database is configured. */
+/**
+ * Runs one parameterized statement and resolves to the rows array.
+ * @neondatabase/serverless v1 (sql.query) resolves to rows directly, and
+ * store.js / auth.js / session.js all consume it that way. Pinned by
+ * tests/db.test.js so a driver upgrade cannot silently change the shape.
+ */
 export async function query(text, params = []) {
   const sql = db();
   if (!sql) throw new Error("No database is configured (DATABASE_URL).");

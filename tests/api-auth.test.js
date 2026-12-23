@@ -52,7 +52,7 @@ beforeEach(async () => {
   delete process.env.RESEND_API_KEY;
 
   dbState.hasDb = true;
-  dbState.query = vi.fn(async () => ({ rows: [] }));
+  dbState.query = vi.fn(async () => []);
   storeState.hitLimit = vi.fn(async () => ({ blocked: false, retryMins: 0, count: 1, max: 10 }));
   storeState.getPlan = vi.fn(async () => "free");
 
@@ -139,9 +139,9 @@ describe("POST /api/auth?action=verify", () => {
   it("creates the user once, starts a session and clears the code cookie", async () => {
     dbState.query = vi.fn(async (sql, params) => {
       if (/insert into users/.test(sql)) {
-        return { rows: [{ id: "u1", email: params[0], created_at: new Date().toISOString() }] };
+        return [{ id: "u1", email: params[0], created_at: new Date().toISOString() }];
       }
-      return { rows: [] };
+      return [];
     });
     const token = issueToken("123456", "a@example.com");
     const res = mockRes();
@@ -172,12 +172,12 @@ describe("GET /api/auth?action=me", () => {
   it("returns the user, plan and recent scans with a session", async () => {
     dbState.query = vi.fn(async (sql, params) => {
       if (/from sessions/.test(sql)) {
-        return { rows: [{ id: "u1", email: params[0] === undefined ? "a@example.com" : "a@example.com", created_at: new Date().toISOString() }] };
+        return [{ id: "u1", email: params[0] === undefined ? "a@example.com" : "a@example.com", created_at: new Date().toISOString() }];
       }
       if (/from leads/.test(sql)) {
-        return { rows: [{ id: "s1", host: "example.com", score: 76, grade: "B", created_at: new Date().toISOString() }] };
+        return [{ id: "s1", host: "example.com", score: 76, grade: "B", created_at: new Date().toISOString() }];
       }
-      return { rows: [] };
+      return [];
     });
     const res = mockRes();
     await handler(
@@ -208,9 +208,9 @@ describe("POST /api/auth?action=register", () => {
     dbState.query = vi.fn(async (sql, params) => {
       if (/insert into users/.test(sql)) {
         inserted = { sql, params };
-        return { rows: [{ id: "u-new", email: params[0], name: params[1], created_at: new Date().toISOString() }] };
+        return [{ id: "u-new", email: params[0], name: params[1], created_at: new Date().toISOString() }];
       }
-      return { rows: [] };
+      return [];
     });
     const res = mockRes();
     await handler(req({ query: { action: "register" }, body: goodBody }), res);
@@ -250,9 +250,9 @@ describe("POST /api/auth?action=register", () => {
   it("returns 409 when the address already has a password account", async () => {
     dbState.query = vi.fn(async (sql) => {
       if (/from users/.test(sql)) {
-        return { rows: [{ id: "u1", email: "ada@example.com", password_hash: "scrypt$1" }] };
+        return [{ id: "u1", email: "ada@example.com", password_hash: "scrypt$1" }];
       }
-      return { rows: [] };
+      return [];
     });
     const res = mockRes();
     await handler(req({ query: { action: "register" }, body: goodBody }), res);
@@ -274,9 +274,9 @@ describe("POST /api/auth?action=login", () => {
     const hash = await hashPassword("correct-horse-1");
     dbState.query = vi.fn(async (sql) => {
       if (/select id, email, name, password_hash/.test(sql)) {
-        return { rows: [{ id: "u1", email: "ada@example.com", name: "Ada", password_hash: hash }] };
+        return [{ id: "u1", email: "ada@example.com", name: "Ada", password_hash: hash }];
       }
-      return { rows: [] };
+      return [];
     });
     const res = mockRes();
     await handler(
@@ -292,9 +292,9 @@ describe("POST /api/auth?action=login", () => {
     const hash = await hashPassword("correct-horse-1");
     dbState.query = vi.fn(async (sql) => {
       if (/select id, email, name, password_hash/.test(sql)) {
-        return { rows: [{ id: "u1", email: "ada@example.com", name: "Ada", password_hash: hash }] };
+        return [{ id: "u1", email: "ada@example.com", name: "Ada", password_hash: hash }];
       }
-      return { rows: [] };
+      return [];
     });
     let res = mockRes();
     await handler(
@@ -304,7 +304,7 @@ describe("POST /api/auth?action=login", () => {
     expect(res.statusCode).toBe(401);
     const wrong = res.body.error;
 
-    dbState.query = vi.fn(async () => ({ rows: [] }));
+    dbState.query = vi.fn(async () => []);
     res = mockRes();
     await handler(
       req({ query: { action: "login" }, body: { email: "nobody@example.com", password: "whatever-1" } }),
@@ -318,9 +318,9 @@ describe("POST /api/auth?action=login", () => {
   it("refuses a passwordless account until a password is set", async () => {
     dbState.query = vi.fn(async (sql) => {
       if (/select id, email, name, password_hash/.test(sql)) {
-        return { rows: [{ id: "u1", email: "ada@example.com", name: null, password_hash: null }] };
+        return [{ id: "u1", email: "ada@example.com", name: null, password_hash: null }];
       }
-      return { rows: [] };
+      return [];
     });
     const res = mockRes();
     await handler(

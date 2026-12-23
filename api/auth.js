@@ -125,7 +125,7 @@ async function register(req, res) {
     });
   }
 
-  const { rows: existing } = await query(
+  const existing = await query(
     "select id, email, name, password_hash from users where lower(email) = lower($1)",
     [emailCheck.email],
   );
@@ -138,7 +138,7 @@ async function register(req, res) {
   let user;
   if (existing[0]) {
     // Passwordless account claiming a password: same person, new credential.
-    const { rows } = await query(
+    const rows = await query(
       `update users set name = $2, password_hash = $3, last_seen_at = now()
         where id = $1
         returning id, email, name, created_at`,
@@ -146,7 +146,7 @@ async function register(req, res) {
     );
     user = rows[0];
   } else {
-    const { rows } = await query(
+    const rows = await query(
       `insert into users (email, name, password_hash) values ($1, $2, $3)
        on conflict (email) do nothing
        returning id, email, name, created_at`,
@@ -200,7 +200,7 @@ async function login(req, res) {
     });
   }
 
-  const { rows } = await query(
+  const rows = await query(
     "select id, email, name, password_hash from users where lower(email) = lower($1)",
     [emailCheck.email],
   );
@@ -323,7 +323,7 @@ async function verifyCode(req, res) {
   }
 
   await ensureAuthSchema();
-  const { rows } = await query(
+  const rows = await query(
     `insert into users (email) values ($1)
      on conflict (email) do update set last_seen_at = now()
      returning id, email, name, created_at`,
@@ -349,7 +349,7 @@ async function me(req, res) {
 
   const planId = planFor(await getPlan(user.email));
   const plan = PLANS[planId];
-  const { rows: scans } = await query(
+  const scans = await query(
     `select s.id, s.host, s.score, s.grade, s.created_at
        from leads l
        join scans s on s.id = l.scan_id
@@ -396,9 +396,6 @@ export default async function handler(req, res) {
     return res.status(404).json({ error: "Unknown action." });
   } catch (e) {
     console.error("[auth] unexpected failure:", e);
-    const debug = String((req.query && req.query.debug) || "") === "1"
-      ? { detail: String((e && e.message) || e), code: (e && e.code) || null }
-      : {};
-    return res.status(500).json({ error: "Something went wrong on our side. Please try again.", ...debug });
+    return res.status(500).json({ error: "Something went wrong on our side. Please try again." });
   }
 }

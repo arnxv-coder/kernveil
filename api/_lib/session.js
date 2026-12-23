@@ -54,7 +54,7 @@ export async function sessionUser(req) {
   const token = readCookie(req, COOKIE);
   if (!token) return null;
   await ensureAuthSchema();
-  const { rows } = await query(
+  const rows = await query(
     `select u.id, u.email, u.name, (u.password_hash is not null) as has_password, u.created_at
        from sessions s
        join users u on u.id = s.user_id
