@@ -6,11 +6,13 @@ import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/marketing.css";
+import "lenis/dist/lenis.css";
 import "../styles/scan.css";
 import "../styles/dashboard.css";
 
 import { captureRef } from "./lib/attribution.js";
 import { initRum } from "./lib/rum.js";
+import { initTheme } from "./lib/theme.js";
 import { WorkspaceProvider } from "./context/WorkspaceContext.jsx";
 import MotionNotice from "./components/MotionNotice.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
@@ -128,6 +130,9 @@ function App() {
     </BrowserRouter>
   );
 }
+
+// Apply the saved colour theme before first paint.
+initTheme();
 
 // Remember ?ref= (e.g. the Instagram bio link /?ref=ig) for this session.
 captureRef();

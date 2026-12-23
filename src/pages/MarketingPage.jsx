@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
+import { useSmoothScroll, getLenis } from "../hooks/useSmoothScroll.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
 import MockSite from "../components/MockSite.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 
 const SAFEGUARDS = [
   {
@@ -114,6 +116,7 @@ export default function MarketingPage() {
   }, [location.hash, location.pathname]);
 
   useMarketingFx(rootRef);
+  useSmoothScroll();
 
   const onQuickScan = (e) => {
     e.preventDefault();
@@ -124,9 +127,18 @@ export default function MarketingPage() {
 
   useEffect(() => {
     const open = modalKey !== null || mobileOpen;
-    if (open) document.documentElement.classList.add("no-scroll");
-    else document.documentElement.classList.remove("no-scroll");
-    return () => document.documentElement.classList.remove("no-scroll");
+    const lenis = getLenis();
+    if (open) {
+      document.documentElement.classList.add("no-scroll");
+      lenis?.stop();
+    } else {
+      document.documentElement.classList.remove("no-scroll");
+      lenis?.start();
+    }
+    return () => {
+      document.documentElement.classList.remove("no-scroll");
+      getLenis()?.start();
+    };
   }, [modalKey, mobileOpen]);
 
   useEffect(() => {
@@ -191,6 +203,7 @@ export default function MarketingPage() {
           </nav>
 
           <div className="header-actions">
+            <ThemeToggle />
             <Link className="btn btn-primary btn-sm" to="/scan">
               Free scan
             </Link>

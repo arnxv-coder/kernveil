@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "./Icons.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
+import { useSmoothScroll, getLenis } from "../hooks/useSmoothScroll.js";
 
 // Shared chrome for the standalone marketing pages (pricing, legal, contact,
 // about, login, dashboard). The landing page keeps its own richer header/footer
@@ -8,16 +10,19 @@ import { BrandMark } from "./Icons.jsx";
 // classes - including the mobile menu below 980px, where the desktop nav hides.
 export default function MarketingShell({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  useSmoothScroll();
 
   useEffect(() => {
     if (!mobileOpen) return;
     document.documentElement.classList.add("no-scroll");
+    getLenis()?.stop();
     const onKey = (e) => {
       if (e.key === "Escape") setMobileOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.documentElement.classList.remove("no-scroll");
+      getLenis()?.start();
       window.removeEventListener("keydown", onKey);
     };
   }, [mobileOpen]);
@@ -44,6 +49,7 @@ export default function MarketingShell({ children }) {
           </nav>
 
           <div className="header-actions">
+            <ThemeToggle />
             <Link className="btn btn-primary btn-sm" to="/scan">Free scan</Link>
             <button
               className="mobile-toggle"

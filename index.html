@@ -31,6 +31,11 @@
         if (localStorage.getItem("kernveil.motion") === "on") {
           document.documentElement.classList.add("kv-motion");
         }
+        if (localStorage.getItem("kernveil.theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", "#f6f5f1");
+        }
       } catch (e) {}
     })();
   </script>

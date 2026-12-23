@@ -60,13 +60,8 @@ export function useMarketingFx(rootRef) {
 
     /* ---------- 2. Scroll choreography ---------- */
     function scrollFX() {
-      gsap.to(".hero-bg", {
-        y: 130,
-        opacity: 0.45,
-        ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-      });
-
+      // The guilloche backdrop is a fixed ambient layer (see marketing.css
+      // ".hero-bg"): it is deliberately NOT faded out on scroll.
       ScrollTrigger.create({
         trigger: ".ef-evidence",
         start: "top 85%",
