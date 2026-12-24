@@ -17,5 +17,21 @@ Key facts:
 - https://kernveil.vercel.app/privacy - privacy policy
 - https://kernveil.vercel.app/terms - terms of use
 
+## FAQ
+Q: What is Kernveil?
+A: A free, no-signup website security scanner. You enter a domain and get a plain-English report with evidence and what to fix first.
+
+Q: Is Kernveil free?
+A: Yes for standard scans. Deep scans are limited (2/week free, more on paid plans).
+
+Q: Do I need an account?
+A: No for website (domain) scans. Codebase scans require login.
+
+Q: What checks does a scan include?
+A: HTTPS/TLS, certificate, security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy), email authentication (SPF/DKIM/DMARC), DNSSEC/CAA, security.txt, and exposed files.
+
+Q: What is a deep scan?
+A: Extra checks: HTTP methods, redirect chain, common subdomains, and more exposed-file paths.
+
 ## Contact
 - Email: playnav.yt@gmail.com

@@ -77,8 +77,9 @@ Everything below is either **done and tested** or **not done** (needs your decis
 
 ## 9. SEO / AEO / GEO readiness (simple)
 
-Present: title, meta description, keywords, canonical (1), OpenGraph + twitter tags, theme-color, favicon set, `public/sitemap.xml` (7 routes), `public/robots.txt`, `public/llms.txt`, og.png, one JSON-LD graph (Organization, WebSite, SoftwareApplication).
+Present: title, meta description, keywords, canonical (1), OpenGraph + twitter tags, theme-color, favicon set, `public/sitemap.xml` (7 routes, validated as well-formed XML), `public/robots.txt` (now also disallows /login and /register), `public/llms.txt` (expanded with a FAQ), og.png, one JSON-LD graph (Organization, WebSite, SoftwareApplication).
 Ready for the real domain (buy domain, set DNS, update the `https://kernveil.vercel.app` URLs in canonical/sitemap/JSON-LD/llms.txt).
+Search Console submission: use the sitemap URL `https://kernveil.vercel.app/sitemap.xml` (robots.txt advertises it).
 
 ## 10. Growth opportunities
 
@@ -110,6 +111,8 @@ Ready for the real domain (buy domain, set DNS, update the `https://kernveil.ver
 - src/pages/demo/DemoLayout.jsx (aria-label + inline color)
 - styles/dashboard.css (contrast bumps, .seg wrap, .recommend-action li min-width)
 - public/theme-init.js (new; referenced by index.html)
+- public/robots.txt (also disallows /login and /register)
+- public/llms.txt (expanded with a FAQ)
 
 ## 15. Tests and results
 
