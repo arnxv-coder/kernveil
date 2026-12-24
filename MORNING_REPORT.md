@@ -113,6 +113,7 @@ Search Console submission: use the sitemap URL `https://kernveil.vercel.app/site
 - public/theme-init.js (new; referenced by index.html)
 - public/robots.txt (also disallows /login and /register)
 - public/llms.txt (expanded with a FAQ)
+- public/google62859baa28ff20ea.html (Google Search Console site-verification file)
 
 ## 15. Tests and results
 
