@@ -1,14 +1,28 @@
 /* ============================================================
-   Kernveil — brand mark + shared SVG atoms
+   kernscan — brand mark + shared SVG atoms
    ============================================================ */
 
+/* kernscan mark: emerald tile, scan-slit K and finding dot. At <=22px
+   (the `small` prop) the slit is dropped and the dot thickened so the
+   glyph still reads at 16px (favicon uses the same small cut). */
 export function BrandMark({ className = "", small = false }) {
   return (
     <span className={`brand-mark${small ? " sm" : ""}${className ? ` ${className}` : ""}`} aria-hidden="true">
       <svg viewBox="0 0 32 32" fill="none">
-        <path d="M6 21 C8.2 14.5 12 11.5 16 11.5 C20 11.5 23.8 14.5 26 21" stroke="#63d2a9" strokeWidth="2.1" strokeLinecap="round" />
-        <path d="M9 24.5 C11.5 19.5 13.8 17.2 16 17.2 C18.2 17.2 20.5 19.5 23 24.5" stroke="#6cc8d4" strokeWidth="1.6" strokeLinecap="round" opacity="0.5" />
-        <circle cx="16" cy="13.5" r="2" fill="#7fe0bd" />
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8.6" fill="#16C784" />
+        <g fill="#0B1512" transform="translate(.2 .38)">
+          <path d="M5.95 7.9h4v16.2h-4z" />
+          <path d="M7.63 13.57 16.83 6.97 19.17 10.23 9.97 16.83Z" />
+          <path d="M10.51 15.34 18.91 20.94 16.69 24.26 8.29 18.66Z" />
+        </g>
+        {small ? (
+          <circle cx="23.8" cy="16.38" r="2.15" fill="#0B1512" />
+        ) : (
+          <>
+            <rect x="4.3" y="15.53" width="18.4" height="1.7" rx=".85" fill="#16C784" />
+            <circle cx="23.8" cy="16.38" r="2" fill="#0B1512" />
+          </>
+        )}
       </svg>
     </span>
   );

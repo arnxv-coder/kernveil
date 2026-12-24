@@ -20,8 +20,8 @@ export default function RegisterPage() {
   const [field, setField] = useState("");
 
   usePageMeta(
-    "Create an account - Kernveil",
-    "Create your Kernveil account to keep scans, plan allowances and settings in one place.",
+    "Create an account - kernscan",
+    "Create your kernscan account to keep scans, plan allowances and settings in one place.",
   );
 
   useEffect(() => {

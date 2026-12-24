@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - inertial smooth scrolling for the marketing pages
+   kernscan - inertial smooth scrolling for the marketing pages
    Lenis drives window scroll from GSAP's ticker so ScrollTrigger,
    sticky sections and native scroll events all stay in sync.
    ============================================================ */

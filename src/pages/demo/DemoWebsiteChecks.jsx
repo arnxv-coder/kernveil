@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Website checks page.
+   kernscan — demo Website checks page.
    Evaluate a public host against HTTPS enforcement, TLS health,
    security headers, and the SPF / DKIM / DMARC mail records.
    Everything is simulated and clearly labelled — no live DNS,
@@ -208,7 +208,7 @@ export default function DemoWebsiteChecks() {
                   {scan.mode === "demo" ? "Demo site" : "Simulated scan"}
                 </span>
                 {scan.mode === "demo"
-                  ? "Bundled sample — Kernveil generated these checks from a built-in site profile (no live scan)."
+                  ? "Bundled sample — kernscan generated these checks from a built-in site profile (no live scan)."
                   : "Simulated host evaluation in this browser — no domains were actually contacted, so nothing claims to be a live scan."}
                 {scan.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: "var(--amber)", marginTop: "0.35rem" }}>{w}</span>
@@ -308,7 +308,7 @@ export default function DemoWebsiteChecks() {
             ))}
           </ul>
           <p className="conn-note" style={{ marginTop: "0.9rem" }}>
-            Kernveil never contacts a real site or DNS server in this demo. You enter a host (or use the bundled
+            kernscan never contacts a real site or DNS server in this demo. You enter a host (or use the bundled
             sample) and every check result is derived from a simulated profile in this browser.
           </p>
         </article>

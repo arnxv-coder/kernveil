@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - weekly advanced-scan quota (Premium or Deep).
+   kernscan - weekly advanced-scan quota (Premium or Deep).
 
    One bucket per identity (a verified email, or the network when
    nobody is signed in), resetting every 7 days. Postgres is the

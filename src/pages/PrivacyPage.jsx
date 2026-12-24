@@ -5,8 +5,8 @@ import { usePageMeta } from "../lib/usePageMeta.js";
 
 export default function PrivacyPage() {
   usePageMeta(
-    "Privacy - Kernveil",
-    "What Kernveil stores and what it does not: no accounts, no tracking cookies, demo data stays in your browser, scan emails are kept only to send your report and answer follow-ups."
+    "Privacy - kernscan",
+    "What kernscan stores and what it does not: no accounts, no tracking cookies, demo data stays in your browser, scan emails are kept only to send your report and answer follow-ups."
   );
 
   return (
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
           <section>
             <h2>Changes</h2>
             <p>
-              Kernveil is in pre-alpha, so this policy will change as the product grows. The
+              kernscan is in pre-alpha, so this policy will change as the product grows. The
               current version always lives on this page.
             </p>
           </section>

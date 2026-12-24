@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — unified connector framework.
+   kernscan — unified connector framework.
    A single model for describing every connector on the page and
    dashboard: its live/demo status, the named scopes it accesses,
    when it last synced, its sync history, and the data label that

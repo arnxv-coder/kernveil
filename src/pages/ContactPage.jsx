@@ -5,8 +5,8 @@ import { usePageMeta } from "../lib/usePageMeta.js";
 
 export default function ContactPage() {
   usePageMeta(
-    "Contact - Kernveil",
-    "Talk to the people who built Kernveil: plan upgrades, billing, scan questions or anything else - one email address, a human answers."
+    "Contact - kernscan",
+    "Talk to the people who built kernscan: plan upgrades, billing, scan questions or anything else - one email address, a human answers."
   );
 
   return (

@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - durable side of the scanner: saved scans, leads and
+   kernscan - durable side of the scanner: saved scans, leads and
    shared rate-limit buckets.
 
    Every function is best-effort. Callers keep working when the

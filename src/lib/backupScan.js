@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — backup verification model (Phase 4).
+   kernscan — backup verification model (Phase 4).
    A backup register derived entirely from a fixture in this
    browser (bundled sample or uploaded JSON) or plain planning
    data. Every system records its expected schedule, last good

@@ -56,7 +56,7 @@ const PLANS = [
    ============================================================ */
 export default function MarketingPage() {
   usePageMeta(
-    "Kernveil - Free website security scan for founders",
+    "kernscan - Free website security scan for founders",
     "Run a free, real security scan on your domain: HTTPS, security headers, email authentication (SPF, DKIM, DMARC) and exposed files. Plain-English findings and what to fix first. No signup."
   );
   const rootRef = useRef(null);
@@ -195,9 +195,9 @@ export default function MarketingPage() {
       {/* ============ HEADER ============ */}
       <header className="site-header" id="site-header">
         <div className="container header-inner">
-          <a className="brand" href="#hero" aria-label="Kernveil home">
+          <a className="brand" href="#hero" aria-label="kernscan home">
             <BrandMark />
-            <span className="brand-name">Kernveil</span>
+            <span className="brand-name">kernscan</span>
           </a>
 
           <nav className="nav-desktop" aria-label="Primary">
@@ -408,7 +408,7 @@ export default function MarketingPage() {
               </div>
               <div className="scan-promo-sample" aria-hidden="true">
                 <div className="term-head">
-                  <span className="term-title mono">kernveil scan yourdomain.com</span>
+                  <span className="term-title mono">kernscan scan yourdomain.com</span>
                   <span className="term-meta mono">11 checks</span>
                 </div>
                 <div className="term-body mono">
@@ -433,7 +433,7 @@ export default function MarketingPage() {
                 <span className="sg-title-accent">quiet by design.</span>
               </h2>
               <p className="section-lede">
-                Kernveil is a security product, so we hold ourselves to the same standard we check
+                kernscan is a security product, so we hold ourselves to the same standard we check
                 for you. Here is what that means in practice. No fine print required.
               </p>
             </div>
@@ -512,7 +512,7 @@ export default function MarketingPage() {
                   ) : (
                     <a
                       className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
-                      href={`mailto:playnav.yt@gmail.com?subject=Kernveil%20${encodeURIComponent(p.name)}%20plan`}
+                      href={`mailto:playnav.yt@gmail.com?subject=kernscan%20${encodeURIComponent(p.name)}%20plan`}
                     >
                       Upgrade
                     </a>
@@ -552,12 +552,12 @@ export default function MarketingPage() {
       <footer className="site-footer" id="site-footer">
         <div className="container footer-inner">
           <div className="footer-brand">
-            <a className="brand" href="#hero" aria-label="Kernveil home">
+            <a className="brand" href="#hero" aria-label="kernscan home">
               <BrandMark />
-              <span className="brand-name">Kernveil</span>
+              <span className="brand-name">kernscan</span>
             </a>
             <p className="footer-mission">
-              Kernveil exists to make strong, continuous security understandable and attainable
+              kernscan exists to make strong, continuous security understandable and attainable
               for every company, not just those with a security team.
             </p>
           </div>
@@ -590,7 +590,7 @@ export default function MarketingPage() {
         </div>
 
         <div className="container footer-bottom">
-          <p>© 2026 Kernveil. All rights reserved.</p>
+          <p>© 2026 kernscan. All rights reserved.</p>
         </div>
       </footer>
 

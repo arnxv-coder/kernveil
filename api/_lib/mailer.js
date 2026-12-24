@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — mail transport
+   kernscan — mail transport
 
    Two providers, one interface. Brevo is preferred because its free tier
    only requires a verified *sender address*, so it can deliver to any
@@ -8,7 +8,7 @@
 
    Configuration (Vercel environment variables):
      BREVO_API_KEY   - enables delivery to any recipient
-     BREVO_FROM      - verified sender, e.g. "Kernveil <scan@example.com>"
+     BREVO_FROM      - verified sender, e.g. "kernscan <scan@example.com>"
      RESEND_API_KEY  - fallback; account-address-only in test mode
      LEADS_EMAIL     - where owner alerts go
 
@@ -30,7 +30,7 @@ async function sendViaBrevo({ to, subject, html, text }) {
   if (text) payload.textContent = text;
   if (process.env.BREVO_FROM) {
     const m = process.env.BREVO_FROM.match(/^(.*)<([^>]+)>$/);
-    payload.sender = m ? { name: m[1].trim(), email: m[2].trim() } : { name: "Kernveil", email: process.env.BREVO_FROM };
+    payload.sender = m ? { name: m[1].trim(), email: m[2].trim() } : { name: "kernscan", email: process.env.BREVO_FROM };
   }
 
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -52,7 +52,7 @@ async function sendViaResend({ to, subject, html, text }) {
   if (!key) return { sent: false, provider: "resend", reason: "RESEND_API_KEY not configured" };
 
   const body = {
-    from: process.env.LEADS_FROM || "Kernveil <onboarding@resend.dev>",
+    from: process.env.LEADS_FROM || "kernscan <onboarding@resend.dev>",
     to: [to],
     subject,
   };

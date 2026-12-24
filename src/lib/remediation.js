@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — remediation workflow model (Phase 2).
+   kernscan — remediation workflow model (Phase 2).
    Canonical status set: Proposed / Awaiting approval / Approved /
    Rejected / In progress / Completed / Failed, plus per-source
    draft plans (GitHub dependency-upgrade PR draft, cloud config
@@ -73,7 +73,7 @@ function githubDraft(f) {
     kind: "pr-draft",
     glow: "Dependency upgrade draft",
     title,
-    branch: `kernveil/upgrade-${depSlug}`,
+    branch: `kernscan/upgrade-${depSlug}`,
     before: [
       `${dep} pinned in ${f.manifest || "the manifest"}`,
       `Lockfile resolves ${dep}@${version}`,

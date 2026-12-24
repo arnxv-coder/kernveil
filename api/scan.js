@@ -1,7 +1,7 @@
 import { rejectCrossOrigin } from "./_lib/originGuard.js";
 
 /* ============================================================
-   Kernveil — /api/scan
+   kernscan — /api/scan
    Public domain scanner.
 
    POST { host }                     -> redacted preview (score + issue count)

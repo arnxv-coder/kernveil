@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — GSAP registration + shared dashboard animation kit
+   kernscan — GSAP registration + shared dashboard animation kit
    ============================================================ */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";

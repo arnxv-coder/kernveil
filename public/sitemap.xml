@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://kernveil.vercel.app/</loc>
+    <loc>https://kernscan.in/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://kernveil.vercel.app/scan</loc>
+    <loc>https://kernscan.in/scan</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kernveil.vercel.app/pricing</loc>
+    <loc>https://kernscan.in/pricing</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kernveil.vercel.app/about</loc>
+    <loc>https://kernscan.in/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://kernveil.vercel.app/contact</loc>
+    <loc>https://kernscan.in/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://kernveil.vercel.app/privacy</loc>
+    <loc>https://kernscan.in/privacy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://kernveil.vercel.app/terms</loc>
+    <loc>https://kernscan.in/terms</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>

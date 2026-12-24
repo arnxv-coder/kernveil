@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Backup health page (Phase 4).
+   kernscan — demo Backup health page (Phase 4).
    Backup verification run entirely from a fixture in this
    browser: a bundled sample, or a JSON register you upload.
    Every system carries its expected schedule (editable here),
@@ -357,7 +357,7 @@ export default function DemoBackups() {
                   {scan.mode === "demo" ? "Demo fixture" : "Imported scan data"}
                 </span>
                 {scan.mode === "demo"
-                  ? "Bundled sample — Kernveil generated this register from a built-in dataset (no backup tool involved)."
+                  ? "Bundled sample — kernscan generated this register from a built-in dataset (no backup tool involved)."
                   : "File parsed in this browser — no backup tool is connected, so nothing claims a live backup was reached."}
                 {scan.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: w.includes("protected") ? "var(--teal)" : "var(--amber)", marginTop: "0.35rem" }}>{w}</span>
@@ -411,7 +411,7 @@ export default function DemoBackups() {
                 <button type="button" className="btn btn-secondary btn-sm" id="backupDemo" onClick={runDemo}>
                   No register handy? Load the bundled sample
                 </button>
-                <a id="backupSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernveil-backup-register.sample.json">
+                <a id="backupSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernscan-backup-register.sample.json">
                   Download a sample register
                 </a>
               </div>
@@ -451,7 +451,7 @@ export default function DemoBackups() {
             ))}
           </ul>
           <p className="conn-note" style={{ marginTop: "0.9rem" }}>
-            Kernveil never connects to your backup tooling. You provide a register (or use the bundled sample) and every
+            kernscan never connects to your backup tooling. You provide a register (or use the bundled sample) and every
             state — protected, failed, missing, stale, no backup data — is derived from that register in this browser.
           </p>
         </article>

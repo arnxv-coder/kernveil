@@ -1,16 +1,16 @@
-# AGENTS.md — Kernveil project instructions
+# AGENTS.md — kernscan project instructions
 
 Read this first. It is maintained by Codex and this agent. If it says something is a rule,
 it is a rule — tell me if you see a contradiction and we fix it together.
 
 ## What this is
 
-Kernveil — a real security-scanner product:
+kernscan — a real security-scanner product:
 React 18 + Vite SPA + Vercel serverless API (shared code in `api/_lib`; max 5 top-level
 functions due to the Hobby 12-function limit) + optional Neon Postgres (falls back to
 in-memory when no `DATABASE_URL`/`POSTGRES_URL`).
-Live: https://kernveil.vercel.app · Repo: https://github.com/arnxv-coder/kernveil (branch `main`).
-Architecture dossier (read-only reference): `KERNVEIL_REPO_HANDOFF.md`.
+Live: https://kernscan.in · Repo: https://github.com/arnxv-coder/kernscan (branch `main`).
+Architecture dossier (read-only reference): `KERNSCAN_REPO_HANDOFF.md`.
 Operational handoff: `SUCCESSION.md`. Codex setup prompt: see `CODEX-SETUP.md`.
 
 ## Machine quirks (Windows / PowerShell)
@@ -36,7 +36,7 @@ Operational handoff: `SUCCESSION.md`. Codex setup prompt: see `CODEX-SETUP.md`.
 | Lint | `node node_modules/eslint/bin/eslint.js .` (expect 0 errors, 7 warnings OK) |
 | DB migrate | `npm.cmd run db:migrate` (needs `DATABASE_URL`) |
 | Sync scanner pkg | `npm.cmd run sync:scanner` |
-| Codebase self-scan | `node packages/kernveil/bin/cli.js scan . deep` (expect 100/A) |
+| Codebase self-scan | `node packages/kernscan/bin/cli.js scan . deep` (expect 100/A) |
 
 ## Gates — run all before every commit
 
@@ -66,7 +66,7 @@ Leave these UNTRACKED, always:
 
 ```
 LAUNCH-CONTENT.md   NEXT-MOVE.md   RESEARCH-ADDENDUM.md   REVAMP.md
-skills-lock.json    .agents/       KERNVEIL_REPO_HANDOFF.md
+skills-lock.json    .agents/       KERNSCAN_REPO_HANDOFF.md
 SUCCESSION.md       CODEX-SETUP.md
 ```
 
@@ -74,8 +74,10 @@ SUCCESSION.md       CODEX-SETUP.md
 
 ## Design rules (the user rejects generic/AI-looking UI)
 
-- Dark "vault" identity; Sora display type; self-hosted fonts (Inter + JetBrains Mono from
-  `/fonts/`; zero third-party font requests).
+- Dark "vault" identity (light paper theme included); Sora display, IBM Plex Sans text,
+  JetBrains Mono data; self-hosted fonts from `/fonts/`; zero third-party font requests.
+- Brand mark: emerald tile + slit K + finding dot (small cut ≤22px); see BrandMark in
+  `src/components/Icons.jsx`, assets in `public/brand/`, README "Design".
 - 12px minimum type floor everywhere; 24px minimum tap targets.
 - Severity colours only for status.
 - Hit-area rules: `.prose a` at 25px (padding-block 3px), `.prose-back a` at 25px,

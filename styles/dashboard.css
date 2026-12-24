@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — Demo workspace (dashboard) styles
+   kernscan — Demo workspace (dashboard) styles
    ============================================================ */
 
 body.demo-body {
@@ -3518,7 +3518,7 @@ body.demo-body {
    Explicit, reviewable change records per finding � permission
    reductions, security-header fixes, and exposed-resource fixes.
    Every action requires explicit approval before it is queued;
-   the UI never claims a change was applied by Kernveil.
+   the UI never claims a change was applied by kernscan.
    ============================================================ */
 
 .ra-block {

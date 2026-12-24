@@ -1,4 +1,4 @@
-// The five response headers Kernveil's scanner checks on every standard scan.
+// The five response headers kernscan's scanner checks on every standard scan.
 // Each one is modelled as a key on the "response headers" strip and, when it is
 // missing, as a risk tile on the "open paths" rail next to it.
 export const HEADER_DEFS = [

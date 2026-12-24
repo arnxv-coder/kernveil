@@ -1,7 +1,7 @@
 import { rejectCrossOrigin } from "./_lib/originGuard.js";
 
 /* ============================================================
-   Kernveil - /api/vitals
+   kernscan - /api/vitals
    Accepts one Core Web Vitals sample from the browser and stores it
    when a database is configured. Always answers 204: a monitoring
    endpoint must never surface an error to a visitor.

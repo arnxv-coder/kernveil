@@ -5,8 +5,8 @@ import { usePageMeta } from "../lib/usePageMeta.js";
 
 export default function AboutPage() {
   usePageMeta(
-    "About - Kernveil",
-    "Kernveil makes strong, continuous security understandable and attainable for every company, not just those with a security team."
+    "About - kernscan",
+    "kernscan makes strong, continuous security understandable and attainable for every company, not just those with a security team."
   );
 
   return (
@@ -16,7 +16,7 @@ export default function AboutPage() {
           <p className="eyebrow">About</p>
           <h1 className="page-title">Security shouldn't need a security team.</h1>
           <p className="page-lede">
-            Kernveil exists to make strong, continuous security understandable and attainable for
+            kernscan exists to make strong, continuous security understandable and attainable for
             every company - not just those with a dedicated security department.
           </p>
         </div>
@@ -25,7 +25,7 @@ export default function AboutPage() {
       <section className="section page-section">
         <div className="container prose">
           <section>
-            <h2>What Kernveil is</h2>
+            <h2>What kernscan is</h2>
             <p>
               One real product: a scanner that checks your live domain for the misconfigurations
               attackers actually use - missing HTTPS, weak TLS, absent security headers, broken
@@ -38,7 +38,7 @@ export default function AboutPage() {
             <h2>Why it exists</h2>
             <p>
               Most security tools assume you already have a security team: dashboards built for
-              analysts and findings written in jargon. Kernveil is the opposite - a clear "what
+              analysts and findings written in jargon. kernscan is the opposite - a clear "what
               matters first" answer for founders and developers, without a dashboard full of noise.
             </p>
           </section>

@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — /api/verify
+   kernscan — /api/verify
    Emails a one-time code and hands the browser a signed, expiring
    token in an HttpOnly cookie. Nothing is stored server-side, so this
    works regardless of which serverless instance handles the request.
@@ -150,9 +150,9 @@ export default async function handler(req, res) {
 
   const result = await send({
     to: check.email,
-    subject: `${code} is your Kernveil verification code`,
+    subject: `${code} is your kernscan verification code`,
     text: [
-      `Your Kernveil verification code is ${code}`,
+      `Your kernscan verification code is ${code}`,
       ``,
       `Enter it on the scan page to receive your security report.`,
       `The code expires in 10 minutes.`,
@@ -163,7 +163,7 @@ export default async function handler(req, res) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;background:#161618;border:1px solid #242427;border-radius:14px;">
 <tr><td style="padding:32px;">
-<p style="margin:0 0 20px;font:600 16px/1 -apple-system,Segoe UI,Inter,sans-serif;color:#f0f0f2;letter-spacing:-0.02em;">Kernveil</p>
+<p style="margin:0 0 20px;font:600 16px/1 -apple-system,Segoe UI,Inter,sans-serif;color:#f0f0f2;letter-spacing:-0.02em;">kernscan</p>
 <p style="margin:0 0 8px;font:400 14px/1.6 -apple-system,Segoe UI,Inter,sans-serif;color:#a0a0a8;">Your verification code is</p>
 <p style="margin:0 0 20px;font:600 34px/1 -apple-system,Segoe UI,Inter,sans-serif;color:#7fe0bd;letter-spacing:8px;">${code}</p>
 <p style="margin:0;font:400 13px/1.6 -apple-system,Segoe UI,Inter,sans-serif;color:#68686e;">This expires in 10 minutes. If you did not request a scan, you can ignore this email.</p>

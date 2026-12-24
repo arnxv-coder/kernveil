@@ -1,7 +1,7 @@
 /* ============================================================
-   Kernveil — demo Cloud exposure checks page.
+   kernscan — demo Cloud exposure checks page.
    You upload a scan fixture (a JSON report exported by your
-   cloud tooling) and Kernveil reads it entirely in the browser.
+   cloud tooling) and kernscan reads it entirely in the browser.
    No cloud credentials, no live cloud scanning, no billable API
    calls — the fixture is the source of truth. A bundled sample
    fixture exists so the flow is believable without a file, and is
@@ -155,7 +155,7 @@ export default function DemoCloudChecks() {
       <header className="page-head">
         <h1 className="page-title">Cloud exposure checks</h1>
         <p className="page-sub">
-          Upload a scan fixture — a JSON report of your cloud estate — and Kernveil turns it into tracked findings.
+          Upload a scan fixture — a JSON report of your cloud estate — and kernscan turns it into tracked findings.
           Everything is parsed in this browser: no credentials, no live cloud scan, no API calls.
         </p>
       </header>
@@ -221,7 +221,7 @@ export default function DemoCloudChecks() {
                   {scan.mode === "demo" ? "Demo fixture" : "Imported scan data"}
                 </span>
                 {scan.mode === "demo"
-                  ? "Bundled sample — Kernveil generated these findings from a built-in dataset (no file)."
+                  ? "Bundled sample — kernscan generated these findings from a built-in dataset (no file)."
                   : `File parsed in this browser — no cloud account is connected or billed.`}
                 {scan.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: "var(--amber)", marginTop: "0.35rem" }}>{w}</span>
@@ -279,7 +279,7 @@ export default function DemoCloudChecks() {
                 <button type="button" className="btn btn-secondary btn-sm" id="cloudDemo" onClick={runDemo}>
                   No fixture handy? Load the bundled sample
                 </button>
-                <a id="cloudSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernveil-cloud-fixture.sample.json">
+                <a id="cloudSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernscan-cloud-fixture.sample.json">
                   Download a sample fixture
                 </a>
               </div>
@@ -319,7 +319,7 @@ export default function DemoCloudChecks() {
             ))}
           </ul>
           <p className="conn-note" style={{ marginTop: "0.9rem" }}>
-            Kernveil never connects to your cloud provider. You upload a JSON report (or use the bundled sample) and
+            kernscan never connects to your cloud provider. You upload a JSON report (or use the bundled sample) and
             every finding is derived from that fixture in this browser.
           </p>
         </article>

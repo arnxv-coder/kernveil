@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo workspace shell (topbar + sidebar + content)
+   kernscan — demo workspace shell (topbar + sidebar + content)
    ============================================================ */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -212,9 +212,9 @@ export default function DemoLayout({ page, children }) {
               <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </button>
-          <Link className="brand" to="/demo" aria-label="Kernveil demo home">
+          <Link className="brand" to="/demo" aria-label="kernscan demo home">
             <BrandMark small />
-            <span className="brand-name" style={{ fontSize: "1.05rem" }}>Kernveil</span>
+            <span className="brand-name" style={{ fontSize: "1.05rem" }}>kernscan</span>
           </Link>
           <button
             className="workspace-switcher"
@@ -248,7 +248,7 @@ export default function DemoLayout({ page, children }) {
                 <span>Demo account · sample data only</span>
               </div>
               <Link to="/demo-entry" state={{ switch: true }} role="menuitem" onClick={() => { toggleAccount(false); navigate("/demo-entry", { state: { switch: true } }); }}>Switch workspace</Link>
-              <Link to="/" role="menuitem" onClick={() => toggleAccount(false)}>Back to the Kernveil site</Link>
+              <Link to="/" role="menuitem" onClick={() => toggleAccount(false)}>Back to the kernscan site</Link>
               <button
                 type="button"
                 role="menuitem"

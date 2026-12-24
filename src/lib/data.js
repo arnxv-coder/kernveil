@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — Seeded demo data
+   kernscan — Seeded demo data
    All records are fictional sample data for the interactive
    product preview. They are not real scans or customer data.
    ============================================================ */
@@ -81,7 +81,7 @@ export const FINDINGS = [
     steps: [
       "Sign in to your cloud console, open <code>acme-retail-primary</code>, and open the Permissions tab.",
       "Remove the public <code>AllUsers</code> grant. Add the service role used by <code>prod-web-01</code> instead.",
-      "Run a verification: Kernveil will re-check this resource within minutes and mark the finding resolved.",
+      "Run a verification: kernscan will re-check this resource within minutes and mark the finding resolved.",
     ],
     related: ["prod-web-01", "backup-system"],
     history: [

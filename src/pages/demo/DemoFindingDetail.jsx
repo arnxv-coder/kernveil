@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Finding detail page
+   kernscan — demo Finding detail page
    ============================================================ */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -17,7 +17,7 @@ const STATUS_NOTE = {
   approved: "This change is approved and queued. Mark it in progress once execution begins.",
   rejected: "The proposal was rejected. Resubmit it, or proceed without approval.",
   "in-progress": "Remediation is underway. Mark it completed once the check clears — or failed if it doesn't.",
-  completed: "This finding is closed. Kernveil keeps monitoring and will re-propose it if the issue returns.",
+  completed: "This finding is closed. kernscan keeps monitoring and will re-propose it if the issue returns.",
   failed: "The last attempt did not clear the check. Retry the remediation, or re-propose a different approach.",
   investigating: "An investigation is open on this alert. The audit trail records the timeline; mark it resolved once the activity has been reviewed and accounted for.",
   acknowledged: "This alert has been acknowledged and is being tracked. Reopen it to investigate, or resolve it once the risk is closed.",
@@ -76,7 +76,7 @@ export default function DemoFindingDetail() {
         : `Imported from the GitHub connector — dependency data read from ${repoAsset ? repoAsset.name : f.asset}. Only the manifest and lockfile were used; source code was not read.`
       : f && f.source === "cloud-fixture"
         ? f.demo
-          ? `Bundled sample fixture — ${f.fixture ? `"${f.fixture}" gave this finding ` : ""}from Kernveil's built-in demo dataset. No scan file was involved.`
+          ? `Bundled sample fixture — ${f.fixture ? `"${f.fixture}" gave this finding ` : ""}from kernscan's built-in demo dataset. No scan file was involved.`
           : `Imported scan data — this finding came from the fixture ${f.fixture ? `"${f.fixture}" ` : ""}you uploaded. No live cloud account is connected; the evidence below is from the file.`
         : f && f.source === "backup-fixture"
           ? f.demo
@@ -140,7 +140,7 @@ export default function DemoFindingDetail() {
         </div>
       : <div className="detail-block" style={{ marginTop: 0 }}>
           <h2>Recommended next step</h2>
-          <p>This finding is already completed. Nothing to do — Kernveil will let you know if it reappears.</p>
+          <p>This finding is already completed. Nothing to do — kernscan will let you know if it reappears.</p>
         </div>;
 
   const boxRef = useRef(null);
@@ -276,14 +276,14 @@ export default function DemoFindingDetail() {
                       </div>
                     </div>
                     <p className="plan-note mono">
-                      Preview only — Kernveil demonstrates this draft inside your browser. Nothing is opened, merged, or changed in a real repository or cloud account.
+                      Preview only — kernscan demonstrates this draft inside your browser. Nothing is opened, merged, or changed in a real repository or cloud account.
                     </p>
                   </div>
                 )}
                 {f.status === "completed" && (
                   <div className="panel detail-block" id="remedPlan">
                     <h2>Remediation plan</h2>
-                    <p>This change has been applied and verified. Kernveil keeps monitoring; it will re-propose remediation if the issue returns.</p>
+                    <p>This change has been applied and verified. kernscan keeps monitoring; it will re-propose remediation if the issue returns.</p>
                   </div>
                 )}
 
@@ -310,7 +310,7 @@ export default function DemoFindingDetail() {
                         <div>
                           <strong>Requires explicit approval</strong>
                           <span>
-                            Kernveil never applies a change on its own. Every action below needs your sign-off before it is queued,
+                            kernscan never applies a change on its own. Every action below needs your sign-off before it is queued,
                             and each status is honest about whether anything has actually been changed.
                           </span>
                         </div>
@@ -368,12 +368,12 @@ export default function DemoFindingDetail() {
                               {a.status === "completed" && (
                                 <p className="ra-modal-honesty is-warn" style={{ marginTop: 0 }}>
                                   <b>Honest status</b>
-                                  {exec.note || "Applied outside Kernveil and verified. Kernveil itself changed nothing."}
+                                  {exec.note || "Applied outside kernscan and verified. kernscan itself changed nothing."}
                                 </p>
                               )}
                               {a.status !== "completed" && a.executionContext === "pending-external" && (
                                 <p className="ra-check-note">
-                                  This is a real change Kernveil cannot execute itself — it stays pending your own change process until verified.
+                                  This is a real change kernscan cannot execute itself — it stays pending your own change process until verified.
                                 </p>
                               )}
 

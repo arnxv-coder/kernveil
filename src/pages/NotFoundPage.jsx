@@ -11,7 +11,7 @@ export default function NotFoundPage() {
       <header className="scan-nav">
         <Link to="/" className="scan-brand">
           <BrandMark />
-          <span>Kernveil</span>
+          <span>kernscan</span>
         </Link>
         <Link to="/" className="scan-back">← Back to site</Link>
       </header>
@@ -25,7 +25,7 @@ export default function NotFoundPage() {
             your side.
           </p>
           <p>
-            <Link className="scan-go" to="/">Back to Kernveil</Link>
+            <Link className="scan-go" to="/">Back to kernscan</Link>
           </p>
         </section>
       </main>

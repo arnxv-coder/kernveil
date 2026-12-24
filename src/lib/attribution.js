@@ -1,12 +1,12 @@
 /* ============================================================
-   Kernveil - campaign attribution
+   kernscan - campaign attribution
 
    The bio link points at /?ref=ig. The ref is remembered for the
    session so it survives the hop to /scan and travels with the scan
    request, where it is reported alongside the lead.
    ============================================================ */
 
-const KEY = "kernveil.ref";
+const KEY = "kernscan.ref";
 
 /** Keep only a short, safe token so a query string cannot smuggle junk in. */
 export function cleanRef(value) {

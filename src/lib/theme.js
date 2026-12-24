@@ -1,11 +1,11 @@
 /* ============================================================
-   Kernveil - color theme (dark default, light opt-in)
+   kernscan - color theme (dark default, light opt-in)
    Stored on <html data-theme="light">; absence means dark.
    Only the marketing pages react to it (see marketing.css 15).
    ============================================================ */
 import { useEffect, useState } from "react";
 
-const KEY = "kernveil.theme";
+const KEY = "kernscan.theme";
 
 export function getTheme() {
   if (typeof document === "undefined") return "dark";
@@ -31,7 +31,7 @@ export function applyTheme(theme) {
   } catch {
     /* private mode: theme still applies for this page view */
   }
-  window.dispatchEvent(new Event("kernveil:theme"));
+  window.dispatchEvent(new Event("kernscan:theme"));
 }
 
 /* Called once before React renders; also mirrors the inline script in index.html. */
@@ -50,7 +50,7 @@ export function useTheme() {
   const [theme, setTheme] = useState(getTheme);
   useEffect(() => {
     const sync = () => setTheme(getTheme());
-    window.addEventListener("kernveil:theme", sync);
+    window.addEventListener("kernscan:theme", sync);
     // Another tab changed the preference.
     const onStorage = (e) => {
       if (e.key !== KEY) return;
@@ -61,7 +61,7 @@ export function useTheme() {
     };
     window.addEventListener("storage", onStorage);
     return () => {
-      window.removeEventListener("kernveil:theme", sync);
+      window.removeEventListener("kernscan:theme", sync);
       window.removeEventListener("storage", onStorage);
     };
   }, []);

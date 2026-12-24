@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — email guard
+   kernscan — email guard
    Validates the shape of an address and rejects throwaway providers.
 
    This is a cheap local filter, not a deliverability check. It stops the

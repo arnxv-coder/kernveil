@@ -5,7 +5,7 @@ import { usePageMeta } from "../lib/usePageMeta.js";
 
 export default function PricingPage() {
   usePageMeta(
-    "Pricing - Kernveil",
+    "Pricing - kernscan",
     "Free standard scans forever. Premium and Deep scan allowances and monitoring from ₹299/month: Essential ₹299, Premium ₹399, Elite ₹499."
   );
 
@@ -47,7 +47,7 @@ export default function PricingPage() {
                 ) : (
                   <a
                     className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
-                    href={`mailto:${CONTACT_EMAIL}?subject=Kernveil%20${encodeURIComponent(p.name)}%20plan`}
+                    href={`mailto:${CONTACT_EMAIL}?subject=kernscan%20${encodeURIComponent(p.name)}%20plan`}
                   >
                     Upgrade
                   </a>

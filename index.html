@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kernveil - Free website security scan for founders</title>
+  <title>kernscan - Free website security scan for founders</title>
   <meta name="description" content="Run a free, real security scan on your domain: HTTPS, security headers, email authentication (SPF, DKIM, DMARC) and exposed files. Plain-English findings and what to fix first. No signup." />
   <meta name="robots" content="index, follow" />
-  <meta name="keywords" content="free security scan, website security check, security headers scan, SPF DMARC checker, exposed .env, startup security, vibe coding security, Kernveil" />
+  <meta name="keywords" content="free security scan, website security check, security headers scan, SPF DMARC checker, exposed .env, startup security, vibe coding security, kernscan" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Kernveil" />
+  <meta property="og:site_name" content="kernscan" />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:title" content="Kernveil - See what your website exposes" />
+  <meta property="og:title" content="kernscan - See what your website exposes" />
   <meta property="og:description" content="Free scan of your own domain. Real DNS and HTTP checks, plain-English findings, and the fix that matters first." />
-  <meta property="og:image" content="https://kernveil.vercel.app/og.png" />
+  <meta property="og:image" content="https://kernscan.in/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="kernscan — see what your website exposes. Sample scan report with a risk score of 74." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://kernveil.vercel.app/og.png" />
-  <meta name="theme-color" content="#fbfbf9" />
-  <meta property="og:url" content="https://kernveil.vercel.app/" />
-  <link rel="canonical" href="https://kernveil.vercel.app/" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <meta name="twitter:image" content="https://kernscan.in/og.png" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta property="og:url" content="https://kernscan.in/" />
+  <link rel="canonical" href="https://kernscan.in/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/brand/kernscan-mark-small.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0b'/%3E%3Cpath d='M6 21 C8.2 14.5 12 11.5 16 11.5 C20 11.5 23.8 14.5 26 21' stroke='%2363d2a9' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M9 24.5 C11.5 19.5 13.8 17.2 16 17.2 C18.2 17.2 20.5 19.5 23 24.5' stroke='%236cc8d4' stroke-width='1.7' fill='none' stroke-linecap='round' opacity='0.55'/%3E%3Ccircle cx='16' cy='14' r='2' fill='%237fe0bd'/%3E%3C/svg%3E" />
   <link rel="preload" href="/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/ibm-plex-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin />
@@ -34,25 +35,25 @@
       "@graph": [
         {
           "@type": "Organization",
-          "@id": "https://kernveil.vercel.app/#org",
-          "name": "Kernveil",
-          "url": "https://kernveil.vercel.app/",
+          "@id": "https://kernscan.in/#org",
+          "name": "kernscan",
+          "url": "https://kernscan.in/",
           "email": "playnav.yt@gmail.com",
-          "logo": { "@type": "ImageObject", "url": "https://kernveil.vercel.app/og.png" }
+          "logo": { "@type": "ImageObject", "url": "https://kernscan.in/icon-512.png", "width": 512, "height": 512 }
         },
         {
           "@type": "WebSite",
-          "@id": "https://kernveil.vercel.app/#site",
-          "name": "Kernveil",
-          "url": "https://kernveil.vercel.app/",
-          "publisher": { "@id": "https://kernveil.vercel.app/#org" }
+          "@id": "https://kernscan.in/#site",
+          "name": "kernscan",
+          "url": "https://kernscan.in/",
+          "publisher": { "@id": "https://kernscan.in/#org" }
         },
         {
           "@type": "SoftwareApplication",
-          "name": "Kernveil",
+          "name": "kernscan",
           "applicationCategory": "SecurityApplication",
           "operatingSystem": "Web",
-          "url": "https://kernveil.vercel.app/scan",
+          "url": "https://kernscan.in/scan",
           "description": "Free website security scan: HTTPS, security headers, email authentication and exposed files, with plain-English findings.",
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
         }
@@ -64,7 +65,7 @@
   <div id="root"></div>
   <noscript>
     <p style="margin:0;padding:24px;background:#fbfbf9;color:#101114;font:15px/1.6 -apple-system,Segoe UI,sans-serif;">
-      Kernveil is an interactive app and needs JavaScript to run. Enable JavaScript in your browser, then reload this page.
+      kernscan is an interactive app and needs JavaScript to run. Enable JavaScript in your browser, then reload this page.
     </p>
   </noscript>
   <script type="module" src="/src/main.jsx"></script>

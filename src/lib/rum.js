@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - real-user monitoring (Core Web Vitals).
+   kernscan - real-user monitoring (Core Web Vitals).
 
    Collects LCP, CLS, INP, FCP and TTFB with PerformanceObserver and
    sends one small beacon per metric. It never throws into the app,

@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - Postgres storage (Neon serverless driver).
+   kernscan - Postgres storage (Neon serverless driver).
 
    Optional at runtime: with no DATABASE_URL (or POSTGRES_URL) the
    app still works - scans are simply not saved and rate limits fall

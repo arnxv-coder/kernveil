@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Connectors page.
+   kernscan — demo Connectors page.
    Every connector now shares one framework: a connection status,
    the named scopes it accesses, a "last sync" line and a sync
    history, plus honest data labels that keep simulated sources
@@ -488,7 +488,7 @@ export default function DemoConnectors() {
       <header className="page-head">
         <h1 className="page-title">Connectors</h1>
         <p className="page-sub">
-          The systems Kernveil is designed to understand, each with the scopes it reads and a sync trail. Only the
+          The systems kernscan is designed to understand, each with the scopes it reads and a sync trail. Only the
           GitHub connector is live in this preview — cloud fixtures, website evaluations, and backup registers are
           clearly labelled simulated sample data.
         </p>
@@ -692,7 +692,7 @@ export default function DemoConnectors() {
                   {dataLabel("cloud", cloud)}
                 </span>
                 {cloud.mode === "demo"
-                  ? "Bundled sample — Kernveil generated these findings from a built-in dataset (no file)."
+                  ? "Bundled sample — kernscan generated these findings from a built-in dataset (no file)."
                   : "File parsed in this browser — no cloud account is connected or billed."}
                 {cloud.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: "var(--amber)", marginTop: "0.35rem" }}>{w}</span>
@@ -831,7 +831,7 @@ export default function DemoConnectors() {
                   {dataLabel("website", web)}
                 </span>
                 {web.mode === "demo"
-                  ? "Bundled sample — Kernveil generated these checks from a built-in site profile (no live scan)."
+                  ? "Bundled sample — kernscan generated these checks from a built-in site profile (no live scan)."
                   : "Simulated host evaluation in this browser — no domains were actually contacted, so nothing claims to be a live scan."}
                 {web.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: "var(--amber)", marginTop: "0.35rem" }}>{w}</span>
@@ -969,7 +969,7 @@ export default function DemoConnectors() {
                   {dataLabel("backup", backup)}
                 </span>
                 {backup.mode === "demo"
-                  ? "Bundled sample — Kernveil generated this register from a built-in dataset (no backup tool)."
+                  ? "Bundled sample — kernscan generated this register from a built-in dataset (no backup tool)."
                   : "File parsed in this browser — no backup tool is connected or billed."}
                 {backup.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: w.includes("protected") ? "var(--teal)" : "var(--amber)", marginTop: "0.35rem" }}>{w}</span>
@@ -1070,7 +1070,7 @@ export default function DemoConnectors() {
               <div className="conn-safe" id="idpSafe" role="note">
                 <span className="conn-safe-ic" aria-hidden="true">✓</span>
                 <span>
-                  Read-only directory review — Kernveil only reads the export you provide and never changes an account,
+                  Read-only directory review — kernscan only reads the export you provide and never changes an account,
                   MFA setup, or privilege.
                 </span>
               </div>
@@ -1099,7 +1099,7 @@ export default function DemoConnectors() {
                   {dataLabel("identity", identity)}
                 </span>
                 {identity.mode === "demo"
-                  ? "Bundled sample — Kernveil generated this directory from a built-in dataset (no identity provider)."
+                  ? "Bundled sample — kernscan generated this directory from a built-in dataset (no identity provider)."
                   : "File parsed in this browser — no identity provider is connected or billed."}
                 {identity.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: w.includes("clean") ? "var(--teal)" : "var(--amber)", marginTop: "0.35rem" }}>{w}</span>

@@ -1,6 +1,6 @@
-# Kernveil
+# kernscan
 
-> Kernveil is a free website security scanner for founders and small teams. Enter a domain and get a plain-English report: HTTPS and TLS, the certificate, security headers, SPF/DKIM/DMARC, DNSSEC/CAA, security.txt and exposed files - with the evidence for every check and what to fix first. No account is needed to scan.
+> kernscan is a free website security scanner for founders and small teams. Enter a domain and get a plain-English report: HTTPS and TLS, the certificate, security headers, SPF/DKIM/DMARC, DNSSEC/CAA, security.txt and exposed files - with the evidence for every check and what to fix first. No account is needed to scan.
 
 Key facts:
 - Standard scans are free and unlimited in the product; there is no signup wall.
@@ -9,19 +9,19 @@ Key facts:
 - The scanner only reads public information from the target domain (DNS records, HTTP headers, TLS certificate, well-known files). It never attacks, fuzzes or logs into anything.
 
 ## Pages
-- https://kernveil.vercel.app/ - what Kernveil does, how it works, example finding, pricing
-- https://kernveil.vercel.app/scan - run a free scan on a domain
-- https://kernveil.vercel.app/pricing - plans and deep-scan limits
-- https://kernveil.vercel.app/about - who it is for
-- https://kernveil.vercel.app/contact - reach the team
-- https://kernveil.vercel.app/privacy - privacy policy
-- https://kernveil.vercel.app/terms - terms of use
+- https://kernscan.in/ - what kernscan does, how it works, example finding, pricing
+- https://kernscan.in/scan - run a free scan on a domain
+- https://kernscan.in/pricing - plans and deep-scan limits
+- https://kernscan.in/about - who it is for
+- https://kernscan.in/contact - reach the team
+- https://kernscan.in/privacy - privacy policy
+- https://kernscan.in/terms - terms of use
 
 ## FAQ
-Q: What is Kernveil?
+Q: What is kernscan?
 A: A free, no-signup website security scanner. You enter a domain and get a plain-English report with evidence and what to fix first.
 
-Q: Is Kernveil free?
+Q: Is kernscan free?
 A: Yes for standard scans. Deep scans are limited (2/week free, more on paid plans).
 
 Q: Do I need an account?

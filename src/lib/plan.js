@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — plan and usage model.
+   kernscan — plan and usage model.
    Defines the three product tiers, their capability limits and
    access, usage-status derivation, upgrade comparison data, and
    the seeded scenarios the Plans & usage preview can simulate.
@@ -7,7 +7,7 @@
    reports "Pricing TBD" and billing is explicitly a preview.
    ============================================================ */
 
-export const PLAN_STORAGE_KEY = "kernveil.plan.v1";
+export const PLAN_STORAGE_KEY = "kernscan.plan.v1";
 
 /* ---------- capability model ---------- */
 

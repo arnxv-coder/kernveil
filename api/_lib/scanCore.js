@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — real web/domain security scanner (server side)
+   kernscan — real web/domain security scanner (server side)
    Used by the /api/scan endpoint. Performs live DNS and HTTP
    interrogation against a caller-supplied hostname.
 
@@ -9,7 +9,7 @@
    than guessing a result.
    ============================================================ */
 
-const USER_AGENT = "Kernveil-Scanner/1.0 (+https://kernveil.vercel.app)";
+const USER_AGENT = "kernscan-Scanner/1.0 (+https://kernscan.in)";
 const HTTP_TIMEOUT_MS = 6000;
 const DNS_TIMEOUT_MS = 4000;
 const OVERALL_DEADLINE_MS = 9000;
@@ -255,7 +255,7 @@ export async function readCapped(res, maxBytes = MAX_BODY_BYTES) {
 async function checkHttps(host) {
   // 1. Does cleartext get upgraded to TLS?
   try {
-    const res = await timedFetch(`http://${host}/`); // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe
+    const res = await timedFetch(`http://${host}/`); // kernscan-ignore: cleartext probe // kernscan-ignore: cleartext probe // kernscan-ignore: cleartext probe
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get("location") || "";
       if (loc.startsWith("https://")) {
@@ -270,7 +270,7 @@ async function checkHttps(host) {
       };
     }
     // Served directly over cleartext.
-    const res2 = await timedFetch(`http://${host}/`, { method: "HEAD" }); // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe
+    const res2 = await timedFetch(`http://${host}/`, { method: "HEAD" }); // kernscan-ignore: cleartext probe // kernscan-ignore: cleartext probe // kernscan-ignore: cleartext probe
     const hs = res2.headers.get("strict-transport-security");
     if (!hs) {
       return {
@@ -489,7 +489,7 @@ async function checkSecurityHeaders(host) {
 }
 
 async function checkCors(host) {
-  const probeOrigin = "https://kernveil.invalid";
+  const probeOrigin = "https://kernscan.invalid";
   try {
     const res = await timedFetch(`https://${host}/`, {
       method: "OPTIONS",
@@ -1048,7 +1048,7 @@ async function checkExposedFiles(host, depth = "standard") {
   ];
 
   // A path that cannot exist on any real host.
-  const baselinePath = "/__kernveil_missing_" + Math.random().toString(36).slice(2, 12) + "__";
+  const baselinePath = "/__kernscan_missing_" + Math.random().toString(36).slice(2, 12) + "__";
 
   const [baselineRes, rootRes] = await Promise.all([
     timedFetch(`https://${host}${baselinePath}`).then(async (r) => {
@@ -1211,7 +1211,7 @@ function redirectIsInScope(url, host) {
 
 async function checkRedirectChain(host) {
   const chain = [];
-  let url = `http://${host}/`; // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe // kernveil-ignore: cleartext probe
+  let url = `http://${host}/`; // kernscan-ignore: cleartext probe // kernscan-ignore: cleartext probe // kernscan-ignore: cleartext probe
   let outOfScope = false;
   for (let hop = 0; hop < 5; hop++) {
     let current;
@@ -1288,7 +1288,7 @@ async function checkRedirectChain(host) {
       weight: 5,
     };
   }
-  const downgrade = chain.slice(1).find((c) => String(c.url).startsWith("http://")); // kernveil-ignore: plain-HTTP detection // kernveil-ignore: plain-HTTP detection // kernveil-ignore: plain-HTTP detection
+  const downgrade = chain.slice(1).find((c) => String(c.url).startsWith("http://")); // kernscan-ignore: plain-HTTP detection // kernscan-ignore: plain-HTTP detection // kernscan-ignore: plain-HTTP detection
   if (downgrade) {
     return {
       rule: "redirect-chain",

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE = "https://kernveil.vercel.app";
+const SITE = "https://kernscan.in";
 
 // Per-route title, description, canonical and Open Graph tags for the SPA.
 // Values are restored on unmount so going back to the landing page keeps its

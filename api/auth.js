@@ -268,9 +268,9 @@ async function requestCode(req, res) {
   const code = newCode();
   const result = await send({
     to: check.email,
-    subject: `${code} is your Kernveil sign-in code`,
+    subject: `${code} is your kernscan sign-in code`,
     text: [
-      `Your Kernveil sign-in code is ${code}`,
+      `Your kernscan sign-in code is ${code}`,
       ``,
       `Enter it on the sign-in page. The code expires in 10 minutes.`,
       ``,

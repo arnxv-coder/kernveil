@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo workspace entry
+   kernscan — demo workspace entry
    Name a seeded demo workspace and step into the product.
    Returning visitors are sent straight to their saved workspace.
    ============================================================ */
@@ -56,7 +56,7 @@ export default function DemoEntry() {
         </span>
         <h1 data-entry>Name your demo workspace</h1>
         <p className="entry-lede" data-entry>
-          Kernveil is seeded with a realistic security posture so you can try the
+          kernscan is seeded with a realistic security posture so you can try the
           flow end to end. Pick a workspace name and step in.
         </p>
 

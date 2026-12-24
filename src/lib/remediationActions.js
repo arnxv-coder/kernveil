@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — approval-based remediation actions (Phase 8).
+   kernscan — approval-based remediation actions (Phase 8).
    A remediation action is an explicit, reviewable change record
    attached to a finding: permission reductions, security-header
    improvements, and exposed-resource fixes. Every action reuses
@@ -7,10 +7,10 @@
    Approved / Rejected / In progress / Completed / Failed) and
    requires explicit approval before anything is queued.
 
-   HONESTY BOUNDARY: Kernveil never applies a change itself. No
+   HONESTY BOUNDARY: kernscan never applies a change itself. No
    cloud permission, security header, or exposed resource is ever
    modified by this workspace. "Completed" records a change that
-   was applied outside Kernveil (or inside the simulated fixture)
+   was applied outside kernscan (or inside the simulated fixture)
    and verified — it is labelled truthfully, never implied.
    ============================================================ */
 import { normalizeStatus } from "./remediation.js";
@@ -24,8 +24,8 @@ export const KIND_META = {
 export const EXEC_META = {
   draft: { label: "Draft", note: "Proposal only — nothing has been executed." },
   simulated: { label: "Simulated", note: "Applied inside the simulated fixture world, never a live system." },
-  "pending-external": { label: "Pending external change", note: "Real change — Kernveil cannot execute it; your normal change process applies it." },
-  "manual-verified": { label: "Manual verification", note: "Applied outside Kernveil by the team and verified. Kernveil itself changed nothing." },
+  "pending-external": { label: "Pending external change", note: "Real change — kernscan cannot execute it; your normal change process applies it." },
+  "manual-verified": { label: "Manual verification", note: "Applied outside kernscan by the team and verified. kernscan itself changed nothing." },
 };
 
 const DATA_STATUS_META = {
@@ -296,7 +296,7 @@ const SEED_ACTIONS = {
       history: [
         { time: "Aug 12 · 08:00", text: "Action proposed from the CORS evidence", c: "var(--slate)" },
         { time: "Sep 07 · 16:25", text: "Approved to fix during the sprint", c: "var(--cyan)" },
-        { time: "Sep 08 · 11:40", text: "Change applied outside Kernveil by the team and verified — Kernveil itself changed nothing", c: "var(--green)" },
+        { time: "Sep 08 · 11:40", text: "Change applied outside kernscan by the team and verified — kernscan itself changed nothing", c: "var(--green)" },
       ],
     },
   ],
@@ -396,7 +396,7 @@ const A = (to, label, primary, ghost, note, confirm) => ({ to, label, primary, g
 
 export const ACTION_NEXT = {
   open: [
-    A("awaiting-approval", "Submit for approval", true, false, (action) => `${action.label} submitted for approval. Kernveil changed nothing.`),
+    A("awaiting-approval", "Submit for approval", true, false, (action) => `${action.label} submitted for approval. kernscan changed nothing.`),
   ],
   "awaiting-approval": [
     A("approved", "Approve", true, false, (action) => `Approved — ${action.label}. Queued for execution; nothing has changed yet.`, "approve"),
@@ -411,7 +411,7 @@ export const ACTION_NEXT = {
     A("awaiting-approval", "Resubmit", true, false, (action) => `Resubmitted for approval — ${action.label}.`),
   ],
   "in-progress": [
-    A("completed", "Mark completed", true, false, (action) => `Completed — ${action.label}. Applied outside Kernveil and verified; Kernveil itself changed nothing.`, "complete"),
+    A("completed", "Mark completed", true, false, (action) => `Completed — ${action.label}. Applied outside kernscan and verified; kernscan itself changed nothing.`, "complete"),
     A("failed", "Mark failed", false, false, (action) => `Marked failed — ${action.label}. The verification re-check did not clear.`),
   ],
   completed: [

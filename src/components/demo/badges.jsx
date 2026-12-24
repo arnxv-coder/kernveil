@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo workspace badge atoms
+   kernscan — demo workspace badge atoms
    ============================================================ */
 import { STATUS_META, RISK_META } from "../../lib/anim.jsx";
 

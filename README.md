@@ -1,6 +1,6 @@
-# Kernveil — Marketing Site & Interactive Product Demo
+# kernscan — Marketing Site & Interactive Product Demo
 
-Kernveil gives growing companies one clear workspace to discover exposed assets, understand the risk, and take the next right step — without a dedicated security team.
+kernscan gives growing companies one clear workspace to discover exposed assets, understand the risk, and take the next right step — without a dedicated security team.
 
 This repository is a **React (Vite) single-page application** with three experiences:
 
@@ -68,8 +68,8 @@ api/
 db/schema.sql               Idempotent schema (scans, leads, rate_limits)
 scripts/db-migrate.mjs      Applies db/schema.sql (npm run db:migrate)
 scripts/sync-scanner-pkg.mjs Copies the scanner engine into the npm package
-packages/kernveil/          The curated checks as a dependency-free npm package
-                            (kernveil: library + CLI; npm run sync:scanner)
+packages/kernscan/          The curated checks as a dependency-free npm package
+                            (kernscan: library + CLI; npm run sync:scanner)
 src/
   main.jsx                  Router + body-class + error boundary + motion notice
   lib/web.js                Shared helpers + motion-preference system (React)
@@ -109,9 +109,10 @@ Both respect `prefers-reduced-motion`, with an explicit in-page override (“Ena
 
 ## Design
 
-- Near-black canvas (`#0a0a0b`) with a single restrained green accent (`#63d2a9`). Severity uses a calm red / orange / amber / green ramp.
-- Inter for display and UI; JetBrains Mono for data, records and evidence.
+- Two themes on one system: dark "vault" canvas (`#0a0a0b`, default) and light "precision instrument" paper (`#fbfbf9`), with a single emerald signal family (`#16C784` brand mark, `#109669` light accent, `#63d2a9`/`#7fe0bd` on dark). Severity uses a calm red / orange / amber / green ramp only for status.
+- Sora for display, IBM Plex Sans for UI and body copy, JetBrains Mono for data, records and evidence — all self-hosted from `public/fonts/`.
 - All color, type, spacing, radius, shadow, and motion values are tokenized in `styles/tokens.css`.
+- Brand: the kernscan mark is an emerald rounded tile holding an ink K split by a scan slit, with a finding dot at its right (the small cut drops the slit and thickens the dot at ≤22px, including the favicon). `src/components/Icons.jsx` (`BrandMark`) is the live implementation; the standalone mark, outlined Sora wordmark and lockups are in `public/brand/`, and favicons / manifest icons / `og.png` are generated from the same geometry.
 - Decorative effects that read as "AI-generated" are deliberately absent: no radial-gradient mesh backgrounds, no glow orbs, no glassmorphism, no fake scan-line or sweep animations.
 
 ## Free domain scanner (`/scan`)
@@ -263,7 +264,7 @@ To set it up:
 2. At [brevo.com](https://www.brevo.com), add that domain as a sender and create the
    DNS records Brevo gives you.
 3. Set `BREVO_FROM` to an address on the verified domain, e.g.
-   `Kernveil <scan@yourdomain.com>`, and `BREVO_API_KEY` to your Brevo API key.
+   `kernscan <scan@yourdomain.com>`, and `BREVO_API_KEY` to your Brevo API key.
 
 Until a sender is verified, the scan still works and the report is shown on screen,
 but no email is delivered.
@@ -273,7 +274,7 @@ but no email is delivered.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `BREVO_API_KEY` | no | Preferred mail provider — can deliver to any recipient |
-| `BREVO_FROM` | no | Verified Brevo sender, e.g. `Kernveil <scan@yourdomain.com>` |
+| `BREVO_FROM` | no | Verified Brevo sender, e.g. `kernscan <scan@yourdomain.com>` |
 | `RESEND_API_KEY` | no | Fallback provider; test mode only reaches the account address |
 | `LEADS_FROM` | no | Resend sender when Resend is used (defaults to `onboarding@resend.dev`) |
 | `LEADS_EMAIL` | no | Where owner lead alerts are delivered |

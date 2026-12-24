@@ -90,7 +90,7 @@ const ChecksList = memo(function ChecksList({ checks }) {
 
 export default function ScanPage() {
   usePageMeta(
-    "Kernveil - Scan my website",
+    "kernscan - Scan my website",
     "Run a free security scan on your domain: HTTPS, security headers, email authentication (SPF/DKIM/DMARC) and exposed files. Plain-English findings and what to fix first. No signup."
   );
   const location = useLocation();
@@ -267,7 +267,7 @@ export default function ScanPage() {
       <header className="scan-nav">
         <Link to="/" className="scan-brand">
           <BrandMark />
-          <span>Kernveil</span>
+          <span>kernscan</span>
         </Link>
         <Link to="/" className="scan-back">← Back to site</Link>
       </header>
@@ -411,7 +411,7 @@ export default function ScanPage() {
                   <button className="scan-go scan-go-ghost" type="button" onClick={reset}>
                     Scan another domain
                   </button>
-                  <Link className="scan-sent-home" to="/">Back to Kernveil</Link>
+                  <Link className="scan-sent-home" to="/">Back to kernscan</Link>
                 </div>
               </div>
             ) : !report ? (
@@ -522,7 +522,7 @@ export default function ScanPage() {
                       is about to expire. From ₹299/month, cancel anytime.
                     </p>
                   </div>
-                  <a className="scan-go scan-go-ghost" href="mailto:playnav.yt@gmail.com?subject=Kernveil%20monitoring">
+                  <a className="scan-go scan-go-ghost" href="mailto:playnav.yt@gmail.com?subject=kernscan%20monitoring">
                     Start monitoring
                   </a>
                 </div>

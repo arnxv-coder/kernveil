@@ -1,6 +1,6 @@
 /* ============================================================
-   Kernveil — website & domain check engine (client-side).
-   Evaluates a public host against the checks Kernveil is
+   kernscan — website & domain check engine (client-side).
+   Evaluates a public host against the checks kernscan is
    designed to run — HTTPS enforcement, TLS certificate health,
    security headers, and the SPF / DKIM / DMARC mail records.
    Everything is simulated and clearly labelled: no live DNS,
@@ -182,7 +182,7 @@ function buildFinding(host, check, mode) {
     first: fmtLongDate(now),
     last: "just now",
     summary: check.summary || `${check.label} on ${host} needs attention.`,
-    detected: check.detected || `Kernveil's ${check.label.toLowerCase()} check on <code>${host}</code> did not pass.`,
+    detected: check.detected || `kernscan's ${check.label.toLowerCase()} check on <code>${host}</code> did not pass.`,
     why: check.why || spec.why,
     impact: spec.impact,
     evidence: toEvidenceList(check.evidence),
@@ -239,9 +239,9 @@ const DEMO_CHECKS = [
     rule: "https-enforced",
     status: "fail",
     summary: "The API host still answers cleartext HTTP and sends no HSTS header.",
-    detected: "Requests to <code>http://api.acme.com</code> return <code class='bad'>200</code> instead of redirecting to HTTPS.", // kernveil-ignore: demo copy
+    detected: "Requests to <code>http://api.acme.com</code> return <code class='bad'>200</code> instead of redirecting to HTTPS.", // kernscan-ignore: demo copy
     evidence: [
-      { key: "Cleartext test", value: "http://api.acme.com → 200 OK (no redirect)" }, // kernveil-ignore: demo copy
+      { key: "Cleartext test", value: "http://api.acme.com → 200 OK (no redirect)" }, // kernscan-ignore: demo copy
       { key: "HSTS header", value: "absent" },
     ],
   },
@@ -304,7 +304,7 @@ export function analyzeDemoSite() {
 
 function cleanChecks(host) {
   return [
-    { rule: "https-enforced", status: "pass", evidence: [{ key: "Cleartext test", value: `http://${host} → 301 → https` }, { key: "HSTS header", value: "max-age=63072000" }] }, // kernveil-ignore: demo copy
+    { rule: "https-enforced", status: "pass", evidence: [{ key: "Cleartext test", value: `http://${host} → 301 → https` }, { key: "HSTS header", value: "max-age=63072000" }] }, // kernscan-ignore: demo copy
     { rule: "tls-certificate", status: "pass", evidence: [{ key: "Certificate", value: "Valid · in date" }, { key: "SAN", value: host }] },
     { rule: "security-headers", status: "pass", evidence: [{ key: "CSP", value: "present" }, { key: "X-Frame-Options", value: "DENY" }] },
     { rule: "spf", status: "pass", evidence: [{ key: "Record", value: `v=spf1 ip4:192.0.2.0/24 -all` }, { key: "Qualifier", value: "hardfail (-all)" }] },
@@ -316,7 +316,7 @@ function cleanChecks(host) {
 /**
  * Evaluate a host entered by the user. The bundled sample host uses its
  * known profile; any other host returns a clean simulated bill with a
- * clear warning — Kernveil never performs a live scan, so it won't
+ * clear warning — kernscan never performs a live scan, so it won't
  * invent risk for a domain it didn't actually inspect.
  */
 export function analyzeHostScan(host, mode = "scan") {

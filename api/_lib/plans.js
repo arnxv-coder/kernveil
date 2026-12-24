@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - plans and the weekly advanced-scan allowance.
+   kernscan - plans and the weekly advanced-scan allowance.
 
    Premium and Deep scans share this allowance. Deep adds scoped
    subdomains, redirect chain, HTTP methods and a longer file list.

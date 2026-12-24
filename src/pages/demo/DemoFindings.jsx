@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Findings list (filters + table)
+   kernscan — demo Findings list (filters + table)
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -117,7 +117,7 @@ export default function DemoFindings() {
     <div ref={rootRef}>
       <header className="page-head">
         <h1 className="page-title">Findings</h1>
-        <p className="page-sub">Every issue Kernveil has identified, prioritized by what matters most.</p>
+        <p className="page-sub">Every issue kernscan has identified, prioritized by what matters most.</p>
       </header>
 
       <div className="list-card">

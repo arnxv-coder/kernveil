@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — shared web helpers & motion preference system
+   kernscan — shared web helpers & motion preference system
    (React edition of the old js/lib/common.js core)
    ============================================================ */
 
@@ -18,7 +18,7 @@ export const finePointer = window.matchMedia
 // when the OS requests reduced motion (default always respects the OS).
 export const forceMotion = (() => {
   try {
-    return localStorage.getItem("kernveil.motion") === "on";
+    return localStorage.getItem("kernscan.motion") === "on";
   } catch {
     return false;
   }

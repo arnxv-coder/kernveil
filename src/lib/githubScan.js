@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — GitHub dependency-risk scan (client-side).
+   kernscan — GitHub dependency-risk scan (client-side).
    Fetches a repository's manifest/lockfile from GitHub's raw
    endpoints (public repos need no credentials), then checks each
    dependency against:
@@ -17,8 +17,8 @@ const OSV_ENDPOINT = "https://api.osv.dev/v1/query";
 const REGISTRY_ENDPOINT = "https://registry.npmjs.org/";
 const RAW_ENDPOINT = "https://raw.githubusercontent.com/";
 
-const OSV_CACHE_KEY = "kernveil.osvCache.v1";
-const REGISTRY_CACHE_KEY = "kernveil.registryCache.v1";
+const OSV_CACHE_KEY = "kernscan.osvCache.v1";
+const REGISTRY_CACHE_KEY = "kernscan.registryCache.v1";
 const OSV_TTL = 1000 * 60 * 60 * 24; // 24h
 const REGISTRY_TTL = 1000 * 60 * 60 * 6; // 6h
 const MAX_DEPS = 60;

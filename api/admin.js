@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - /api/admin
+   kernscan - /api/admin
    Internal access to saved scans and leads. Requires ADMIN_SECRET
    in the x-admin-secret header; not linked from the public app.
 

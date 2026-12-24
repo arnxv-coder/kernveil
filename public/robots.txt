@@ -8,4 +8,4 @@ Disallow: /api/
 Disallow: /login
 Disallow: /register
 
-Sitemap: https://kernveil.vercel.app/sitemap.xml
+Sitemap: https://kernscan.in/sitemap.xml

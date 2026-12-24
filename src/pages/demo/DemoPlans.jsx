@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Plans & usage page (Phase 10).
+   kernscan — demo Plans & usage page (Phase 10).
    Two views:
      · Plans            — Starter / Business / Pro comparison with
                           "Pricing TBD" placeholders and a clearly
@@ -392,7 +392,7 @@ export default function DemoPlans() {
       <div ref={rootRef}>
         <header className="page-head">
           <h1 className="page-title">Plans &amp; usage</h1>
-          <p className="page-sub">Preview the Kernveil plans and how your workspace uses each capability.</p>
+          <p className="page-sub">Preview the kernscan plans and how your workspace uses each capability.</p>
         </header>
         <InvalidState onReset={resetView} />
       </div>
@@ -404,7 +404,7 @@ export default function DemoPlans() {
       <div ref={rootRef}>
         <header className="page-head">
           <h1 className="page-title">Plans &amp; usage</h1>
-          <p className="page-sub">Preview the Kernveil plans and how your workspace uses each capability.</p>
+          <p className="page-sub">Preview the kernscan plans and how your workspace uses each capability.</p>
         </header>
         <LoadingState />
         <Notice notice={notice} onDismiss={() => setNotice(null)} />
@@ -419,7 +419,7 @@ export default function DemoPlans() {
         <header className="page-head">
           <h1 className="page-title">Plans &amp; usage</h1>
           <p className="page-sub">
-            Compare the Kernveil plans, their capability limits, and report access. Pricing is not
+            Compare the kernscan plans, their capability limits, and report access. Pricing is not
             configured yet — every price below is marked TBD, and this demo never activates billing.
           </p>
         </header>

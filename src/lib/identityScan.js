@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — identity-provider analysis model (Phase 6).
+   kernscan — identity-provider analysis model (Phase 6).
    A directory review derived entirely from a fixture in this
    browser (bundled sample or uploaded JSON export). Every record
    carries its role, MFA state, last sign-in, and admin history;

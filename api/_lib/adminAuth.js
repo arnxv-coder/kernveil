@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - admin authentication.
+   kernscan - admin authentication.
 
    The admin surface is off by default: it only answers when
    ADMIN_SECRET is configured in the environment and the request

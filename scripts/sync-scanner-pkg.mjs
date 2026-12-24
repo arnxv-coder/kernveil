@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const source = new URL("../api/_lib/scanCore.js", import.meta.url);
-const target = new URL("../packages/kernveil/src/engine.js", import.meta.url);
+const target = new URL("../packages/kernscan/src/engine.js", import.meta.url);
 
 const banner = `/* Generated from api/_lib/scanCore.js - do not edit directly.
    Run \`npm run sync:scanner\` at the repo root to refresh. */
@@ -12,4 +12,4 @@ const banner = `/* Generated from api/_lib/scanCore.js - do not edit directly.
 `;
 
 writeFileSync(target, banner + readFileSync(source, "utf8"));
-console.log("synced api/_lib/scanCore.js -> packages/kernveil/src/engine.js");
+console.log("synced api/_lib/scanCore.js -> packages/kernscan/src/engine.js");

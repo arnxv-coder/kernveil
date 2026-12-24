@@ -1,6 +1,6 @@
-# Morning Report — Kernveil, night of 2026-12-23/24
+# Morning Report — kernscan, night of 2026-12-23/24
 
-Simple-language summary first: Kernveil is a website that scans other websites for security problems (missing HTTPS, bad email settings, exposed files, and so on). During the night we found and fixed a few real bugs, made the site friendlier for screen readers and for color-blind/auto color tools, closed a security gap where browser POSTs could be forged from another site, made the admin secret less sticky, cleaned up duplicate metadata on the homepage, and checked responsiveness on phones.
+Simple-language summary first: kernscan is a website that scans other websites for security problems (missing HTTPS, bad email settings, exposed files, and so on). During the night we found and fixed a few real bugs, made the site friendlier for screen readers and for color-blind/auto color tools, closed a security gap where browser POSTs could be forged from another site, made the admin secret less sticky, cleaned up duplicate metadata on the homepage, and checked responsiveness on phones.
 
 Everything below is either **done and tested** or **not done** (needs your decision or a human).
 
@@ -56,13 +56,13 @@ Everything below is either **done and tested** or **not done** (needs your decis
 
 ## 6. Services I recommend
 
-- Buy the domain soon (the site currently lives at `kernveil.vercel.app`; DNS records for the product domain are needed for email (SPF/DKIM/MX), and for "Contact:" in security.txt).
+- Buy the domain soon (the site currently lives at `kernscan.in`; DNS records for the product domain are needed for email (SPF/DKIM/MX), and for "Contact:" in security.txt).
 - Keep Neon Postgres; the codebase scanner package and the website share the same `users`/`sessions`/`scans`/`leads` schema (auto-created if missing).
 - Consider adding a sitemap per page (already has 7 routes), and a `llms.txt` (already present).
 
 ## 7. Infrastructure architecture and database design (simple)
 
-- Frontend: React 18 + Vite SPA on Vercel, dark "vault" theme, GSAP + Motion for motion, Lenis smooth scroll, light/dark toggle (localStorage `kernveil.theme`).
+- Frontend: React 18 + Vite SPA on Vercel, dark "vault" theme, GSAP + Motion for motion, Lenis smooth scroll, light/dark toggle (localStorage `kernscan.theme`).
 - Backend: Vercel serverless functions in `api/` (scan, auth, verify, admin, vitals, health). Storage: Neon Postgres via `@neondatabase/serverless` v1 (DATABASE_URL on Vercel). Tables: `users`, `sessions`, `scans`, `leads`, `rate_limits`, `subscribers`, `vitals` (auto-created by `ensureAuthSchema`/`db` bootstrap when missing).
 - Limits: free = standard scans only (website scans unlimited, no login); codebase scans need login and are limited per plan (standard 7/week free, 5/10/20 premium/deep per week etc.).
 
@@ -78,14 +78,14 @@ Everything below is either **done and tested** or **not done** (needs your decis
 ## 9. SEO / AEO / GEO readiness (simple)
 
 Present: title, meta description, keywords, canonical (1), OpenGraph + twitter tags, theme-color, favicon set, `public/sitemap.xml` (7 routes, validated as well-formed XML), `public/robots.txt` (now also disallows /login and /register), `public/llms.txt` (expanded with a FAQ), og.png, one JSON-LD graph (Organization, WebSite, SoftwareApplication).
-Ready for the real domain (buy domain, set DNS, update the `https://kernveil.vercel.app` URLs in canonical/sitemap/JSON-LD/llms.txt).
-Search Console submission: use the sitemap URL `https://kernveil.vercel.app/sitemap.xml` (robots.txt advertises it).
+Ready for the real domain (buy domain, set DNS, update the `https://kernscan.in` URLs in canonical/sitemap/JSON-LD/llms.txt).
+Search Console submission: use the sitemap URL `https://kernscan.in/sitemap.xml` (robots.txt advertises it).
 
 ## 10. Growth opportunities
 
 - Onboarding: the demo workspace (seeded "Acme Retail (sample)") is the best growth lever; polish its a11y (issue #2 above) so people can trust it.
 - Content: add one "how it works" page with real scan examples (already has sections), keep llms.txt updated as product grows.
-- The npm package (`kernveil`) is blocked on a suspended npm account; publishing it would drive AEO/GEO (docs for `npx kernveil scan ...`).
+- The npm package (`kernscan`) is blocked on a suspended npm account; publishing it would drive AEO/GEO (docs for `npx kernscan scan ...`).
 
 ## 11. Skills and tools installed
 

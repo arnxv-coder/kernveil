@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — suspicious-activity model (Phase 7).
+   kernscan — suspicious-activity model (Phase 7).
    An audit-log review derived entirely from a fixture in this
    browser (bundled sample or uploaded JSON export). Raw events
    are classified into a standard alert set (unusual login /

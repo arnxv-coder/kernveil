@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - passwords
+   kernscan - passwords
    Stored as scrypt hashes (Node's built-in crypto, no extra
    dependency): scrypt$N$r$p$salt$hash, both parts base64url.
    The parameters travel with each hash, so they can be raised later
@@ -25,7 +25,7 @@ const COMMON = new Set([
   "iloveyou1", "admin123", "administrator1", "welcome1", "welcome123", "letmein1", "monkey123",
   "dragon123", "football1", "baseball1", "sunshine1", "princess1", "abc12345", "abcd1234", "changeme1",
   "trustno1", "whatever1", "superman1", "batman123", "starwars1", "master123", "shadow123", "michael1",
-  "jennifer1", "computer1", "internet1", "freedom1", "hello123", "secret123", "test1234", "kernveil1",
+  "jennifer1", "computer1", "internet1", "freedom1", "hello123", "secret123", "test1234", "kernscan1",
 ]);
 
 /** Policy check for a new password. Returns { ok } or { ok: false, error }. */
@@ -98,6 +98,6 @@ let dummyHash = null;
  * addresses are registered.
  */
 export async function burnPasswordCheck(password) {
-  if (!dummyHash) dummyHash = await hashPassword("kernveil-timing-equaliser-1");
+  if (!dummyHash) dummyHash = await hashPassword("kernscan-timing-equaliser-1");
   await verifyPassword(password, dummyHash);
 }

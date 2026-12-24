@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — stateless verification codes
+   kernscan — stateless verification codes
    Endpoints run as separate serverless functions, so an in-memory map
    is unreliable: a code issued by /api/verify can be checked by a
    different instance of /api/scan that has never heard of it.
@@ -24,7 +24,7 @@ function secret() {
   if (process.env.VERCEL) {
     throw new Error("VERIFY_SECRET must be set in production.");
   }
-  return "kernveil-local-dev-secret-not-for-production";
+  return "kernscan-local-dev-secret-not-for-production";
 }
 
 function b64url(buf) {

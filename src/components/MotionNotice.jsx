@@ -12,7 +12,7 @@ export default function MotionNotice() {
   useEffect(() => {
     if (!prefersReducedMotion.matches || forceMotion) return;
     try {
-      if (sessionStorage.getItem("kernveil.motion.notice") === "seen") return;
+      if (sessionStorage.getItem("kernscan.motion.notice") === "seen") return;
     } catch {
       /* ignore */
     }
@@ -32,7 +32,7 @@ export default function MotionNotice() {
         type="button"
         onClick={() => {
           try {
-            localStorage.setItem("kernveil.motion", "on");
+            localStorage.setItem("kernscan.motion", "on");
           } catch {
             /* ignore */
           }
@@ -47,7 +47,7 @@ export default function MotionNotice() {
         aria-label="Dismiss"
         onClick={() => {
           try {
-            sessionStorage.setItem("kernveil.motion.notice", "seen");
+            sessionStorage.setItem("kernscan.motion.notice", "seen");
           } catch {
             /* ignore */
           }

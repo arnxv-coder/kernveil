@@ -13,7 +13,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, user: null, error: "" });
 
-  usePageMeta("Dashboard - Kernveil", "Your Kernveil plan, scan history and account.");
+  usePageMeta("Dashboard - kernscan", "Your kernscan plan, scan history and account.");
 
   useEffect(() => {
     let live = true;

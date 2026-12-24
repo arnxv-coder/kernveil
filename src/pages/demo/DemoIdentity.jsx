@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Identity analysis page (Phase 6).
+   kernscan — demo Identity analysis page (Phase 6).
    A directory review computed entirely from a fixture in this
    browser: the bundled sample, or a JSON directory export you
    upload. Every record carries its role, MFA state, last sign-in
@@ -221,7 +221,7 @@ export default function DemoIdentity() {
               <div className="conn-safe" id="idpSafe" role="note">
                 <span className="conn-safe-ic" aria-hidden="true">✓</span>
                 <span>
-                  Read-only directory review — Kernveil only reads the export you provide in this browser. It never
+                  Read-only directory review — kernscan only reads the export you provide in this browser. It never
                   connects to a live identity provider and never changes an account, MFA setup, or privilege.
                 </span>
               </div>
@@ -309,7 +309,7 @@ export default function DemoIdentity() {
                   {scan.mode === "demo" ? "Demo fixture" : "Imported report"}
                 </span>
                 {scan.mode === "demo"
-                  ? "Bundled sample — Kernveil generated this directory from a built-in dataset (no identity provider involved)."
+                  ? "Bundled sample — kernscan generated this directory from a built-in dataset (no identity provider involved)."
                   : "File parsed in this browser — no live provider is connected, so nothing claims a live directory was reached."}
                 {scan.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: w.includes("clean") ? "var(--teal)" : "var(--amber)", marginTop: "0.35rem" }}>{w}</span>
@@ -363,7 +363,7 @@ export default function DemoIdentity() {
                 <button type="button" className="btn btn-secondary btn-sm" id="idpDemo" onClick={runDemo}>
                   No directory handy? Load the bundled sample
                 </button>
-                <a id="idpSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernveil-identity-directory.sample.json">
+                <a id="idpSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernscan-identity-directory.sample.json">
                   Download a sample directory
                 </a>
               </div>
@@ -403,7 +403,7 @@ export default function DemoIdentity() {
             ))}
           </ul>
           <p className="conn-note" style={{ marginTop: "0.9rem" }}>
-            Kernveil never connects to your identity provider. You provide an export (or use the bundled sample) and
+            kernscan never connects to your identity provider. You provide an export (or use the bundled sample) and
             every state — standards met, dormant account, excessive privileges, missing MFA, suspicious admin — is
             derived from that directory in this browser.
           </p>

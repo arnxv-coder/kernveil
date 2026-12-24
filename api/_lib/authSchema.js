@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - account schema guard
+   kernscan - account schema guard
    Account actions call this once per function instance so a database
    that was never migrated (or predates password sign-in) still works:
    the tables are created if missing and the password columns are added

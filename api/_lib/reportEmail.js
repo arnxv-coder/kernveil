@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — scan report email
+   kernscan — scan report email
    Builds the HTML + plain-text report that is delivered to the
    visitor's inbox. Email clients are hostile to modern CSS, so
    everything here is table-based with inline styles only.
@@ -116,7 +116,7 @@ export function buildReportHtml(report) {
 
   <tr><td style="padding:0 0 24px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td style="font:600 17px/1 -apple-system,Segoe UI,Inter,sans-serif;color:${INK};letter-spacing:-0.02em;">Kernveil</td>
+      <td style="font:600 17px/1 -apple-system,Segoe UI,Inter,sans-serif;color:${INK};letter-spacing:-0.02em;"><img src="https://kernscan.in/icon-48.png" width="26" height="26" alt="" style="display:inline-block;vertical-align:middle;border:0;margin-right:8px;border-radius:7px;" />kernscan</td>
       <td align="right" style="font:400 12px/1 -apple-system,Segoe UI,Inter,sans-serif;color:${INK_3};">Security report</td>
     </tr></table>
   </td></tr>
@@ -147,10 +147,10 @@ export function buildReportHtml(report) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CARD};border:1px solid ${LINE};border-radius:12px;">
       <tr><td style="padding:24px;">
         <p style="margin:0;font:600 16px/1.4 -apple-system,Segoe UI,Inter,sans-serif;color:${INK};">Most sites break the same way, quietly.</p>
-        <p style="margin:8px 0 18px;font:400 14px/1.65 -apple-system,Segoe UI,Inter,sans-serif;color:${INK_2};">A certificate expires, a header gets dropped in a redesign, a DMARC policy gets weakened. Kernveil re-checks weekly and tells you the moment something changes, so you fix it before it becomes an incident.</p>
+        <p style="margin:8px 0 18px;font:400 14px/1.65 -apple-system,Segoe UI,Inter,sans-serif;color:${INK_2};">A certificate expires, a header gets dropped in a redesign, a DMARC policy gets weakened. kernscan re-checks weekly and tells you the moment something changes, so you fix it before it becomes an incident.</p>
         <table role="presentation" cellpadding="0" cellspacing="0"><tr>
           <td style="background:${TEAL};border-radius:8px;">
-            <a href="https://kernveil.vercel.app/scan" style="display:inline-block;padding:11px 20px;font:600 14px/1 -apple-system,Segoe UI,Inter,sans-serif;color:#0a0a0b;text-decoration:none;">Re-scan this domain</a>
+            <a href="https://kernscan.in/scan" style="display:inline-block;padding:11px 20px;font:600 14px/1 -apple-system,Segoe UI,Inter,sans-serif;color:#0a0a0b;text-decoration:none;">Re-scan this domain</a>
           </td>
         </tr></table>
       </td></tr>
@@ -163,7 +163,7 @@ export function buildReportHtml(report) {
         Scanned ${esc(longDate(scannedAt))}${report.depth === "deep" ? " with a deep scan (scoped subdomains, redirects, HTTP methods, extended file checks)" : report.depth === "premium" ? " with a premium scan (CORS, cookie and CSP review, extended file checks)" : ""}. Results are a point-in-time read of publicly reachable data.<br><br>
         TLS is inferred from HTTPS reachability and public certificate logs, so cipher-level detail is not included.
         DKIM is only reported when a key exists on a common selector.<br><br>
-        You received this because you requested a scan at kernveil.vercel.app.
+        You received this because you requested a scan at kernscan.in.
       </td></tr>
     </table>
   </td></tr>
@@ -178,7 +178,7 @@ export function buildReportHtml(report) {
 export function buildReportText(report) {
   const { host, score, grade, totals, checks, scannedAt } = report;
   const lines = [
-    "KERNVEIL - WEBSITE SECURITY REPORT",
+    "KERNSCAN - WEBSITE SECURITY REPORT",
     "",
     `Domain:  ${host}`,
     `Grade:   ${grade} (${score}/100)`,
@@ -201,14 +201,14 @@ export function buildReportText(report) {
   }
   lines.push(
     "Most sites break the same way, quietly. A certificate expires, a header gets",
-    "dropped in a redesign, a DMARC policy gets weakened. Kernveil re-checks weekly",
+    "dropped in a redesign, a DMARC policy gets weakened. kernscan re-checks weekly",
     "and tells you when something changes.",
     "",
-    "Re-scan: https://kernveil.vercel.app/scan",
+    "Re-scan: https://kernscan.in/scan",
     "",
     `Scanned ${longDate(scannedAt)}${report.depth === "deep" ? " (deep scan)" : report.depth === "premium" ? " (premium scan)" : ""}.`,
     "TLS is inferred from HTTPS reachability and certificate-transparency logs.",
-    "You received this because you requested a scan at kernveil.vercel.app."
+    "You received this because you requested a scan at kernscan.in."
   );
   return lines.join("\n");
 }

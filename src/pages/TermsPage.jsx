@@ -5,8 +5,8 @@ import { usePageMeta } from "../lib/usePageMeta.js";
 
 export default function TermsPage() {
   usePageMeta(
-    "Terms of use - Kernveil",
-    "Terms for using the Kernveil demo and the free automated security scan: best-effort checks, scan only domains you are authorized to test, reports as-is."
+    "Terms of use - kernscan",
+    "Terms for using the kernscan demo and the free automated security scan: best-effort checks, scan only domains you are authorized to test, reports as-is."
   );
 
   return (
@@ -61,7 +61,7 @@ export default function TermsPage() {
           <section>
             <h2>Liability</h2>
             <p>
-              To the extent permitted by law, Kernveil is not liable for any loss arising from use
+              To the extent permitted by law, kernscan is not liable for any loss arising from use
               of the demo or the scan reports, including missed findings or false positives.
             </p>
           </section>
@@ -69,7 +69,7 @@ export default function TermsPage() {
           <section>
             <h2>Changes</h2>
             <p>
-              Kernveil is in pre-alpha; these terms will evolve. The current version always lives
+              kernscan is in pre-alpha; these terms will evolve. The current version always lives
               on this page.
             </p>
           </section>

@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — overview data transitions
+   kernscan — overview data transitions
    ============================================================ */
 import { useEffect } from "react";
 import { gsap, reducedMotion, applyDataCounts } from "../lib/anim.jsx";

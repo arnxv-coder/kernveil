@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Assets page (search + filters + detail sheet)
+   kernscan — demo Assets page (search + filters + detail sheet)
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap, reducedMotion, TYPE_ICONS, STATUS_META } from "../../lib/anim.jsx";
@@ -96,7 +96,7 @@ export default function DemoAssets() {
     <div ref={rootRef}>
       <header className="page-head">
         <h1 className="page-title">Assets</h1>
-        <p className="page-sub">The {assets.length} systems, repositories, and websites Kernveil monitors in this workspace.</p>
+        <p className="page-sub">The {assets.length} systems, repositories, and websites kernscan monitors in this workspace.</p>
       </header>
 
       <div className="toolbar">

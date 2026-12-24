@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Reports page (Phase 9).
+   kernscan — demo Reports page (Phase 9).
    Customer-facing security report viewer with list + detail
    views, filter controls, and all required polished states:
    loading, empty, no-data, stale, invalid-filter, success,

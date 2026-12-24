@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo workspace state (Context + localStorage).
+   kernscan — demo workspace state (Context + localStorage).
    One source of truth for the seeded workspace, live finding
    statuses, GitHub connectors, and the activity trail. Everything
    persists in the browser so a "session" survives reload and
@@ -20,19 +20,19 @@ import {
   stageNotifications,
 } from "../lib/notifications.js";
 
-export const WORKSPACE_KEY = "kernveil.workspace.v1";
-export const FINDING_STATE_KEY = "kernveil.findingState.v1";
-export const FINDING_ACTIONS_KEY = "kernveil.findingActions.v1";
-export const CONNECTORS_KEY = "kernveil.connectors.v1";
-export const CLOUD_KEY = "kernveil.cloudScans.v1";
-export const WEBSITE_KEY = "kernveil.websiteScans.v1";
-export const BACKUP_KEY = "kernveil.backupScans.v1";
-export const IDENTITY_KEY = "kernveil.identityScans.v1";
-export const ACTIVITY_KEY = "kernveil.activityScans.v1";
-export const NOTIF_KEY = "kernveil.notifications.v1";
-export const NOTIF_SETTINGS_KEY = "kernveil.notifSettings.v1";
-export const NOTIF_SEEN_KEY = "kernveil.notifSeen.v1";
-export const ACTION_STATE_KEY = "kernveil.actionState.v1";
+export const WORKSPACE_KEY = "kernscan.workspace.v1";
+export const FINDING_STATE_KEY = "kernscan.findingState.v1";
+export const FINDING_ACTIONS_KEY = "kernscan.findingActions.v1";
+export const CONNECTORS_KEY = "kernscan.connectors.v1";
+export const CLOUD_KEY = "kernscan.cloudScans.v1";
+export const WEBSITE_KEY = "kernscan.websiteScans.v1";
+export const BACKUP_KEY = "kernscan.backupScans.v1";
+export const IDENTITY_KEY = "kernscan.identityScans.v1";
+export const ACTIVITY_KEY = "kernscan.activityScans.v1";
+export const NOTIF_KEY = "kernscan.notifications.v1";
+export const NOTIF_SETTINGS_KEY = "kernscan.notifSettings.v1";
+export const NOTIF_SEEN_KEY = "kernscan.notifSeen.v1";
+export const ACTION_STATE_KEY = "kernscan.actionState.v1";
 
 const SEV_WEIGHT = { critical: 12, high: 8, medium: 5, low: 3 };
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));

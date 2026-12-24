@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Overview page.
+   kernscan — demo Overview page.
    A single, unified risk-prioritisation view across every source:
    the seeded sample data, GitHub dependency scans, and cloud
    exposure fixtures all live in one findings model below. The most
@@ -812,7 +812,7 @@ export default function DemoOverview() {
                 <h3>No remediation actions here</h3>
                 <p>
                   {actionsList.length === 0
-                    ? "There are no remediation actions in this workspace yet. Open a finding that needs a change to review what Kernveil proposes."
+                    ? "There are no remediation actions in this workspace yet. Open a finding that needs a change to review what kernscan proposes."
                     : "No actions match these filters."}
                 </p>
                 {(actSev !== "all" || actSrc !== "all" || actStatus !== "all") && (
@@ -875,7 +875,7 @@ export default function DemoOverview() {
             )}
 
             <p className="remed-note" style={{ marginTop: "0.7rem" }}>
-              Remediation progress updates live as actions move through approval. Kernveil proposes; it never applies a change on its own.
+              Remediation progress updates live as actions move through approval. kernscan proposes; it never applies a change on its own.
               You can open the finding to approve, reject, or complete an action.
             </p>
           </section>

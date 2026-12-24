@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - internal admin
+   kernscan - internal admin
    Reads saved leads and scans from /api/admin. Protected by
    ADMIN_SECRET, which stays in memory for this page session.
    ============================================================ */
@@ -176,7 +176,7 @@ export default function AdminPage() {
             load("leads");
           }}
         >
-          <h1>Kernveil admin</h1>
+          <h1>kernscan admin</h1>
           <p className="admin-muted">Enter the ADMIN_SECRET to read saved leads and scans.</p>
           <input
             type="password"
@@ -198,7 +198,7 @@ export default function AdminPage() {
   return (
     <main className="admin-shell admin-wide">
       <header className="admin-head">
-        <h1>Kernveil admin</h1>
+        <h1>kernscan admin</h1>
         <div className="admin-actions">
           <button className="admin-btn" type="button" onClick={() => load(tab)} disabled={loading}>Refresh</button>
           <button

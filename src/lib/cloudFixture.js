@@ -1,7 +1,7 @@
 /* ============================================================
-   Kernveil — cloud exposure fixture engine (client-side).
+   kernscan — cloud exposure fixture engine (client-side).
    Interprets an uploaded scan fixture (a JSON report, uploadable
-   by the user) into Kernveil assets and findings. No live cloud
+   by the user) into kernscan assets and findings. No live cloud
    credentials are ever involved — the fixture is the single
    source of truth and is parsed entirely in the browser.
 
@@ -194,7 +194,7 @@ export function analyzeFixture(doc, mode = "uploaded") {
       continue;
     }
     if (!isKnownRule(entry.rule)) {
-      warnings.push(`Entry "${entry.resource || entry.id || "?"}" references rule "${entry.rule || "(none)"}", which Kernveil does not check yet — skipped.`);
+      warnings.push(`Entry "${entry.resource || entry.id || "?"}" references rule "${entry.rule || "(none)"}", which kernscan does not check yet — skipped.`);
       skipped += 1;
       continue;
     }

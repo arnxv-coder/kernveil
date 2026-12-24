@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - marketing page animations (GSAP + Motion) for React
+   kernscan - marketing page animations (GSAP + Motion) for React
    Scoped to a mounted subtree and torn down cleanly on unmount.
    ============================================================ */
 import { useEffect } from "react";

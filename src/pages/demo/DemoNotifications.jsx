@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Notification settings page (Phase 5).
+   kernscan — demo Notification settings page (Phase 5).
    Two alert rules built from the shared findings & remediation
    model: newly surfaced critical findings, and remediation items
    overdue past their 7-day action window.

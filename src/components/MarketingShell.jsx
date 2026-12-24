@@ -35,9 +35,9 @@ export default function MarketingShell({ children }) {
 
       <header className="site-header is-solid">
         <div className="container header-inner">
-          <Link className="brand" to="/" aria-label="Kernveil home">
+          <Link className="brand" to="/" aria-label="kernscan home">
             <BrandMark />
-            <span className="brand-name">Kernveil</span>
+            <span className="brand-name">kernscan</span>
           </Link>
 
           <nav className="nav-desktop" aria-label="Primary">
@@ -92,12 +92,12 @@ export default function MarketingShell({ children }) {
       <footer className="site-footer">
         <div className="container footer-inner">
           <div className="footer-brand">
-            <Link className="brand" to="/" aria-label="Kernveil home">
+            <Link className="brand" to="/" aria-label="kernscan home">
               <BrandMark />
-              <span className="brand-name">Kernveil</span>
+              <span className="brand-name">kernscan</span>
             </Link>
             <p className="footer-mission">
-              Kernveil exists to make strong, continuous security understandable and attainable
+              kernscan exists to make strong, continuous security understandable and attainable
               for every company, not just those with a security team.
             </p>
           </div>
@@ -127,7 +127,7 @@ export default function MarketingShell({ children }) {
         </div>
 
         <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} Kernveil. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} kernscan. All rights reserved.</span>
         </div>
       </footer>
     </div>

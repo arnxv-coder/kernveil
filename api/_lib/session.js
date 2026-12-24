@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil - browser sessions
+   kernscan - browser sessions
    Sign-in is passwordless: the visitor proves they own an address
    with a one-time code, and we hand their browser a random token.
    The database stores only the token's SHA-256 hash, so a dump of

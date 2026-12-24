@@ -1,4 +1,4 @@
--- Kernveil schema. Run with: npm run db:migrate (needs DATABASE_URL).
+-- kernscan schema. Run with: npm run db:migrate (needs DATABASE_URL).
 -- Every statement is idempotent, so running it twice is safe.
 
 create table if not exists scans (

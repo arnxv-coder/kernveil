@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — email notification model (Phase 5).
+   kernscan — email notification model (Phase 5).
    Two alert types driven by the existing unified findings and
    remediation data:
      • critical-finding   — newly discovered critical findings

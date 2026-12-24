@@ -1,10 +1,10 @@
 /* ============================================================
-   Kernveil — shared remediation-action confirmation modal.
+   kernscan — shared remediation-action confirmation modal.
    Used by the finding detail page and the overview actions panel
    whenever an action needs a decision before it moves:
      • approve  — awaiting-approval → approved (explicit sign-off)
      • complete — in-progress → completed (honest "record only" gate)
-   HONESTY BOUNDARY: the modal states plainly that Kernveil never
+   HONESTY BOUNDARY: the modal states plainly that kernscan never
    applies the change itself. Approving only queues it; "completed"
    records a change that was applied elsewhere and verified.
    ============================================================ */
@@ -110,7 +110,7 @@ export default function ActionModal({ open, action, finding, mode, onConfirm, on
           {isApprove && (
             <div className="ra-modal-honesty">
               <b>What you are approving</b>
-              Approving queues this action for execution — nothing has changed in this workspace yet. Kernveil does not
+              Approving queues this action for execution — nothing has changed in this workspace yet. kernscan does not
               apply the change itself: no cloud permission, security header, or exposed resource is modified by this
               demo. Execution happens through your normal change process (or in the simulated fixture), and only then
               would you mark the action as done after verifying it.
@@ -119,9 +119,9 @@ export default function ActionModal({ open, action, finding, mode, onConfirm, on
 
           {isComplete && (
             <div className="ra-modal-honesty is-warn">
-              <b>Nothing inside Kernveil changed</b>
-              Kernveil cannot apply this change itself. Marking it completed records that the change was applied outside
-              Kernveil (or inside the simulated fixture) and verified. Only mark completed when the change is genuinely
+              <b>Nothing inside kernscan changed</b>
+              kernscan cannot apply this change itself. Marking it completed records that the change was applied outside
+              kernscan (or inside the simulated fixture) and verified. Only mark completed when the change is genuinely
               finished — never to acknowledge a proposal.
             </div>
           )}

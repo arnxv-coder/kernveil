@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — demo Activity monitoring page (Phase 7).
+   kernscan — demo Activity monitoring page (Phase 7).
    A review of a cloud + identity audit log computed entirely in
    this browser: the bundled sample, or a JSON audit-log export you
    upload. Events are classified against the five alert rules, and
@@ -262,7 +262,7 @@ return (scan ? scan.alerts : []).map((s) => {
               <div className="conn-safe" id="actSafe" role="note">
                 <span className="conn-safe-ic" aria-hidden="true">✓</span>
                 <span>
-                  Read-only log review — Kernveil only classifies the export you provide in this browser. It never
+                  Read-only log review — kernscan only classifies the export you provide in this browser. It never
                   connects to a live cloud or identity log and never changes an account, privilege, or resource.
                 </span>
               </div>
@@ -438,7 +438,7 @@ return (scan ? scan.alerts : []).map((s) => {
                   {scan.mode === "demo" ? "Demo fixture" : "Imported report"}
                 </span>
                 {scan.mode === "demo"
-                  ? "Bundled sample — Kernveil generated this audit log from a built-in dataset (no cloud or identity log involved)."
+                  ? "Bundled sample — kernscan generated this audit log from a built-in dataset (no cloud or identity log involved)."
                   : "File parsed in this browser — no live cloud or identity service is connected, so nothing claims a live log was reached."}
                 {scan.warnings.map((w, i) => (
                   <span key={i} style={{ display: "block", color: w.includes("normal") || w.includes("events were skipped") || w.includes("no events") ? "var(--amber)" : "var(--teal)", marginTop: "0.35rem" }}>{w}</span>
@@ -492,7 +492,7 @@ return (scan ? scan.alerts : []).map((s) => {
                 <button type="button" className="btn btn-secondary btn-sm" id="actDemo" onClick={runDemo}>
                   No log handy? Load the bundled sample
                 </button>
-                <a id="actSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernveil-activity-audit-log.sample.json">
+                <a id="actSample" className="btn btn-ghost btn-sm" href={sampleUrl} download="kernscan-activity-audit-log.sample.json">
                   Download a sample audit log
                 </a>
               </div>
@@ -532,7 +532,7 @@ return (scan ? scan.alerts : []).map((s) => {
             ))}
           </ul>
           <p className="conn-note" style={{ marginTop: "0.9rem" }}>
-            Kernveil never connects to your cloud or identity provider. You provide an audit log (or use the bundled
+            kernscan never connects to your cloud or identity provider. You provide an audit log (or use the bundled
             sample) and every alert — unusual login, repeated failures, privilege change, sensitive access, new admin
             action — is derived from that log in this browser. Events that match no rule are listed as normal.
           </p>

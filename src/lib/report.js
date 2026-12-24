@@ -1,5 +1,5 @@
 /* ============================================================
-   Kernveil — customer-facing security report engine (Phase 9).
+   kernscan — customer-facing security report engine (Phase 9).
    Generates a clear, business-friendly report from the existing
    unified findings, connector, scan, remediation, and activity
    data already in the workspace.

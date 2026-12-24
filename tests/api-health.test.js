@@ -38,7 +38,7 @@ function stubBrevo(response) {
 describe("GET /api/health", () => {
   it("reports configuration as booleans and never leaks secrets", async () => {
     process.env.BREVO_API_KEY = "secret-brevo-key";
-    process.env.BREVO_FROM = "Kernveil <scan@example.com>";
+    process.env.BREVO_FROM = "kernscan <scan@example.com>";
     process.env.LEADS_EMAIL = "owner@example.com";
     delete process.env.RESEND_API_KEY;
     delete process.env.VERCEL_GIT_COMMIT_SHA;
@@ -93,7 +93,7 @@ describe("GET /api/health", () => {
 
   it("flags a sender Brevo does not know", async () => {
     process.env.BREVO_API_KEY = "secret-brevo-key";
-    process.env.BREVO_FROM = "Kernveil <scan@example.com>";
+    process.env.BREVO_FROM = "kernscan <scan@example.com>";
     stubBrevo({ ok: true, json: async () => ({ senders: [{ email: "someone-else@example.com" }] }) });
 
     const res = mockRes();
@@ -106,7 +106,7 @@ describe("GET /api/health", () => {
 
   it("flags a key Brevo rejects", async () => {
     process.env.BREVO_API_KEY = "bad-key";
-    process.env.BREVO_FROM = "Kernveil <scan@example.com>";
+    process.env.BREVO_FROM = "kernscan <scan@example.com>";
     stubBrevo({ ok: false, status: 401 });
 
     const res = mockRes();
@@ -118,7 +118,7 @@ describe("GET /api/health", () => {
 
   it("stays honest when Brevo cannot be reached", async () => {
     process.env.BREVO_API_KEY = "secret-brevo-key";
-    process.env.BREVO_FROM = "Kernveil <scan@example.com>";
+    process.env.BREVO_FROM = "kernscan <scan@example.com>";
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw new Error("network down");
     }));

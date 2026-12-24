@@ -21,8 +21,8 @@ export default function LoginPage() {
   const [field, setField] = useState("");
 
   usePageMeta(
-    "Log in - Kernveil",
-    "Log in to your Kernveil account with your password or a one-time email code.",
+    "Log in - kernscan",
+    "Log in to your kernscan account with your password or a one-time email code.",
   );
 
   useEffect(() => {
@@ -82,7 +82,7 @@ export default function LoginPage() {
   }
 
   const heading =
-    step === "code" && mode === "code" ? "Check your email" : "Log in to Kernveil";
+    step === "code" && mode === "code" ? "Check your email" : "Log in to kernscan";
   const lede =
     step === "code" && mode === "code"
       ? `We sent a 6-digit code to ${email}. It expires in 10 minutes.`
@@ -251,7 +251,7 @@ export default function LoginPage() {
                 </p>
               ) : (
                 <p className="auth-alt">
-                  {mode === "password" ? "New to Kernveil? " : "No account yet? The code creates one on first use. "}
+                  {mode === "password" ? "New to kernscan? " : "No account yet? The code creates one on first use. "}
                   <Link className="tap-inline" to="/register">Create an account</Link>
                 </p>
               )}
