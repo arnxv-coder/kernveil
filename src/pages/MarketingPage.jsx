@@ -7,6 +7,7 @@ import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
 import MockSite from "../components/MockSite.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
+import { usePageMeta } from "../lib/usePageMeta.js";
 
 const SAFEGUARDS = [
   {
@@ -54,6 +55,10 @@ const PLANS = [
    MarketingPage
    ============================================================ */
 export default function MarketingPage() {
+  usePageMeta(
+    "Kernveil - Free website security scan for founders",
+    "Run a free, real security scan on your domain: HTTPS, security headers, email authentication (SPF, DKIM, DMARC) and exposed files. Plain-English findings and what to fix first. No signup."
+  );
   const rootRef = useRef(null);
   const navigate = useNavigate();
   const [modalKey, setModalKey] = useState(null);

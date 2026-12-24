@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BrandMark } from "../components/Icons.jsx";
 import { getRef } from "../lib/attribution.js";
+import { usePageMeta } from "../lib/usePageMeta.js";
 
 const STATUS_META = {
   pass: { label: "Pass", tone: "ok" },
@@ -88,6 +89,10 @@ const ChecksList = memo(function ChecksList({ checks }) {
 });
 
 export default function ScanPage() {
+  usePageMeta(
+    "Kernveil - Scan my website",
+    "Run a free security scan on your domain: HTTPS, security headers, email authentication (SPF/DKIM/DMARC) and exposed files. Plain-English findings and what to fix first. No signup."
+  );
   const location = useLocation();
   const requestedDomain = new URLSearchParams(location.search).get("domain")?.trim() || "";
   const [host, setHost] = useState("");
