@@ -356,14 +356,19 @@ async function verifyCode(req, res) {
   return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || null } });
 }
 
+let authStage = "";
 async function me(req, res) {
   if (!hasDb()) return res.status(503).json({ error: "Accounts are not available on this deployment yet.", code: "NO_DATABASE" });
+  authStage = "schema";
   await ensureAuthSchema();
+  authStage = "session";
   const user = await sessionUser(req);
   if (!user) return res.status(401).json({ user: null });
 
+  authStage = "plan";
   const planId = planFor(await getPlan(user.email));
   const plan = PLANS[planId];
+  authStage = "scans";
   const scans = await query(
     `select s.id, s.host, s.score, s.grade, s.created_at
        from leads l
@@ -412,7 +417,7 @@ async function handler(req, res) {
     return res.status(404).json({ error: "Unknown action." });
   } catch (e) {
     console.error("[auth] unexpected failure:", e);
-    return res.status(500).json({ error: "Something went wrong on our side. Please try again." });
+    return res.status(500).json({ error: "Something went wrong on our side. Please try again.", code: authStage || "handler" });
   }
 }
 
