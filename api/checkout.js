@@ -46,9 +46,11 @@ async function createOrder(raw) {
     return { error: "Unknown plan." };
   }
   if (!PLANS[raw.plan].priceInr) return { error: "That plan does not need checkout." };
+  let email = "";
   if (raw.email) {
     const check = validateEmail(raw.email);
     if (!check.ok) return { error: check.error };
+    email = check.email;
   }
   const auth = razorpayAuth();
   if (!auth) return { error: "Checkout is not configured yet." };
@@ -58,6 +60,9 @@ async function createOrder(raw) {
     amount: PLANS[plan].priceInr * 100,
     currency: "INR",
     description: `kernscan ${PLANS[plan].name} (monthly)`,
+    // Razorpay's Orders API accepts flat string notes; the paid webhook reads
+    // these back to attach the right plan even if the buyer closes the tab.
+    notes: email ? { plan, email } : { plan },
   };
   let res;
   try {
@@ -144,16 +149,38 @@ async function verifyOrder(raw) {
     return { error: "That order is not paid yet." };
   }
 
-  // The prefill email from the checkout form, or the one on the payment.
+  // The plan the buyer actually paid for. Notes written at order creation are
+  // authoritative; a caller-supplied plan is only a fallback for old orders, and
+  // must still be covered by the amount paid (no Essential → Elite upgrades).
+  const notes = order.notes && typeof order.notes === "object" ? order.notes : {};
+  const notePlan =
+    typeof notes.plan === "string" &&
+    Object.prototype.hasOwnProperty.call(PLANS, notes.plan) &&
+    PLANS[notes.plan].priceInr > 0
+      ? notes.plan
+      : null;
+  const plan = notePlan || planFor(raw.plan);
+  const expectedPaise = PLANS[plan].priceInr * 100;
+  const paidPaise =
+    typeof order.amount_paid === "number" && order.amount_paid > 0
+      ? order.amount_paid
+      : typeof order.amount === "number"
+        ? order.amount
+        : 0;
+  if (paidPaise < expectedPaise) {
+    return { error: "That payment does not cover this plan." };
+  }
+
+  // The prefill email from the checkout form, or the one on the payment/order.
   const email =
     (order.payment && order.payment.email) ||
     (Array.isArray(order.payments) && order.payments[0] && order.payments[0].email) ||
+    notes.email ||
     raw.email;
   if (!email) return { error: "No email on that order." };
   const check = validateEmail(email);
   if (!check.ok) return { error: check.error };
 
-  const plan = planFor(raw.plan);
   await setPlan(check.email, plan);
   logEvent("info", "checkout_verified", { plan, orderId: orderId.slice(0, 40) });
   return { ok: true, plan };

@@ -80,6 +80,7 @@ describe("/api/checkout", () => {
       amount: 39900,
       currency: "INR",
       description: "kernscan Premium (monthly)",
+      notes: { plan: "premium", email: "asha@example.com" },
     });
     expect(sent.prefill).toBeUndefined();
   });
@@ -121,6 +122,8 @@ describe("/api/checkout", () => {
       json: async () => ({
         id: "order_paid",
         status: "paid",
+        amount_paid: 49900,
+        currency: "INR",
         payment: { email: "Buyer@Example.com" },
       }),
     })));
@@ -128,6 +131,44 @@ describe("/api/checkout", () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ ok: true, plan: "elite" });
     expect(setPlan).toHaveBeenCalledWith("buyer@example.com", "elite");
+  });
+
+  it("trusts the order's notes plan, not a higher plan supplied by the browser", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: "order_paid2",
+        status: "paid",
+        amount_paid: 29900,
+        currency: "INR",
+        notes: { plan: "essential", email: "notes@example.com" },
+        payment: { email: "buyer@example.com" },
+      }),
+    })));
+    const res = await post({ action: "verify", order_id: "order_paid2", plan: "elite", email: "other@example.com" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ ok: true, plan: "essential" });
+    expect(setPlan).toHaveBeenCalledWith("buyer@example.com", "essential");
+  });
+
+  it("refuses a paid amount that does not cover the plan price", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        id: "order_underpaid",
+        status: "paid",
+        amount_paid: 29900,
+        currency: "INR",
+        notes: { plan: "elite" },
+        payment: { email: "buyer@example.com" },
+      }),
+    })));
+    const res = await post({ action: "verify", order_id: "order_underpaid", plan: "elite", email: "buyer@example.com" });
+    expect(res.statusCode).toBe(400);
+    expect(res.body.error).toBe("That payment does not cover this plan.");
+    expect(setPlan).not.toHaveBeenCalled();
   });
 
   it("refuses unpaid orders and cross-origin requests", async () => {

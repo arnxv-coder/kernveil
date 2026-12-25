@@ -198,8 +198,28 @@ Plans live in the `subscribers` table and are assigned with:
 node scripts/set-plan.mjs you@example.com premium
 ```
 
-There is no payment integration yet. Collecting money (Razorpay or similar) and
-flipping the plan automatically is the remaining piece.
+Checkout is wired to Razorpay at `/checkout?plan=<id>`. Set
+`VERCEL_RAZORPAY_KEY_ID`, `VERCEL_RAZORPAY_KEY_SECRET` and
+`VERCEL_RAZORPAY_WEBHOOK_SECRET`, then add a webhook in the Razorpay Dashboard
+(Settings -> Webhooks):
+
+- URL: `https://kernscan.in/api/razorpay-webhook`
+- Events: `payment.captured`, `order.paid` and the `subscription.*` events
+- Secret: the same value as `VERCEL_RAZORPAY_WEBHOOK_SECRET`
+
+The webhook verifies `x-razorpay-signature` (HMAC-SHA256 of the raw body) and
+is idempotent on `x-razorpay-event-id`. It reads the plan from the order's
+`notes` (`{ plan, email }`), falling back to fetching the order from Razorpay,
+and only attaches the plan when the captured amount covers the plan price in
+INR. `subscription.charged` grants or renews the plan from its captured
+payment; `subscription.cancelled`, `subscription.completed` and
+`subscription.halted` return the subscriber to `free`. Other subscription
+lifecycle events are acknowledged with a 200 so Razorpay does not retry them.
+
+The landing "Pay" flow creates a Razorpay Order with `notes: { plan, email }`
+and `/checkout/success` verifies the payment server-side before showing the
+plan. Even if the buyer closes the tab after paying, the webhook above
+attaches the plan.
 
 Deep responses include `quota: { plan, planName, limit, used, remaining, resetsInMins }`,
 and an exhausted allowance answers `429` with `code: "DEEP_QUOTA"`.
@@ -244,12 +264,13 @@ downloads and when:
 - **Keep functions near the database**: set the Vercel function region to the Neon
   region (Project → Settings → Functions) so queries do not cross the ocean.
 
-Not applicable here, and why: no server-side rendering (Vite SPA - prerendering the
-marketing page would need an extra build step), no background queue (the only slow
-work is one email, bounded by the function's 30s maxDuration), no Redis (nothing is
-read often enough to deserve a cache - the Postgres rate-limit buckets are the only
-hot rows), no long lists to virtualize (admin lists are capped at 200 per page), and
-no OpenTelemetry (Vercel's function logs and `/admin` cover a product this size).
+Deliberately not used here: server-side rendering (the marketing page is a Vite
+SPA; prerendering it would need an extra build step), horizontal app-level
+sharding (Vercel runs a stateless function per request against Neon), and
+long-list virtualization (admin lists are capped at 200 per page). Shared Redis
+caching, the Postgres-backed job queue, timeouts and circuit breakers, OTLP
+tracing export, automated backups and rollback are covered in the operations
+section below.
 
 ### ⚠️ Before email works for real visitors: verify a sender
 
@@ -285,13 +306,14 @@ but no email is delivered.
 | `CRON_SECRET` | recommended | Bearer secret for `/api/jobs` (Vercel cron sends it automatically); `/api/admin` re-drains the queue and `x-admin-secret` also works |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_SERVICE_NAME` / `OTEL_EXPORTER_OTLP_HEADERS` | no | Export request spans over OTLP/HTTP; request/trace IDs are always logged |
 | `VERCEL_RAZORPAY_KEY_ID` / `VERCEL_RAZORPAY_KEY_SECRET` | for /checkout | Razorpay checkout orders and payment verification |
+| `VERCEL_RAZORPAY_WEBHOOK_SECRET` | for the webhook | HMAC secret for `/api/razorpay-webhook` (Razorpay Dashboard -> Webhooks) |
 
 ### Resilience, security and operations
 
 - **Passwords** are hashed with Argon2id (`m=19456, t=2, p=1`, 32-byte key) using Node's native implementation when available and `@noble/hashes` otherwise. Legacy scrypt hashes still verify and are transparently rehashed on the next successful login.
 - **Scan preview cache**: standard, unverified scans of the same host reuse a 60-second preview (`scan:v1:<depth>:<host>`) from Upstash Redis when configured, else per-instance memory. Deep scans and verified scans are never cached.
 - **Outbound resilience**: Razorpay, Brevo and Resend calls run with an 8-second timeout and a 5-failure / 30-second breaker. When a provider is down the API returns a clear fallback instead of hanging; breaker state is per instance.
-- **Idempotent checkout**: `POST /api/checkout` accepts `Idempotency-Key` (or `idempotency_key`) and returns the original order for 24 hours, so double clicks and retries never create two orders. Checkout is rate limited per IP (20 requests / 10 minutes).
+- **Checkout and webhook**: `POST /api/checkout` accepts `Idempotency-Key` (or `idempotency_key`) and returns the original order for 24 hours, so double clicks and retries never create two orders. Checkout is rate limited per IP (20 requests / 10 minutes). `/api/razorpay-webhook` verifies the HMAC signature, is idempotent on the Razorpay event id, enforces the paid amount against the plan price and applies `payment.captured`, `order.paid`, `subscription.charged` and subscription revocation events.
 - **Retries in a queue**: owner lead alerts and failed report emails can be handed to `/api/jobs` (Postgres-backed, skip-locked claims, 1m/5m backoff, max 3 attempts). The daily Vercel cron (`0 3 * * *`) drains it; the scan response still finishes promptly via `waitUntil`.
 - **Observability**: every handler is wrapped with `instrument()`, which attaches `x-request-id` and `x-trace-id`/`traceparent`, emits one JSON request line (route, status, duration — never bodies or secrets) and records latency samples. `/api/health` reports live per-route p50/p95/p99 in `latency` and a 24-hour SQL rollup in `latency24h`; `/api/admin?resource=latency&hours=24` exposes the same with a selectable window (up to 168 hours).
 - **Backups**: Neon keeps a point-in-time restore window on paid plans. For an off-site copy, `.github/workflows/backup.yml` runs `pg_dump --format=custom` nightly and uploads the dump as a 30-day artifact (set the `DATABASE_URL` repository secret; install `postgresql-client` on self-hosted runners). See `scripts/backup-db.sh`.
@@ -303,7 +325,10 @@ emailed, lead alerts are skipped, and a warning is written to the function logs.
 
 `GET /api/health` reports which pieces are configured as booleans only (never the
 keys or addresses themselves): `{ ok, mail: { brevo, resend, leadsEmail, keyValid,
-senderConfigured, senderVerified }, verifySecret, commit, latency, latency24h }`. `keyValid` and
+senderConfigured, senderVerified }, verifySecret, commit, latency, latency24h,
+checkout, webhook, jobs, redis }`. `checkout`, `webhook`, `jobs` and `redis` are
+configuration booleans (Razorpay keys, webhook secret, `CRON_SECRET`/`ADMIN_SECRET`,
+Upstash REST pair). `keyValid` and
 `senderVerified` come from asking Brevo - `senderVerified: false` means the address
 in `BREVO_FROM` is not a verified sender, which is why a code would not send.
 
