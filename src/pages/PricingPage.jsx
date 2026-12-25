@@ -45,20 +45,20 @@ export default function PricingPage() {
                     Scan free
                   </Link>
                 ) : (
-                  <a
+                  <Link
                     className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
-                    href={`mailto:${CONTACT_EMAIL}?subject=kernscan%20${encodeURIComponent(p.name)}%20plan`}
+                    to={`/checkout?plan=${p.id}`}
                   >
                     Upgrade
-                  </a>
+                  </Link>
                 )}
               </article>
             ))}
           </div>
 
           <p className="price-note">
-            Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Online
-            checkout is being set up, so upgrades are invoiced by email for now.
+            Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Choose a
+            plan to check out online.
           </p>
         </div>
       </section>

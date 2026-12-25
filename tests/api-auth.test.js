@@ -219,7 +219,7 @@ describe("POST /api/auth?action=register", () => {
     expect(res.headers["set-cookie"]).toContain("kv_session=");
     expect(inserted.params[0]).toBe("ada@example.com");
     expect(inserted.params[1]).toBe("Ada Lovelace");
-    expect(inserted.params[2]).toMatch(/^scrypt\$/);
+    expect(inserted.params[2]).toMatch(/^argon2id\$v=19\$m=19456,t=2,p=1\$/);
     expect(inserted.params[2]).not.toContain("correct-horse-1");
   });
 

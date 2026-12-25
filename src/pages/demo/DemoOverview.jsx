@@ -6,6 +6,7 @@
    important unresolved finding is always surfaced first.
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDebouncedValue } from "../../lib/useDebouncedValue.js";
 import { Link } from "react-router-dom";
 import RichText from "../../components/RichText.jsx";
 import { animate } from "motion";
@@ -225,6 +226,7 @@ export default function DemoOverview() {
   const { findings: allFindings, assets, overview: o, activity, connectors, cloudScans, webScans, backupScans, identityScans, activityScans, actionsList, actionCounts } = useWorkspace();
 
   const [term, setTerm] = useState("");
+  const debouncedTerm = useDebouncedValue(term);
   const [sev, setSev] = useState("all");
   const [src, setSrc] = useState("all");
   const [status, setStatus] = useState("all");
@@ -247,7 +249,7 @@ export default function DemoOverview() {
   }, []);
 
   const filtered = useMemo(() => {
-    const q = term.trim().toLowerCase();
+    const q = debouncedTerm.trim().toLowerCase();
     return allFindings.filter((f) => {
       if (sev !== "all" && f.severity !== sev) return false;
       if (src !== "all" && sourceOf(f) !== src) return false;
@@ -256,7 +258,7 @@ export default function DemoOverview() {
       if (q && !(f.title + f.asset + (f.summary || "") + f.category).toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [allFindings, sev, src, status, asset, term]);
+  }, [allFindings, sev, src, status, asset, debouncedTerm]);
 
   const rows = useMemo(() => priorityRows(filtered), [filtered]);
   const rowsKey = rows.map((f) => f.id).join(",");

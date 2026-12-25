@@ -281,6 +281,21 @@ but no email is delivered.
 | `VERIFY_SECRET` | in production | Signs the verification-code tokens; `/api/scan` refuses to run on Vercel without it |
 | `DATABASE_URL` | no | Postgres (Vercel/Neon). Enables saved scans/leads, shared rate limits and `/admin`; `POSTGRES_URL` is accepted as a fallback |
 | `ADMIN_SECRET` | for /admin | Protects `/api/admin` and the `/admin` page |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | no | Upstash Redis REST for the shared scan-preview cache; without it the cache is per-instance memory |
+| `CRON_SECRET` | recommended | Bearer secret for `/api/jobs` (Vercel cron sends it automatically); `/api/admin` re-drains the queue and `x-admin-secret` also works |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_SERVICE_NAME` / `OTEL_EXPORTER_OTLP_HEADERS` | no | Export request spans over OTLP/HTTP; request/trace IDs are always logged |
+| `VERCEL_RAZORPAY_KEY_ID` / `VERCEL_RAZORPAY_KEY_SECRET` | for /checkout | Razorpay checkout orders and payment verification |
+
+### Resilience, security and operations
+
+- **Passwords** are hashed with Argon2id (`m=19456, t=2, p=1`, 32-byte key) using Node's native implementation when available and `@noble/hashes` otherwise. Legacy scrypt hashes still verify and are transparently rehashed on the next successful login.
+- **Scan preview cache**: standard, unverified scans of the same host reuse a 60-second preview (`scan:v1:<depth>:<host>`) from Upstash Redis when configured, else per-instance memory. Deep scans and verified scans are never cached.
+- **Outbound resilience**: Razorpay, Brevo and Resend calls run with an 8-second timeout and a 5-failure / 30-second breaker. When a provider is down the API returns a clear fallback instead of hanging; breaker state is per instance.
+- **Idempotent checkout**: `POST /api/checkout` accepts `Idempotency-Key` (or `idempotency_key`) and returns the original order for 24 hours, so double clicks and retries never create two orders. Checkout is rate limited per IP (20 requests / 10 minutes).
+- **Retries in a queue**: owner lead alerts and failed report emails can be handed to `/api/jobs` (Postgres-backed, skip-locked claims, 1m/5m backoff, max 3 attempts). The daily Vercel cron (`0 3 * * *`) drains it; the scan response still finishes promptly via `waitUntil`.
+- **Observability**: every handler is wrapped with `instrument()`, which attaches `x-request-id` and `x-trace-id`/`traceparent`, emits one JSON request line (route, status, duration — never bodies or secrets) and records latency samples. `/api/health` reports live per-route p50/p95/p99 in `latency` and a 24-hour SQL rollup in `latency24h`; `/api/admin?resource=latency&hours=24` exposes the same with a selectable window (up to 168 hours).
+- **Backups**: Neon keeps a point-in-time restore window on paid plans. For an off-site copy, `.github/workflows/backup.yml` runs `pg_dump --format=custom` nightly and uploads the dump as a 30-day artifact (set the `DATABASE_URL` repository secret; install `postgresql-client` on self-hosted runners). See `scripts/backup-db.sh`.
+- **Rollback**: `.github/workflows/rollback.yml` (manual dispatch) promotes a previous Vercel deployment with `vercel rollback <deployment-url>` and then checks `/api/health`; `scripts/rollback.sh` runs the same steps locally. Use it within minutes when a bad deploy reaches production; the Vercel dashboard "Promote to Production" on the previous deployment is the zero-tooling fallback.
 
 Copy `.env.example` to `.env.local` for local testing. Without a mail provider the
 scanner still works — visitors still get their full report — but no code can be
@@ -288,7 +303,7 @@ emailed, lead alerts are skipped, and a warning is written to the function logs.
 
 `GET /api/health` reports which pieces are configured as booleans only (never the
 keys or addresses themselves): `{ ok, mail: { brevo, resend, leadsEmail, keyValid,
-senderConfigured, senderVerified }, verifySecret, commit }`. `keyValid` and
+senderConfigured, senderVerified }, verifySecret, commit, latency, latency24h }`. `keyValid` and
 `senderVerified` come from asking Brevo - `senderVerified: false` means the address
 in `BREVO_FROM` is not a verified sender, which is why a code would not send.
 

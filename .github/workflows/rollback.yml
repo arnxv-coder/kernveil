@@ -1,0 +1,34 @@
+name: Rollback production
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Previous production deployment URL or id to promote"
+        required: true
+        type: string
+      site_url:
+        description: "Site URL to verify after the rollback"
+        required: false
+        default: "https://kernscan.in"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Promote previous deployment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: bash scripts/rollback.sh "${{ inputs.target }}" "${{ inputs.site_url }}"

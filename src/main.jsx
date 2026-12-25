@@ -46,6 +46,8 @@ const PrivacyPage = lazy(() => import("./pages/PrivacyPage.jsx"));
 const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage.jsx"));
+const CheckoutSuccessPage = lazy(() => import("./pages/CheckoutSuccessPage.jsx"));
 
 // Accounts: password or email-code sign-in, registration and the dashboard.
 const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
@@ -93,6 +95,8 @@ function AppRoutes() {
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />

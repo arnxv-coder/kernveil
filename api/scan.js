@@ -27,7 +27,7 @@ import { rejectCrossOrigin } from "./_lib/originGuard.js";
    SCAN_RATE_MAX, SCAN_EMAIL_RATE_MAX and SCAN_MAX_IN_FLIGHT.
    ============================================================ */
 
-import { scanHost, toPreview } from "./_lib/scanCore.js";
+import { scanHost, toPreview, normalizeHost } from "./_lib/scanCore.js";
 import { buildReportHtml, buildReportText, buildReportSubject } from "./_lib/reportEmail.js";
 import { validateEmail } from "./_lib/emailGuard.js";
 import { send } from "./_lib/mailer.js";
@@ -37,6 +37,23 @@ import { getPlan, hitLimit, saveLead, saveScan } from "./_lib/store.js";
 import { maskEmail } from "./_lib/logSafe.js";
 import { PLANS, deepLimitFor, planFor } from "./_lib/plans.js";
 import { takeDeepQuota } from "./_lib/deepQuota.js";
+import { cacheGet, cacheSet } from "./_lib/cache.js";
+import { enqueueJob, scheduleDrain } from "./_lib/jobs.js";
+import { JOB_HANDLERS, buildLeadAlert } from "./_lib/leadJobs.js";
+import { instrument, logEvent } from "./_lib/log.js";
+
+const PREVIEW_CACHE_TTL_SECONDS = 120;
+const INLINE_ALERT_TIMEOUT_MS = 6000;
+
+/** Cache key for a public, unverified standard preview (never full reports). */
+function standardPreviewKey(host) {
+  try {
+    const norm = normalizeHost(host);
+    return norm ? `scan:v1:preview:${norm}` : "";
+  } catch {
+    return "";
+  }
+}
 
 const WINDOW_MS = 60 * 60 * 1000;
 // The verification cookie lives as long as the code it carries.
@@ -153,7 +170,7 @@ function verifySubmittedCode(req, res, email, submitted) {
   return result;
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -254,6 +271,22 @@ export default async function handler(req, res) {
 
   inFlight += 1;
   try {
+    // Repeat standard previews for the same host are served from the cache
+    // (Upstash Redis when configured, per-instance memory otherwise).
+    const previewCacheKey = !verifiedEmail && depth === "standard" ? standardPreviewKey(host) : "";
+    if (previewCacheKey) {
+      const cached = await cacheGet(previewCacheKey);
+      if (cached && cached.preview) {
+        return res.status(200).json({
+          preview: cached.preview,
+          report: null,
+          gated: true,
+          cached: true,
+          ...(quota ? { quota } : {}),
+        });
+      }
+    }
+
     const result = await scanHost(host, { depth });
     const wantsFull = Boolean(verifiedEmail);
 
@@ -267,8 +300,10 @@ export default async function handler(req, res) {
     }
 
     if (!wantsFull) {
+      const preview = toPreview(result);
+      if (previewCacheKey) await cacheSet(previewCacheKey, { preview }, PREVIEW_CACHE_TTL_SECONDS);
       return res.status(200).json({
-        preview: toPreview(result),
+        preview,
         report: null,
         gated: true,
         ...(quota ? { quota } : {}),
@@ -321,24 +356,82 @@ export default async function handler(req, res) {
       console.warn(`[scan] report email to ${maskEmail(verifiedEmail)} failed: ${delivery.reason}`);
     }
 
-    // Owner notification must never cost the visitor their report, but it
-    // must never be silent either - otherwise leads disappear unnoticed.
-    const notify = await notifyLead({
+    // Owner alerts and failed report emails go through the durable job queue
+    // when a database is attached (enqueue only, drained after the response),
+    // with the original inline paths as the no-database / test fallback.
+    let notify = { sent: false, reason: "not queued" };
+    let leadQueued = false;
+    let reportRetryQueued = false;
+    const leadPayload = buildLeadAlert({
       host: result.host,
       email: verifiedEmail,
-      result,
+      score: result.score,
+      grade: result.grade,
+      totals: result.totals,
+      issues: result.checks
+        .filter((c) => c.status === "fail" || c.status === "warn")
+        .map((c) => `  ${c.title} - ${c.status.toUpperCase()}: ${c.summary}`)
+        .join("\n"),
       delivery,
       ref,
-    }).catch((e) => ({
-      sent: false,
-      reason: String(e && e.message ? e.message : e).slice(0, 200),
-    }));
+    });
+    if (leadPayload.to) {
+      const leadJobId = await enqueueJob("lead.notify", leadPayload);
+      leadQueued = Boolean(leadJobId);
+    }
+    if (!delivery.sent) {
+      const retryJobId = await enqueueJob("report.email", {
+        to: verifiedEmail,
+        subject: buildReportSubject(report),
+        html: buildReportHtml(report),
+        text: buildReportText(report),
+      });
+      reportRetryQueued = Boolean(retryJobId);
+    }
+    if (leadQueued || reportRetryQueued) {
+      const kinds = [];
+      if (leadQueued) kinds.push("lead.notify");
+      if (reportRetryQueued) kinds.push("report.email");
+      scheduleDrain(JOB_HANDLERS, { limit: 3, kinds });
+    }
 
-    if (!notify.sent) {
-      console.warn(
-        `[scan] lead captured but not emailed (${notify.reason}). ` +
-          `Set an email provider and LEADS_EMAIL to receive lead alerts.`
-      );
+    if (!leadQueued && leadPayload.to) {
+      // Inline fallback (no database): still tell the owner, bounded by a
+      // timeout so a slow mail provider cannot hold the visitor's response.
+      let alertTimer = null;
+      const alertTimeout = new Promise((resolve) => {
+        alertTimer = setTimeout(
+          () => resolve({ sent: false, reason: "lead alert timed out" }),
+          INLINE_ALERT_TIMEOUT_MS,
+        );
+        if (alertTimer && typeof alertTimer.unref === "function") alertTimer.unref();
+      });
+      notify = await Promise.race([
+        notifyLead({ host: result.host, email: verifiedEmail, result, delivery, ref }),
+        alertTimeout,
+      ])
+        .catch((e) => ({
+          sent: false,
+          reason: String(e && e.message ? e.message : e).slice(0, 200),
+        }))
+        .finally(() => clearTimeout(alertTimer));
+    }
+
+    if (!notify.sent && !leadQueued) {
+      const quietSkip = !leadPayload.to;
+      if (!quietSkip) {
+        console.warn(
+          `[scan] lead captured but not emailed (${notify.reason}). ` +
+            `Set an email provider and LEADS_EMAIL to receive lead alerts.`,
+        );
+      }
+    }
+    if (leadQueued || reportRetryQueued) {
+      logEvent("info", "scan_jobs_queued", {
+        host: result.host,
+        lead: leadQueued,
+        report_retry: reportRetryQueued,
+      });
     }
 
     return res.status(200).json({
@@ -349,7 +442,9 @@ export default async function handler(req, res) {
       emailed: delivery.sent,
       emailedTo: delivery.sent ? verifiedEmail : null,
       leadCaptured: true,
-      notified: notify.sent,
+      notified: leadQueued || notify.sent,
+      notifiedQueued: leadQueued,
+      reportRetryQueued,
       saved: Boolean(scanId),
       ...(quota ? { quota } : {}),
     });
@@ -371,3 +466,5 @@ export default async function handler(req, res) {
     inFlight -= 1;
   }
 }
+
+export default instrument("scan", handler);

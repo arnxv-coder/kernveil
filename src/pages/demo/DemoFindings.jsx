@@ -2,6 +2,7 @@
    kernscan — demo Findings list (filters + table)
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDebouncedValue } from "../../lib/useDebouncedValue.js";
 import { useNavigate } from "react-router-dom";
 import { gsap, reducedMotion, SEV_RANK } from "../../lib/anim.jsx";
 import { severityPill, statusBadge } from "../../components/demo/badges.jsx";
@@ -47,6 +48,7 @@ export default function DemoFindings() {
   const { findings: allFindings } = useWorkspace();
 
   const [term, setTerm] = useState("");
+  const debouncedTerm = useDebouncedValue(term);
   const [sev, setSev] = useState("all");
   const [status, setStatus] = useState("all");
   const [cat, setCat] = useState("all");
@@ -57,7 +59,7 @@ export default function DemoFindings() {
   }, [cat]);
 
   const rows = useMemo(() => {
-    const q = term.trim().toLowerCase();
+    const q = debouncedTerm.trim().toLowerCase();
     return sorted(allFindings).filter((f) => {
       if (sev !== "all" && f.severity !== sev) return false;
       if (status !== "all" && f.status !== status) return false;
@@ -66,7 +68,7 @@ export default function DemoFindings() {
       if (q && !(f.title + f.asset + f.category + (f.summary || "") + (f.identity || "") + (f.username || "") + (f.resource || "") + (f.eventType || "")).toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [term, sev, status, cat, etype, allFindings]);
+  }, [debouncedTerm, sev, status, cat, etype, allFindings]);
 
   const rowsKey = rows.map((f) => f.id).join(",");
 

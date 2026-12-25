@@ -2,6 +2,7 @@
    kernscan — demo Assets page (search + filters + detail sheet)
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDebouncedValue } from "../../lib/useDebouncedValue.js";
 import { gsap, reducedMotion, TYPE_ICONS, STATUS_META } from "../../lib/anim.jsx";
 import { riskBadge } from "../../components/demo/badges.jsx";
 import { useWorkspace } from "../../context/WorkspaceContext.jsx";
@@ -13,6 +14,7 @@ export default function DemoAssets() {
   const hideRowRef = useRef(null);
   const { assets, findings } = useWorkspace();
   const [term, setTerm] = useState("");
+  const debouncedTerm = useDebouncedValue(term);
   const [type, setType] = useState("all");
   const [env, setEnv] = useState("all");
   const [source, setSource] = useState("all");
@@ -29,7 +31,7 @@ export default function DemoAssets() {
   );
 
   const rows = useMemo(() => {
-    const q = term.trim().toLowerCase();
+    const q = debouncedTerm.trim().toLowerCase();
     return assets.filter((a) => {
       if (type !== "all" && a.type !== type) return false;
       if (env !== "all" && a.env !== env) return false;
@@ -37,7 +39,7 @@ export default function DemoAssets() {
       if (q && !(a.name + a.host + a.type + a.source).toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [term, type, env, source, assets]);
+  }, [debouncedTerm, type, env, source, assets]);
 
   const rowsKey = rows.map((a) => a.id).join(",");
 

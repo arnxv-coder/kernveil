@@ -18,6 +18,8 @@
 
 /** Stable 6-digit generator is in verifyToken.js (crypto-backed) - not here. */
 
+import { withBreaker, noteFailure } from "./breaker.js";
+
 async function sendViaBrevo({ to, subject, html, text }) {
   const key = process.env.BREVO_API_KEY;
   if (!key) return { sent: false, provider: "brevo", reason: "BREVO_API_KEY not configured" };
@@ -33,12 +35,22 @@ async function sendViaBrevo({ to, subject, html, text }) {
     payload.sender = m ? { name: m[1].trim(), email: m[2].trim() } : { name: "kernscan", email: process.env.BREVO_FROM };
   }
 
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": key, "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(8000),
-  });
+  // Circuit breaker: after repeated Brevo outages, fail fast for a cooldown
+  // instead of making every sign-in wait on a dead provider.
+  const res = await withBreaker(
+    "mail:brevo",
+    () =>
+      fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(8000),
+      }),
+    null,
+  );
+
+  if (!res) return { sent: false, provider: "brevo", reason: "brevo temporarily unavailable (circuit open)" };
+  if (res.status >= 500) noteFailure("mail:brevo");
 
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
@@ -59,12 +71,20 @@ async function sendViaResend({ to, subject, html, text }) {
   if (html) body.html = html;
   if (text) body.text = text;
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(8000),
-  });
+  const res = await withBreaker(
+    "mail:resend",
+    () =>
+      fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(8000),
+      }),
+    null,
+  );
+
+  if (!res) return { sent: false, provider: "resend", reason: "resend temporarily unavailable (circuit open)" };
+  if (res.status >= 500) noteFailure("mail:resend");
 
   if (!res.ok) {
     const detail = await res.text().catch(() => "");

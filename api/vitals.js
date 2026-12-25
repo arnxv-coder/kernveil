@@ -8,6 +8,7 @@ import { rejectCrossOrigin } from "./_lib/originGuard.js";
    ============================================================ */
 import { hasDb } from "./_lib/db.js";
 import { saveVital } from "./_lib/store.js";
+import { instrument } from "./_lib/log.js";
 
 const METRICS = new Set(["LCP", "INP", "CLS", "FCP", "TTFB"]);
 const MAX_BODY = 1024;
@@ -35,7 +36,7 @@ function rateLimited(key) {
   return bucket.count > MAX_PER_WINDOW;
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
@@ -72,3 +73,5 @@ export default async function handler(req, res) {
   }
   return res.status(204).end();
 }
+
+export default instrument("vitals", handler);

@@ -10,8 +10,9 @@
      GET  /api/auth?action=me                                   -> user + history
      POST /api/auth?action=logout                               -> drops the session
 
-   Passwords are hashed with scrypt (api/_lib/password.js). The emailed
-   code stays as the passwordless alternative to sign-in.
+   Passwords are hashed with Argon2id (api/_lib/password.js; older scrypt
+   hashes are upgraded on sign-in). The emailed code stays as the
+   passwordless alternative to sign-in.
    ============================================================ */
 
 import { canReachVisitors, send } from "./_lib/mailer.js";
@@ -23,8 +24,9 @@ import { hitLimit, getPlan } from "./_lib/store.js";
 import { maskEmail } from "./_lib/logSafe.js";
 import { startSession, endSession, sessionUser } from "./_lib/session.js";
 import { PLANS, planFor } from "./_lib/plans.js";
-import { hashPassword, verifyPassword, validatePassword, burnPasswordCheck } from "./_lib/password.js";
+import { hashPassword, verifyPassword, validatePassword, burnPasswordCheck, needsRehash } from "./_lib/password.js";
 import { ensureAuthSchema } from "./_lib/authSchema.js";
+import { instrument, logEvent } from "./_lib/log.js";
 
 const TOKEN_TTL_SECONDS = 10 * 60;
 const HOUR_MS = 60 * 60 * 1000;
@@ -218,6 +220,18 @@ async function login(req, res) {
     return res.status(401).json({ error: "Email or password is incorrect.", field: "password" });
   }
 
+  // Transparent upgrade: legacy scrypt hashes (and older Argon2id params)
+  // are replaced with the current Argon2id cost on the next sign-in.
+  if (needsRehash(user.password_hash)) {
+    try {
+      const upgraded = await hashPassword(password);
+      await query("update users set password_hash = $1 where id = $2", [upgraded, user.id]);
+      logEvent("info", "password_rehashed", { userId: user.id, algorithm: "argon2id" });
+    } catch (e) {
+      console.warn("[auth] password rehash skipped:", e && e.message);
+    }
+  }
+
   await query("update users set last_seen_at = now() where id = $1", [user.id]);
   const sessionCookie = await startSession(user.id);
   res.setHeader("Set-Cookie", sessionCookie);
@@ -384,7 +398,7 @@ async function logout(req, res) {
   return res.status(200).json({ ok: true });
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   const action = String((req.query && req.query.action) || "");
 
@@ -401,3 +415,5 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Something went wrong on our side. Please try again." });
   }
 }
+
+export default instrument("auth", handler);

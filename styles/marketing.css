@@ -3662,6 +3662,53 @@ html[data-theme="light"] .hero-sample {
   cursor: progress;
 }
 
+/* Confirming a Razorpay payment takes a round-trip: show a quiet skeleton
+   in the same card instead of an empty frame. */
+.checkout-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 4px;
+}
+
+.checkout-skeleton-row {
+  display: block;
+  width: 100%;
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 400% 100%;
+  animation: checkout-shimmer 1.4s ease infinite;
+}
+
+.checkout-skeleton-row.is-short {
+  width: 72%;
+}
+
+.checkout-skeleton-row.is-shortest {
+  width: 48%;
+}
+
+@keyframes checkout-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-skeleton-row {
+    animation: none;
+  }
+}
+
 /* The header has room for the extra "Sign up" button from 1120px up; below
    that the mobile menu carries the link instead. */
 @media (max-width: 1119px) {

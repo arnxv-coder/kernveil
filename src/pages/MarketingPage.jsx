@@ -512,20 +512,20 @@ export default function MarketingPage() {
                       Scan free
                     </Link>
                   ) : (
-                    <a
+                    <Link
                       className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
-                      href={`mailto:playnav.yt@gmail.com?subject=kernscan%20${encodeURIComponent(p.name)}%20plan`}
+                      to={`/checkout?plan=${p.id}`}
                     >
                       Upgrade
-                    </a>
+                    </Link>
                   )}
                 </article>
               ))}
             </div>
 
             <p className="price-note" data-reveal>
-              Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Online
-              checkout is being set up, so upgrades are invoiced by email for now.
+              Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Choose a
+              plan to check out online.
             </p>
           </div>
         </section>
@@ -630,7 +630,7 @@ const MODAL_CONTENT = {
   contact: {
     label: "Contact",
     title: "Talk to the people who built it.",
-    body: "The free scan works today. Paid plans and monitoring are set up by hand while online checkout is being built - email playnav.yt@gmail.com with the plan you want and we will send the invoice and onboarding details. The interactive product preview is also open if you want to explore first.",
+    body: "The free scan works today. Paid plans and monitoring are set up online - choose a plan to check out with card payment. The interactive product preview is also open if you want to explore first.",
   },
   privacy: {
     label: "Privacy",

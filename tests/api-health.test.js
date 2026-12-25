@@ -50,7 +50,7 @@ describe("GET /api/health", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.headers["cache-control"]).toBe("no-store");
-    expect(res.body).toEqual({
+    expect(res.body).toMatchObject({
       ok: true,
       mail: {
         brevo: true,
@@ -62,7 +62,9 @@ describe("GET /api/health", () => {
       },
       verifySecret: true,
       commit: null,
+      latency24h: null,
     });
+    expect(res.body.latency).toEqual(expect.any(Object));
     const serialized = JSON.stringify(res.body);
     expect(serialized).not.toContain("secret-brevo-key");
     expect(serialized).not.toContain("super-secret");

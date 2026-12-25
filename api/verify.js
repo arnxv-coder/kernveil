@@ -15,6 +15,7 @@ import { hasDb } from "./_lib/db.js";
 import { hitLimit } from "./_lib/store.js";
 import { maskEmail } from "./_lib/logSafe.js";
 import { rejectCrossOrigin } from "./_lib/originGuard.js";
+import { instrument } from "./_lib/log.js";
 
 const MAX_SENDS_PER_IP_HOUR = 5;
 const MAX_SENDS_PER_ADDRESS_HOUR = 3;
@@ -76,7 +77,7 @@ function clientIp(req) {
   return "unknown";
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -182,3 +183,5 @@ export default async function handler(req, res) {
   res.setHeader("Set-Cookie", cookieHeader(issueToken(code, check.email), TOKEN_TTL_SECONDS));
   return res.status(200).json({ sent: true, email: check.email });
 }
+
+export default instrument("verify", handler);

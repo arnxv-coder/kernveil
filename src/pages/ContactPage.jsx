@@ -16,8 +16,8 @@ export default function ContactPage() {
           <p className="eyebrow">Contact</p>
           <h1 className="page-title">Talk to the people who built it.</h1>
           <p className="page-lede">
-            The free scan works today. Paid plans and monitoring are set up by hand while online
-            checkout is being built.
+            The free scan works today. Paid plans and monitoring are set up online - choose a
+            plan to check out.
           </p>
         </div>
       </section>
@@ -29,7 +29,8 @@ export default function ContactPage() {
             <a className="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             <p className="contact-note">
               Tell us the plan you want (Essential ₹299, Premium ₹399 or Elite ₹499 per month) and
-              we will send the invoice and onboarding details. Scan questions, false positives and
+              choose a plan to check out; the plan is attached to your email after the
+              payment. Scan questions, false positives and
               deletion requests go to the same address.
             </p>
             <div className="contact-actions">

@@ -11,6 +11,7 @@
    visible.
    ============================================================ */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDebouncedValue } from "../../lib/useDebouncedValue.js";
 import { Link } from "react-router-dom";
 import RichText from "../../components/RichText.jsx";
 import { animate } from "motion";
@@ -68,6 +69,7 @@ export default function DemoActivity() {
 
   /* register filters */
   const [term, setTerm] = useState("");
+  const debouncedTerm = useDebouncedValue(term);
   const [sev, setSev] = useState("all");
   const [src, setSrc] = useState("all");
   const [etype, setEtype] = useState("all");
@@ -78,7 +80,7 @@ export default function DemoActivity() {
     [scan, findings]
   );
   const alertRows = useMemo(() => {
-    const q = term.trim().toLowerCase();
+    const q = debouncedTerm.trim().toLowerCase();
 return (scan ? scan.alerts : []).map((s) => {
       const f = activityFindings.find((x) => x.rule === s.state && x.asset === `act:${s.entity}`) ||
         scan.findings.find((x) => x.rule === s.state && x.asset === `act:${s.entity}`);
@@ -92,7 +94,7 @@ return (scan ? scan.alerts : []).map((s) => {
       if (q && !(f.title + (f.actor || "") + f.resource + (f.eventType || "") + (f.summary || "") + (f.asset || "")).toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [scan, activityFindings, term, sev, src, etype, status]);
+  }, [scan, activityFindings, debouncedTerm, sev, src, etype, status]);
 
   const openOnActivity = activityFindings.filter((f) => normalizeStatus(f.status) !== "completed").length;
   const compliantCount = scan ? scan.normalEvents.length : 0;

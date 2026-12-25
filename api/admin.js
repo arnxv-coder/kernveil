@@ -3,8 +3,10 @@
    Internal access to saved scans and leads. Requires ADMIN_SECRET
    in the x-admin-secret header; not linked from the public app.
 
-   GET  ?resource=leads&limit=50
-   GET  ?resource=scans&limit=50
+   GET  ?resource=leads&limit=50&offset=0
+   GET  ?resource=scans&limit=50&offset=0
+   GET  ?resource=vitals
+   GET  ?resource=latency&hours=24
    GET  ?resource=scan&id=<uuid>
    POST { host }   -> re-scan now (also saved)
    ============================================================ */
@@ -13,6 +15,8 @@ import { hasDb } from "./_lib/db.js";
 import { getScan, hitLimit, listLeads, listScans, saveScan, vitalSummary } from "./_lib/store.js";
 import { scanHost } from "./_lib/scanCore.js";
 import { rejectCrossOrigin } from "./_lib/originGuard.js";
+import { latencySnapshot, latencySummary } from "./_lib/metrics.js";
+import { instrument } from "./_lib/log.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -63,7 +67,7 @@ function clampLimit(value) {
   return Math.min(200, Math.max(1, Math.floor(n)));
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === "POST" && rejectCrossOrigin(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   if (!isAdmin(req)) {
@@ -116,6 +120,11 @@ export default async function handler(req, res) {
     if (resource === "leads") return res.status(200).json({ leads: await listLeads(limit, offset) });
     if (resource === "scans") return res.status(200).json({ scans: await listScans(limit, offset) });
     if (resource === "vitals") return res.status(200).json({ vitals: await vitalSummary() });
+    if (resource === "latency") {
+      const hours = Math.min(168, Math.max(1, Math.floor(Number(url.searchParams.get("hours")) || 24)));
+      const latency = await latencySummary(hours).catch(() => null);
+      return res.status(200).json({ latency, live: latencySnapshot(), hours });
+    }
     if (resource === "scan") {
       const id = url.searchParams.get("id") || "";
       if (!UUID.test(id)) return res.status(400).json({ error: "A valid scan id is required." });
@@ -130,3 +139,5 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Something went wrong on our side." });
   }
 }
+
+export default instrument("admin", handler);
