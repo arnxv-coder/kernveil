@@ -45,9 +45,12 @@ async function createOrder(raw) {
   if (typeof raw.plan !== "string" || !Object.prototype.hasOwnProperty.call(PLANS, raw.plan)) {
     return { error: "Unknown plan." };
   }
+  if (!PLANS[raw.plan].priceInr) return { error: "That plan does not need checkout." };
+  let email = raw.email;
   if (raw.email) {
     const check = validateEmail(raw.email);
     if (!check.ok) return { error: check.error };
+    email = check.email;
   }
   const auth = razorpayAuth();
   if (!auth) return { error: "Checkout is not configured yet." };
@@ -56,10 +59,10 @@ async function createOrder(raw) {
   const payload = {
     amount: PLANS[plan].priceInr * 100,
     currency: "INR",
-    description: `kernscan ${plan.name} (monthly)`,
+    description: `kernscan ${PLANS[plan].name} (monthly)`,
   };
   if (raw.name || raw.email) {
-    payload.prefill = { name: raw.name || null, email: raw.email || null };
+    payload.prefill = { name: raw.name || null, email: email || null };
   }
 
   let res;
@@ -91,7 +94,7 @@ async function createOrder(raw) {
     amount: typeof order.amount === "number" ? order.amount : payload.amount,
     currency: typeof order.currency === "string" ? order.currency : payload.currency,
     plan,
-    planName: plan.name,
+    planName: PLANS[plan].name,
     description: order.description || payload.description,
   };
 }
