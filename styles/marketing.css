@@ -722,6 +722,30 @@
   background: var(--signal);
 }
 
+.hero-cli {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  max-width: max-content;
+}
+
+.hero-cli-label {
+  font-size: 0.72rem;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero-cli code {
+  color: var(--text);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
 /* ============================================================
    4. Sections (shared)
    ============================================================ */

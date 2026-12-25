@@ -40,6 +40,7 @@ def api_request(path, method="GET", body=None, token=None):
     req.add_header("Content-Type", "application/json")
     if token:
         req.add_header("Authorization", "Bearer " + token)
+    req.add_header("User-Agent", "kernscan-python/0.2.0")
     try:
         with urllib.request.urlopen(req, timeout=30) as res:
             raw = res.read().decode("utf-8")

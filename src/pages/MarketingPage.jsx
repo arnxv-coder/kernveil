@@ -314,6 +314,12 @@ export default function MarketingPage() {
               <li>Exposed files</li>
             </ul>
           </div>
+            <div className="hero-cli mono" data-reveal>
+              <span className="hero-cli-label">Or from your terminal:</span>
+              <code>npx kernscan example.com</code>
+              <code>pip install kernscan && kernscan example.com</code>
+            </div>
+
         </section>
 
         {/* ============ HOW IT WORKS ============ */}
