@@ -417,7 +417,7 @@ async function handler(req, res) {
     return res.status(404).json({ error: "Unknown action." });
   } catch (e) {
     console.error("[auth] unexpected failure:", e);
-    return res.status(500).json({ error: "Something went wrong on our side. Please try again.", code: authStage || "handler" });
+    return res.status(500).json({ error: "Something went wrong on our side. Please try again.", code: authStage || "handler", detail: authStage ? String((e && e.message) || e) : undefined });
   }
 }
 
