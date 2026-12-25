@@ -95,7 +95,11 @@ async function createOrder(raw) {
     if (res.status === 401 || res.status === 403) {
       return { error: "Payment provider rejected the credentials. The Razorpay keys need to be checked." };
     }
-    return { error: "Could not create the payment order." };
+    return {
+      error: "Could not create the payment order.",
+      ...(code ? { providerCode: String(code).slice(0, 140) } : {}),
+      providerStatus: res.status,
+    };
   }
   const order = await res.json();
   if (!order || !order.key_id || !order.id) {
