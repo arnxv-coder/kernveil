@@ -204,7 +204,7 @@ async function handler(req, res) {
     // of creating a second Razorpay order (double-click, network retry).
     const key = idempotencyKeyFrom(req, raw);
     const result = await runIdempotent("checkout.create", key, () => createOrder(raw));
-    if (result.error) return res.status(400).json({ error: result.error });
+    if (result.error) return res.status(400).json(result);
     return res.status(200).json(result);
   } catch (err) {
     logEvent("error", "checkout_failed", { error: String((err && err.message) || err).slice(0, 200) });
