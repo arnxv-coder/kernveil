@@ -83,7 +83,20 @@ async function createOrder(raw) {
   }
   if (!res) return { error: "Payments are temporarily unavailable. Please try again in a minute." };
   if (res.status >= 500) noteFailure("razorpay");
-  if (!res.ok) return { error: "Could not create the payment order." };
+  if (!res.ok) {
+    let code = "";
+    try {
+      const body = await res.json();
+      code = (body && body.error && (body.error.code || body.error.description || body.error.reason)) || "";
+    } catch {
+      // ignore unreadable error bodies
+    }
+    logEvent("error", "razorpay_order_failed", { status: res.status, code: String(code).slice(0, 140) });
+    if (res.status === 401 || res.status === 403) {
+      return { error: "Payment provider rejected the credentials. The Razorpay keys need to be checked." };
+    }
+    return { error: "Could not create the payment order." };
+  }
   const order = await res.json();
   if (!order || !order.key_id || !order.id) {
     return { error: "The payment provider returned an unexpected response." };
@@ -125,7 +138,13 @@ async function verifyOrder(raw) {
   }
   if (!res) return { error: "Payments are temporarily unavailable. Please try again in a minute." };
   if (res.status >= 500) noteFailure("razorpay");
-  if (!res.ok) return { error: "Could not load that order." };
+  if (!res.ok) {
+    logEvent("error", "razorpay_verify_failed", { status: res.status });
+    if (res.status === 401 || res.status === 403) {
+      return { error: "Payment provider rejected the credentials. The Razorpay keys need to be checked." };
+    }
+    return { error: "Could not load that order." };
+  }
   const order = await res.json();
   if (!order || order.status !== "paid") {
     return { error: "That order is not paid yet." };
