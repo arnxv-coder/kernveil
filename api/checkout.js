@@ -70,7 +70,7 @@ async function createOrder(raw) {
     res = await withBreaker(
       "razorpay",
       () =>
-        fetch(`${RAIZORPAY_API}/v1/checkout/orders`, {
+        fetch(`${RAIZORPAY_API}/v1/orders`, {
           method: "POST",
           headers: { Authorization: auth, "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -95,11 +95,7 @@ async function createOrder(raw) {
     if (res.status === 401 || res.status === 403) {
       return { error: "Payment provider rejected the credentials. The Razorpay keys need to be checked." };
     }
-    return {
-      error: "Could not create the payment order.",
-      ...(code ? { providerCode: String(code).slice(0, 140) } : {}),
-      providerStatus: res.status,
-    };
+    return { error: "Could not create the payment order." };
   }
   const order = await res.json();
   if (!order || !order.key_id || !order.id) {
@@ -131,7 +127,7 @@ async function verifyOrder(raw) {
     res = await withBreaker(
       "razorpay",
       () =>
-        fetch(`${RAIZORPAY_API}/v1/checkout/orders/${encodeURIComponent(orderId)}`, {
+        fetch(`${RAIZORPAY_API}/v1/orders/${encodeURIComponent(orderId)}`, {
           headers: { Authorization: auth },
           signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
         }),

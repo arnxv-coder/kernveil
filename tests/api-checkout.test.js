@@ -71,7 +71,7 @@ describe("/api/checkout", () => {
       description: "kernscan Premium (monthly)",
     });
     expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe("https://api.razorpay.com/v1/checkout/orders");
+    expect(calls[0].url).toBe("https://api.razorpay.com/v1/orders");
     expect(calls[0].init.headers.Authorization).toBe(
       "Basic " + Buffer.from("rzp_test_key:rzp_test_secret").toString("base64"),
     );
