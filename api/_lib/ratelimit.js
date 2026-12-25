@@ -7,7 +7,8 @@
    shape as hitLimit.
    ============================================================ */
 
-import { hasDb, hitLimit } from "./store.js";
+import { hasDb } from "./db.js";
+import { hitLimit } from "./store.js";
 
 const buckets = new Map(); // key -> [timestamps]
 const MAX_KEYS = 5000;
