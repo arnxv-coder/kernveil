@@ -159,9 +159,9 @@ async function register(req, res) {
   }
   if (!user) return res.status(409).json(taken);
 
-  const sessionCookie = await startSession(user.id);
-  res.setHeader("Set-Cookie", sessionCookie);
-  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || nameCheck.name } });
+  const session = await startSession(user.id);
+  res.setHeader("Set-Cookie", session.cookie);
+  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || nameCheck.name }, token: session.token });
 }
 
 async function login(req, res) {
@@ -233,9 +233,9 @@ async function login(req, res) {
   }
 
   await query("update users set last_seen_at = now() where id = $1", [user.id]);
-  const sessionCookie = await startSession(user.id);
-  res.setHeader("Set-Cookie", sessionCookie);
-  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || null } });
+  const session = await startSession(user.id);
+  res.setHeader("Set-Cookie", session.cookie);
+  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || null }, token: session.token });
 }
 
 async function requestCode(req, res) {
@@ -346,14 +346,14 @@ async function verifyCode(req, res) {
   );
   const user = rows[0];
 
-  const sessionCookie = await startSession(user.id);
+  const session = await startSession(user.id);
   // The one-time code cookie has done its job.
   res.setHeader("Set-Cookie", [
-    sessionCookie,
+    session.cookie,
     "kv_token=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
   ]);
 
-  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || null } });
+  return res.status(200).json({ ok: true, user: { email: user.email, name: user.name || null }, token: session.token });
 }
 
 async function me(req, res) {

@@ -34,12 +34,22 @@ export async function startSession(userId) {
     "insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() + interval '30 days')",
     [hashToken(token), userId],
   );
-  return `${COOKIE}=${token}; Max-Age=${SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+  return {
+    token,
+    cookie: `${COOKIE}=${token}; Max-Age=${SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+  };
+}
+
+function readBearer(req) {
+  const header = req.headers && req.headers.authorization;
+  if (typeof header !== "string") return null;
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : null;
 }
 
 /** Delete the current session (if any) and clear the cookie. */
 export async function endSession(req, res) {
-  const token = readCookie(req, COOKIE);
+  const token = readCookie(req, COOKIE) || readBearer(req);
   if (token) {
     await query("delete from sessions where token_hash = $1", [hashToken(token)]);
   }
@@ -51,7 +61,7 @@ export async function endSession(req, res) {
 
 /** The signed-in user for this request, or null. */
 export async function sessionUser(req) {
-  const token = readCookie(req, COOKIE);
+  const token = readCookie(req, COOKIE) || readBearer(req);
   if (!token) return null;
   await ensureAuthSchema();
   const rows = await query(
