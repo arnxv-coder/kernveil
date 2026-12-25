@@ -56,9 +56,9 @@ export default function PricingPage() {
             ))}
           </div>
 
-          <p className="plan-note mono">
-            Prices in INR, per month. Advanced-scan allowances reset every 7 days. Online checkout is
-            being set up - upgrades are invoiced by email for now.
+          <p className="price-note">
+            Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Online
+            checkout is being set up, so upgrades are invoiced by email for now.
           </p>
         </div>
       </section>

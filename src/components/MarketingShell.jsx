@@ -42,6 +42,7 @@ export default function MarketingShell({ children }) {
 
           <nav className="nav-desktop" aria-label="Primary">
             <Link className="nav-link" to="/#how-it-works">How it works</Link>
+            <Link className="nav-link" to="/#example-finding">Example report</Link>
             <Link className="nav-link" to="/pricing">Pricing</Link>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
             <Link className="nav-link" to="/about">About</Link>
@@ -71,6 +72,7 @@ export default function MarketingShell({ children }) {
         <div className="mobile-menu is-open" id="shell-mobile-menu">
           <nav className="mobile-menu-nav" aria-label="Mobile">
             <Link className="mm-link" to="/#how-it-works" onClick={close}>How it works</Link>
+            <Link className="mm-link" to="/#example-finding" onClick={close}>Example report</Link>
             <Link className="mm-link" to="/pricing" onClick={close}>Pricing</Link>
             <Link className="mm-link" to="/demo-entry" onClick={close}>Demo</Link>
             <Link className="mm-link" to="/about" onClick={close}>About</Link>

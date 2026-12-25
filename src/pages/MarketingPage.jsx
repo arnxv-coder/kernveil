@@ -205,6 +205,7 @@ export default function MarketingPage() {
             <a href="#example-finding" className="nav-link">Example report</a>
             <a href="#pricing" className="nav-link">Pricing</a>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
+            <Link className="nav-link" to="/about">About</Link>
             <Link className="nav-link" to="/login">Log in</Link>
           </nav>
 
@@ -239,6 +240,7 @@ export default function MarketingPage() {
             <a href="#example-finding" className="mm-link" onClick={() => setMobileOpen(false)}>Example report</a>
             <a href="#pricing" className="mm-link" onClick={() => setMobileOpen(false)}>Pricing</a>
             <Link className="mm-link" to="/demo-entry" onClick={() => setMobileOpen(false)}>Demo</Link>
+            <Link className="mm-link" to="/about" onClick={() => setMobileOpen(false)}>About</Link>
             <Link className="mm-link" to="/login" onClick={() => setMobileOpen(false)}>Log in</Link>
             <Link className="mm-link" to="/register" onClick={() => setMobileOpen(false)}>Create account</Link>
           </nav>
@@ -469,7 +471,7 @@ export default function MarketingPage() {
               <button className="btn btn-secondary" onClick={(e) => openModal("privacy", e.currentTarget)}>
                 Read the privacy policy
               </button>
-              <Link className="sg-scan-link" to="/scan">Or run the free scan</Link>
+              <Link className="sg-scan-link" to="/scan">Or run the free scan <span aria-hidden="true">&rarr;</span></Link>
             </div>
           </div>
         </section>
@@ -521,8 +523,9 @@ export default function MarketingPage() {
               ))}
             </div>
 
-            <p className="plan-note mono" data-reveal>
-              Prices in INR, per month. Advanced-scan allowances reset every 7 days. Online checkout is being set up - upgrades are invoiced by email for now.
+            <p className="price-note" data-reveal>
+              Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Online
+              checkout is being set up, so upgrades are invoiced by email for now.
             </p>
           </div>
         </section>
@@ -579,6 +582,7 @@ export default function MarketingPage() {
             <Link to="/demo-assets">Assets demo</Link>
             <Link to="/demo-findings">Findings demo</Link>
             <Link to="/demo-connectors">Connectors demo</Link>
+            <Link to="/about">About</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Company">

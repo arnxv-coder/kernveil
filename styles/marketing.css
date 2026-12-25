@@ -23,6 +23,9 @@
   --rule-soft: rgba(255, 255, 255, 0.07);
   --hairline-light: rgba(255, 255, 255, 0.04);
   --stamp: #ff6b6b;
+  --amber: #e8bb5f;
+  /* stays bright on the terminal insets, which are dark in both themes */
+  --amber-bright: #e8bb5f;
   --signal: #63d2a9;
   --signal-bright: #7fe0bd;
   --signal-deep: #3fbfa0;
@@ -550,8 +553,12 @@
 }
 
 .hero-demo-link {
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
-  margin-top: 12px;
+  /* 44px hit area without moving the text (it stays 12px under the form). */
+  min-height: 44px;
+  margin-top: 0;
   color: var(--ink-2);
   font-size: 0.8125rem;
   text-decoration-color: rgba(201, 204, 212, 0.5);
@@ -1392,8 +1399,8 @@
 }
 
 .term-ok { color: var(--signal); }
-.term-warn { color: var(--amber); }
-.term-bad { color: var(--red); }
+.term-warn { color: var(--amber-bright); }
+.term-bad { color: var(--stamp); }
 
 .term-meta {
   margin-inline-start: auto;
@@ -1709,11 +1716,13 @@
   font-size: 0.95rem;
 }
 
-.plan-note {
-  margin-top: 18px;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.price-note {
+  max-width: 64ch;
+  margin: 20px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  letter-spacing: 0;
   color: var(--ink-3);
 }
 
@@ -3468,6 +3477,7 @@ html[data-theme="light"] .marketing-page {
   --rule-soft: rgba(20, 22, 26, 0.08);
   --hairline-light: rgba(255, 255, 255, 0.9);
   --stamp: #b3262f;
+  --amber: #8a5f00;
   --signal: #0c7a58;
   --signal-bright: #0a6b4d;
   --signal-deep: #085c42;
