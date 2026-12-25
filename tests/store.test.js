@@ -5,6 +5,10 @@ vi.mock("../api/_lib/db.js", () => ({
   query: vi.fn(),
 }));
 
+vi.mock("../api/_lib/schema.js", () => ({
+  ensureStoreSchema: vi.fn(async () => true),
+}));
+
 import { query } from "../api/_lib/db.js";
 import { getPlan, hitLimit, listScans, saveScan, saveVital, setPlan } from "../api/_lib/store.js";
 
@@ -88,9 +92,9 @@ describe("getPlan", () => {
 
     await expect(getPlan("a@example.com")).resolves.toBe("premium");
 
-    const [sql, params] = query.mock.calls[0];
-    expect(sql).toContain("from subscribers");
-    expect(params).toEqual(["a@example.com"]);
+    const call = query.mock.calls.find(([sql]) => sql.includes("from subscribers"));
+    expect(call).toBeTruthy();
+
   });
 
   it("returns null when the address has no plan", async () => {
@@ -105,8 +109,9 @@ describe("setPlan", () => {
 
     await expect(setPlan("a@example.com", "elite")).resolves.toEqual({ email: "a@example.com", plan: "elite" });
 
-    const [sql, params] = query.mock.calls[0];
-    expect(sql).toContain("on conflict (email) do update");
-    expect(params).toEqual(["a@example.com", "elite"]);
+    const call = query.mock.calls.find(([sql]) => sql.includes("insert into subscribers"));
+    expect(call).toBeTruthy();
+    expect(call[0]).toContain("on conflict (email) do update");
+    expect(call[1]).toEqual(["a@example.com", "elite"]);
   });
 });

@@ -6,29 +6,11 @@
    database is missing or down; nothing here throws into a scan.
    ============================================================ */
 import { hasDb, query } from "./db.js";
-
-// Plans live in `subscribers`. Databases provisioned before plans existed do
-// not have this table, so create it on first use instead of assuming the
-// migration was run. One attempt per warm instance; a failed attempt retries.
-let subscribersReady = null;
-function ensureSubscribers() {
-  if (!subscribersReady) {
-    subscribersReady = query(
-      `create table if not exists subscribers (
-         email text primary key,
-         plan text not null default 'free',
-         updated_at timestamptz not null default now()
-       )`,
-    ).catch((err) => {
-      subscribersReady = null;
-      throw err;
-    });
-  }
-  return subscribersReady;
-}
+import { ensureStoreSchema } from "./schema.js";
 
 export async function saveScan({ host, score, grade, totals, checks }) {
   if (!hasDb()) return null;
+  await ensureStoreSchema();
   const rows = await query(
     `insert into scans (host, score, grade, totals, checks)
      values ($1, $2, $3, $4::jsonb, $5::jsonb)
@@ -40,6 +22,7 @@ export async function saveScan({ host, score, grade, totals, checks }) {
 
 export async function saveLead({ email, host, scanId, ref }) {
   if (!hasDb()) return null;
+  await ensureStoreSchema();
   const rows = await query(
     `insert into leads (email, host, scan_id, ref)
      values ($1, $2, $3, $4)
@@ -51,6 +34,7 @@ export async function saveLead({ email, host, scanId, ref }) {
 
 export async function listLeads(limit = 100, offset = 0) {
   if (!hasDb()) return [];
+  await ensureStoreSchema();
   return query(
     `select l.id, l.email, l.host, l.ref, l.created_at, l.scan_id, s.score, s.grade
      from leads l left join scans s on s.id = l.scan_id
@@ -62,6 +46,7 @@ export async function listLeads(limit = 100, offset = 0) {
 
 export async function listScans(limit = 100, offset = 0) {
   if (!hasDb()) return [];
+  await ensureStoreSchema();
   return query(
     `select id, host, score, grade, totals, created_at
      from scans
@@ -73,6 +58,7 @@ export async function listScans(limit = 100, offset = 0) {
 
 export async function getScan(id) {
   if (!hasDb()) return null;
+  await ensureStoreSchema();
   const rows = await query(
     `select id, host, score, grade, totals, checks, created_at from scans where id = $1`,
     [id]
@@ -85,6 +71,7 @@ export async function getScan(id) {
  * within `windowMs`. One atomic upsert, so it is correct across instances.
  */
 export async function hitLimit(key, max, windowMs) {
+  await ensureStoreSchema();
   const rows = await query(
     `insert into rate_limits (key, window_start, count)
      values ($1, now(), 1)
@@ -105,7 +92,7 @@ export async function hitLimit(key, max, windowMs) {
 /** The plan attached to a subscriber email, or null when there is none. */
 export async function getPlan(email) {
   if (!hasDb()) return null;
-  await ensureSubscribers();
+  await ensureStoreSchema();
   const rows = await query(`select plan from subscribers where email = $1`, [email]);
   return rows[0] ? rows[0].plan : null;
 }
@@ -113,7 +100,7 @@ export async function getPlan(email) {
 /** Creates or changes a subscriber's plan. Used by scripts/set-plan.mjs. */
 export async function setPlan(email, plan) {
   if (!hasDb()) return null;
-  await ensureSubscribers();
+  await ensureStoreSchema();
   const rows = await query(
     `insert into subscribers (email, plan, updated_at)
      values ($1, $2, now())
@@ -126,7 +113,7 @@ export async function setPlan(email, plan) {
 
 export async function listSubscribers(limit = 100, offset = 0) {
   if (!hasDb()) return [];
-  await ensureSubscribers();
+  await ensureStoreSchema();
   return query(
     `select email, plan, updated_at from subscribers order by updated_at desc limit $1 offset $2`,
     [limit, offset]
@@ -136,6 +123,7 @@ export async function listSubscribers(limit = 100, offset = 0) {
 /** One anonymous Web Vitals sample. */
 export async function saveVital({ name, value, path, vp }) {
   if (!hasDb()) return null;
+  await ensureStoreSchema();
   return query(
     `insert into vitals (name, value, path, viewport)
      values ($1, $2, $3, $4)`,
@@ -146,6 +134,7 @@ export async function saveVital({ name, value, path, vp }) {
 /** Per-metric summary for the admin page (default: the last 7 days). */
 export async function vitalSummary(days = 7) {
   if (!hasDb()) return [];
+  await ensureStoreSchema();
   return query(
     `select name,
             count(*)::int as samples,
