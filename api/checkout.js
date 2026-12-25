@@ -79,11 +79,9 @@ async function createOrder(raw) {
   if (res.status >= 500) noteFailure("razorpay");
   if (!res.ok) {
     let code = "";
-    let reason = "";
     try {
       const body = await res.json();
       code = (body && body.error && (body.error.code || body.error.description || body.error.reason)) || "";
-      reason = (body && body.error && (body.error.description || body.error.reason)) || "";
     } catch {
       // ignore unreadable error bodies
     }
@@ -94,11 +92,11 @@ async function createOrder(raw) {
     return { error: "Could not create the payment order." };
   }
   const order = await res.json();
-  if (!order || !order.key_id || !order.id) {
+  if (!order || !order.id) {
     return { error: "The payment provider returned an unexpected response." };
   }
   return {
-    key_id: order.key_id,
+    key_id: process.env.VERCEL_RAZORPAY_KEY_ID,
     order_id: order.id,
     amount: typeof order.amount === "number" ? order.amount : payload.amount,
     currency: typeof order.currency === "string" ? order.currency : payload.currency,

@@ -55,7 +55,7 @@ describe("/api/checkout", () => {
       return {
         ok: true,
         status: 200,
-        json: async () => ({ id: "order_ABC123", key_id: "rzp_test_key", amount: 39900, currency: "INR" }),
+        json: async () => ({ id: "order_ABC123", amount: 39900, currency: "INR", status: "created" }),
       };
     }));
 
@@ -88,7 +88,7 @@ describe("/api/checkout", () => {
     let n = 0;
     vi.stubGlobal("fetch", vi.fn(async () => {
       n += 1;
-      return { ok: true, status: 200, json: async () => ({ id: `order_${n}`, key_id: "k", amount: 29900, currency: "INR" }) };
+      return { ok: true, status: 200, json: async () => ({ id: `order_${n}`, amount: 29900, currency: "INR" }) };
     }));
     const headers = { "idempotency-key": "checkout-key-12345" };
     const a = await post({ action: "create", plan: "essential" }, headers);
