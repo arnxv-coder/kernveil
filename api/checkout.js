@@ -85,9 +85,11 @@ async function createOrder(raw) {
   if (res.status >= 500) noteFailure("razorpay");
   if (!res.ok) {
     let code = "";
+    let reason = "";
     try {
       const body = await res.json();
       code = (body && body.error && (body.error.code || body.error.description || body.error.reason)) || "";
+      reason = (body && body.error && (body.error.description || body.error.reason)) || "";
     } catch {
       // ignore unreadable error bodies
     }
@@ -99,6 +101,7 @@ async function createOrder(raw) {
       error: "Could not create the payment order.",
       ...(code ? { providerCode: String(code).slice(0, 140) } : {}),
       providerStatus: res.status,
+      providerReason: String(reason).slice(0, 180),
     };
   }
   const order = await res.json();
