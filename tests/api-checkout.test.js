@@ -76,12 +76,12 @@ describe("/api/checkout", () => {
       "Basic " + Buffer.from("rzp_test_key:rzp_test_secret").toString("base64"),
     );
     const sent = JSON.parse(calls[0].init.body);
-    expect(sent).toMatchObject({
+    expect(sent).toEqual({
       amount: 39900,
       currency: "INR",
       description: "kernscan Premium (monthly)",
-      prefill: { name: "Asha", email: "asha@example.com" },
     });
+    expect(sent.prefill).toBeUndefined();
   });
 
   it("is idempotent: the same Idempotency-Key creates only one order", async () => {

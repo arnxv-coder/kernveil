@@ -46,11 +46,9 @@ async function createOrder(raw) {
     return { error: "Unknown plan." };
   }
   if (!PLANS[raw.plan].priceInr) return { error: "That plan does not need checkout." };
-  let email = raw.email;
   if (raw.email) {
     const check = validateEmail(raw.email);
     if (!check.ok) return { error: check.error };
-    email = check.email;
   }
   const auth = razorpayAuth();
   if (!auth) return { error: "Checkout is not configured yet." };
@@ -61,10 +59,6 @@ async function createOrder(raw) {
     currency: "INR",
     description: `kernscan ${PLANS[plan].name} (monthly)`,
   };
-  if (raw.name || raw.email) {
-    payload.prefill = { name: raw.name || null, email: email || null };
-  }
-
   let res;
   try {
     res = await withBreaker(
@@ -97,12 +91,7 @@ async function createOrder(raw) {
     if (res.status === 401 || res.status === 403) {
       return { error: "Payment provider rejected the credentials. The Razorpay keys need to be checked." };
     }
-    return {
-      error: "Could not create the payment order.",
-      ...(code ? { providerCode: String(code).slice(0, 140) } : {}),
-      providerStatus: res.status,
-      providerReason: String(reason).slice(0, 180),
-    };
+    return { error: "Could not create the payment order." };
   }
   const order = await res.json();
   if (!order || !order.key_id || !order.id) {
