@@ -6,7 +6,7 @@
    shared counter when it is available; the in-memory map keeps the
    limit working on a single instance without a database.
    ============================================================ */
-import { hasDb } from "./db.js";
+import { hasDb, query } from "./db.js";
 import { hitLimit } from "./store.js";
 import { WEEK_MS } from "./plans.js";
 
@@ -35,7 +35,22 @@ export function bumpWeeklyWindow(buckets, key, max, now = Date.now()) {
 
 const MEMORY = new Map();
 
-/** Counts one advanced scan for `key` against `max` per week. */
+export async function getDeepUsage(key) {
+  if (hasDb()) {
+    try {
+      const rows = await query(
+        `select count from rate_limits where key = $1 and window_start > now() - interval '7 days'`,
+        [key],
+      );
+      return rows[0] ? Number(rows[0].count) : 0;
+    } catch {
+      /* fall through to memory */
+    }
+  }
+  const bucket = MEMORY.get(key);
+  if (!bucket || Date.now() - bucket.start >= WEEK_MS) return 0;
+  return bucket.count;
+}
 export async function takeDeepQuota(key, max) {
   if (hasDb()) {
     try {

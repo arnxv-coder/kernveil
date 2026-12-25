@@ -7,12 +7,16 @@
 import fs from "node:fs";
 import { scan, codeScan, aiReview } from "../src/index.js";
 import { collectFindings } from "../src/aiReview.js";
+import { login, logout, whoami, consumeCodebaseQuota, readConfig, configPath } from "../src/auth.js";
 
 const HELP = `kernscan - curated website and codebase security checks
 
 Usage:
   kernscan <domain> [--premium|--deep] [--json] [--ci]
   kernscan scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
+  kernscan login [email] [password]
+  kernscan logout
+  kernscan whoami
 
 Codebase tiers:
   standard   secrets, environment files, credential configs, gitignore gaps
@@ -121,11 +125,44 @@ async function codebaseScan(dir, tier, { json, ci, ai }) {
   if (ci && (result.totals.high > 0 || !result.coverage.complete)) process.exitCode = 1;
 }
 
+async function prompt(question) {
+  const rl = (await import("node:readline/promises")).createInterface({ input: process.stdin, output: process.stdout });
+  try { return await rl.question(question); } finally { rl.close(); }
+}
+
 const [first, second, third] = positional;
+
+async function handleLogin(args) {
+  let email = args[0];
+  let password = args[1];
+  if (!email) email = (await prompt("Email: ")).trim();
+  if (!password) password = await prompt("Password: ");
+  const user = await login(email, password);
+  console.log(`Signed in as ${user.email}${user.name ? " (" + user.name + ")" : ""}.`);
+  console.log(`Config: ${configPath()}`);
+}
+
+async function handleLogout() {
+  await logout();
+  console.log("Signed out.");
+}
+
+async function handleWhoami() {
+  const result = await whoami();
+  console.log(`Signed in as ${result.me.user.email} (${result.me.user.name || "no name"})`);
+  console.log(`Plan: ${result.quota ? result.quota.user.plan : "unknown"}`);
+  if (result.quota) console.log(`Advanced scans: ${result.quota.used}/${result.quota.limit} this week`);
+}
 
 if (flags.has("--help") || !first) {
   console.log(HELP);
   process.exitCode = first ? 0 : 1;
+} else if (first === "login") {
+  await handleLogin(positional.slice(1));
+} else if (first === "logout") {
+  await handleLogout();
+} else if (first === "whoami") {
+  await handleWhoami();
 } else if (first === "scan") {
   if (!second) {
     console.log(HELP);

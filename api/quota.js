@@ -1,7 +1,7 @@
 import { hasDb } from "./_lib/db.js";
 import { sessionUser } from "./_lib/session.js";
 import { getPlan } from "./_lib/store.js";
-import { takeDeepQuota } from "./_lib/deepQuota.js";
+import { takeDeepQuota, getDeepUsage } from "./_lib/deepQuota.js";
 import { deepLimitFor } from "./_lib/plans.js";
 import { rejectCrossOrigin } from "./_lib/originGuard.js";
 import { instrument } from "./_lib/log.js";
@@ -25,12 +25,14 @@ async function handler(req, res) {
 
   const planId = (await getPlan(user.email)) || "free";
   const limit = deepLimitFor(planId);
+  const currentUsed = await getDeepUsage(`codebase:${user.email}`);
 
   if (action === "status") {
     return res.status(200).json({
       ok: true,
       user: { email: user.email, name: user.name || null, plan: planId },
       limit,
+      used: currentUsed,
     });
   }
 

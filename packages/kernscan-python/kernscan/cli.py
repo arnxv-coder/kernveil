@@ -115,6 +115,36 @@ def main(argv: list[str] | None = None) -> int:
     if not args or args[0] in ("-h", "--help", "help"):
         print(USAGE)
         return 0
+    if args[0] == "login":
+        from .auth import login as _login
+        from getpass import getpass
+        email = args[1] if len(args) > 1 else input("Email: ").strip()
+        password = args[2] if len(args) > 2 else getpass("Password: ")
+        try:
+            user = _login(email, password)
+        except Exception as err:
+            print(str(err), file=sys.stderr)
+            return 1
+        print(f"Signed in as {user.get('email')}{(' (' + user.get('name') + ')') if user.get('name') else ''}.")
+        return 0
+    if args[0] == "logout":
+        from .auth import logout as _logout
+        _logout()
+        print("Signed out.")
+        return 0
+    if args[0] == "whoami":
+        from .auth import whoami as _whoami
+        try:
+            cfg, me, quota = _whoami()
+        except Exception as err:
+            print(str(err), file=sys.stderr)
+            return 1
+        user = me.get("user") or {}
+        print(f"Signed in as {user.get('email')} ({user.get('name') or 'no name'})")
+        if quota:
+            print(f"Plan: {quota.get('user', {}).get('plan')}")
+            print(f"Advanced scans: {quota.get('used')}/{quota.get('limit')} this week")
+        return 0
     if args[0] == "scan":
         if len(args) < 2:
             print(USAGE)
