@@ -7,6 +7,26 @@
    ============================================================ */
 import { hasDb, query } from "./db.js";
 
+// Plans live in `subscribers`. Databases provisioned before plans existed do
+// not have this table, so create it on first use instead of assuming the
+// migration was run. One attempt per warm instance; a failed attempt retries.
+let subscribersReady = null;
+function ensureSubscribers() {
+  if (!subscribersReady) {
+    subscribersReady = query(
+      `create table if not exists subscribers (
+         email text primary key,
+         plan text not null default 'free',
+         updated_at timestamptz not null default now()
+       )`,
+    ).catch((err) => {
+      subscribersReady = null;
+      throw err;
+    });
+  }
+  return subscribersReady;
+}
+
 export async function saveScan({ host, score, grade, totals, checks }) {
   if (!hasDb()) return null;
   const rows = await query(
@@ -85,6 +105,7 @@ export async function hitLimit(key, max, windowMs) {
 /** The plan attached to a subscriber email, or null when there is none. */
 export async function getPlan(email) {
   if (!hasDb()) return null;
+  await ensureSubscribers();
   const rows = await query(`select plan from subscribers where email = $1`, [email]);
   return rows[0] ? rows[0].plan : null;
 }
@@ -92,6 +113,7 @@ export async function getPlan(email) {
 /** Creates or changes a subscriber's plan. Used by scripts/set-plan.mjs. */
 export async function setPlan(email, plan) {
   if (!hasDb()) return null;
+  await ensureSubscribers();
   const rows = await query(
     `insert into subscribers (email, plan, updated_at)
      values ($1, $2, now())
@@ -104,6 +126,7 @@ export async function setPlan(email, plan) {
 
 export async function listSubscribers(limit = 100, offset = 0) {
   if (!hasDb()) return [];
+  await ensureSubscribers();
   return query(
     `select email, plan, updated_at from subscribers order by updated_at desc limit $1 offset $2`,
     [limit, offset]
