@@ -1,0 +1,752 @@
+/* ==========================================================================
+   kernscan docs theme
+   Same fonts, palette and sharp geometry as kernscan.in, adapted for reading.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/sora-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-sans-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+}
+
+:root {
+  --ks-green: #109669;
+  --ks-green-deep: #0b7451;
+  --ks-green-ink: #0c7a58;
+  --ks-bright: #63d2a9;
+  --ks-dark: #0a0a0b;
+  --ks-surface: #141418;
+  --ks-surface-2: #1c1c22;
+  --ks-line: rgba(20, 22, 26, 0.12);
+  --ks-line-strong: rgba(20, 22, 26, 0.2);
+  --ks-radius: 4px;
+
+  --vp-font-family-base: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --vp-font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, "Liberation Mono", monospace;
+
+  --vp-c-brand-1: var(--ks-green-ink);
+  --vp-c-brand-2: #0f835e;
+  --vp-c-brand-3: var(--ks-green);
+  --vp-c-brand-soft: rgba(16, 150, 105, 0.1);
+
+  --vp-button-brand-border: var(--ks-green-ink);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: var(--ks-green-ink);
+  --vp-button-brand-hover-border: #0a6a4d;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #0a6a4d;
+  --vp-button-brand-active-border: #08543c;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #08543c;
+
+  --vp-button-alt-border: var(--ks-line-strong);
+  --vp-button-alt-text: #14161a;
+  --vp-button-alt-bg: #ffffff;
+  --vp-button-alt-hover-border: #14161a;
+  --vp-button-alt-hover-text: #14161a;
+  --vp-button-alt-hover-bg: #f0efe9;
+  --vp-button-alt-active-border: #14161a;
+  --vp-button-alt-active-text: #14161a;
+  --vp-button-alt-active-bg: #ecebe5;
+
+  --vp-home-hero-name-color: var(--ks-green-ink);
+
+  --vp-c-bg: #f6f5f1;
+  --vp-c-bg-alt: #efeee8;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-bg-soft: #ecebe5;
+  --vp-c-text-1: #14161a;
+  --vp-c-text-2: #3a3f48;
+  --vp-c-text-3: #5c626d;
+  --vp-c-divider: rgba(20, 22, 26, 0.12);
+  --vp-c-border: rgba(20, 22, 26, 0.16);
+  --vp-c-gutter: #f6f5f1;
+
+  --vp-code-block-bg: #0d0d10;
+  --vp-code-block-color: #e6e8e3;
+  --vp-code-bg: rgba(16, 150, 105, 0.08);
+  --vp-code-color: #08543c;
+  --vp-code-line-highlight-color: rgba(99, 210, 169, 0.12);
+
+  --vp-custom-block-tip-border: var(--ks-green);
+  --vp-custom-block-tip-text: #14161a;
+  --vp-custom-block-tip-bg: rgba(16, 150, 105, 0.07);
+  --vp-custom-block-warning-border: #b7791f;
+  --vp-custom-block-warning-bg: rgba(183, 121, 31, 0.08);
+  --vp-custom-block-danger-border: #c0392b;
+  --vp-custom-block-danger-bg: rgba(192, 57, 43, 0.07);
+
+  --vp-layout-max-width: 1440px;
+}
+
+.dark {
+  --vp-c-brand-1: var(--ks-bright);
+  --vp-c-brand-2: #8ce8c6;
+  --vp-c-brand-3: #3fbfa0;
+  --vp-c-brand-soft: rgba(99, 210, 169, 0.12);
+
+  --vp-button-brand-border: var(--ks-bright);
+  --vp-button-brand-text: #06130d;
+  --vp-button-brand-bg: var(--ks-bright);
+  --vp-button-brand-hover-border: #8ce8c6;
+  --vp-button-brand-hover-text: #06130d;
+  --vp-button-brand-hover-bg: #8ce8c6;
+  --vp-button-brand-active-border: #3fbfa0;
+  --vp-button-brand-active-text: #06130d;
+  --vp-button-brand-active-bg: #3fbfa0;
+
+  --vp-button-alt-border: rgba(255, 255, 255, 0.18);
+  --vp-button-alt-text: #f1f2ef;
+  --vp-button-alt-bg: #141418;
+  --vp-button-alt-hover-border: rgba(255, 255, 255, 0.36);
+  --vp-button-alt-hover-text: #ffffff;
+  --vp-button-alt-hover-bg: #1c1c22;
+  --vp-button-alt-active-border: rgba(255, 255, 255, 0.36);
+  --vp-button-alt-active-text: #ffffff;
+  --vp-button-alt-active-bg: #1c1c22;
+
+  --vp-home-hero-name-color: var(--ks-bright);
+
+  --vp-c-bg: #0a0a0b;
+  --vp-c-bg-alt: #101013;
+  --vp-c-bg-elv: #141418;
+  --vp-c-bg-soft: #141418;
+  --vp-c-text-1: #f1f2ef;
+  --vp-c-text-2: #c9ccd4;
+  --vp-c-text-3: #9aa0aa;
+  --vp-c-divider: rgba(255, 255, 255, 0.09);
+  --vp-c-border: rgba(255, 255, 255, 0.16);
+  --vp-c-gutter: #0a0a0b;
+
+  --vp-code-block-bg: #0d0d10;
+  --vp-code-block-color: #e6e8e3;
+  --vp-code-bg: rgba(99, 210, 169, 0.1);
+  --vp-code-color: #8ce8c6;
+
+  --vp-custom-block-tip-border: var(--ks-bright);
+  --vp-custom-block-tip-text: #f1f2ef;
+  --vp-custom-block-tip-bg: rgba(99, 210, 169, 0.08);
+  --vp-custom-block-warning-border: #e0a445;
+  --vp-custom-block-warning-bg: rgba(224, 164, 69, 0.09);
+  --vp-custom-block-danger-border: #f07a6c;
+  --vp-custom-block-danger-bg: rgba(240, 122, 108, 0.09);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(99, 210, 169, 0.32);
+}
+
+/* ---------- Navigation & sidebar ---------- */
+
+.VPNavBarTitle .title {
+  font-family: "Sora", var(--vp-font-family-base);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--vp-c-text-1);
+}
+
+.VPNavBarTitle .logo {
+  width: 26px;
+  height: 26px;
+}
+
+.VPNavBarMenuLink,
+.VPNavBarMenuGroup .button {
+  font-size: 14px;
+}
+
+.DocSearch-Button,
+.VPNavBarSearch .DocSearch-Button {
+  border-radius: var(--ks-radius);
+}
+
+.VPSidebarItem .text {
+  font-size: 14px;
+}
+
+.VPSidebarItem.is-active > .item .link > .text {
+  font-family: "Sora", var(--vp-font-family-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.VPSidebarItem .item .link .text {
+  padding-block: 2px;
+}
+
+/* Sidebar section headings: small mono caps like the site eyebrow. */
+.VPSidebarItem.level-0 > .item > .text {
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-3);
+}
+
+/* ---------- Home ---------- */
+
+.VPHome .VPHero {
+  padding-top: 112px;
+  padding-bottom: 72px;
+}
+
+.VPHero .name,
+.VPHero .text {
+  font-family: "Sora", var(--vp-font-family-base);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.VPHero .name {
+  font-weight: 700;
+}
+
+.VPHero .text {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.VPHero .tagline {
+  max-width: 580px;
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.VPHero .image-bg {
+  display: none;
+}
+
+.VPHero .image-src {
+  max-width: 240px;
+  filter: drop-shadow(0 24px 64px rgba(22, 199, 132, 0.22));
+}
+
+.VPHero .actions {
+  padding-top: 8px;
+}
+
+.VPButton {
+  border-radius: var(--ks-radius);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  font-size: 14px;
+}
+
+.VPHome .VPFeature {
+  position: relative;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--vp-c-bg-elv);
+  padding-top: 40px !important;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.dark .VPHome .VPFeature {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--ks-surface);
+}
+
+.VPHome .VPFeature:hover {
+  border-color: var(--vp-c-brand-2);
+  transform: translateY(-2px);
+}
+
+.VPHome .VPFeatures .items {
+  counter-reset: feature;
+}
+
+.VPHome .VPFeature::before {
+  content: "0" counter(feature);
+  counter-increment: feature;
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--vp-c-brand-1);
+}
+
+.VPHome .VPFeature .title {
+  font-family: "Sora", var(--vp-font-family-base);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.VPHome .VPFeature .details {
+  color: var(--vp-c-text-2);
+  line-height: 1.65;
+}
+
+/* Quickstart terminal styled like the marketing hero's terminal block. */
+.ks-quick {
+  max-width: 1152px;
+  margin: 8px auto 72px;
+  padding: 0 24px;
+}
+
+.ks-quick .container {
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+.ks-quick-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 0;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--vp-c-bg-elv);
+  overflow: hidden;
+}
+
+.dark .ks-quick-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--ks-surface);
+}
+
+.ks-quick-copy {
+  padding: 36px 36px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ks-quick-eyebrow {
+  margin: 0;
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vp-c-brand-1);
+}
+
+.ks-quick-title {
+  margin: 0;
+  font-family: "Sora", var(--vp-font-family-base);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--vp-c-text-1);
+}
+
+.ks-quick-copy > p:not(.ks-quick-eyebrow):not(.ks-quick-note) {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+  max-width: 46ch;
+}
+
+.ks-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 6px;
+}
+
+.ks-quick-links a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-block: 6px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.ks-quick-links a:hover {
+  color: var(--vp-c-text-1);
+  border-bottom-color: var(--vp-c-brand-1);
+}
+
+.ks-quick-links a:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.ks-quick-term {
+  background: #0d0d10;
+  color: #e6e8e3;
+  padding: 30px 28px 30px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ks-term-block {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.ks-term-num {
+  flex: none;
+  width: 42px;
+  text-align: right;
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  font-size: 12px;
+  line-height: 1.75rem;
+  color: rgba(255, 255, 255, 0.58);
+  user-select: none;
+}
+
+.ks-term-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.ks-term-label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: "IBM Plex Sans", var(--vp-font-family-base);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.ks-term-cmd {
+  display: block;
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  line-height: 1.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Higher specificity than VitePress's `.vp-doc :not(pre) > code`, which
+   otherwise paints the command green on the dark terminal panel. */
+.vp-doc code.ks-term-cmd.ks-term-cmd {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #e6e8e3;
+  font-size: 13.5px;
+}
+
+.ks-term-cmd .p {
+  color: #63d2a9;
+  user-select: none;
+}
+
+/* ---------- Docs pages ---------- */
+
+.vp-doc {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4 {
+  font-family: "Sora", var(--vp-font-family-base);
+  letter-spacing: -0.025em;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc h1 {
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.vp-doc h2 {
+  margin-top: 52px;
+  padding-top: 28px;
+  border-top-color: var(--vp-c-divider);
+  font-weight: 600;
+}
+
+.vp-doc h3 {
+  font-weight: 600;
+}
+
+.vp-doc h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.vp-doc p,
+.vp-doc li {
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc strong {
+  color: var(--vp-c-text-1);
+  font-weight: 600;
+}
+
+.vp-doc a {
+  color: var(--vp-c-brand-1);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.vp-doc a:hover {
+  color: var(--vp-c-brand-2);
+}
+
+/* Keep inline hit areas comfortable without shifting text lines. */
+.vp-doc p a,
+.vp-doc li a,
+.vp-doc td a {
+  padding-block: 2px;
+}
+
+.vp-doc :not(pre) > code {
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  font-size: 0.86em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--vp-code-color);
+  background: var(--vp-code-bg);
+}
+
+.vp-doc div[class*="language-"] {
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--vp-code-block-bg);
+}
+
+.dark .vp-doc div[class*="language-"] {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.vp-doc div[class*="language-"] pre,
+.vp-doc div[class*="language-"] code {
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+}
+
+/* Code blocks keep the dark terminal panel in both themes, so their
+   chrome (language label, copy button) must stay light on dark too. */
+.vp-doc div[class*="language-"] > span.lang {
+  color: #a8adb7;
+}
+
+.vp-doc [class*="language-"] > button.copy {
+  border-radius: 3px;
+  color: #c9ccd4;
+}
+
+/* Shiki's github-dark comment tone (#6a737d) is 4.03:1 on the terminal
+   background; lift comments to a readable muted grey. */
+.vp-doc [class*="language-"] span[style*="#6A737D" i] {
+  color: #8b949e !important;
+}
+
+.vp-doc [class*="language-"] > button.copy:hover {
+  color: #ffffff;
+}
+
+.vp-doc [class*="language-"] > span.lang {
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+/* Tables scroll horizontally on narrow screens rather than breaking layout. */
+.vp-doc table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.vp-doc th {
+  font-family: "Sora", var(--vp-font-family-base);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: 1px solid var(--vp-c-divider);
+  padding: 10px 14px;
+  vertical-align: top;
+}
+
+.vp-doc tr:nth-child(2n) {
+  background: transparent;
+}
+
+.vp-doc td code,
+.vp-doc th code {
+  white-space: nowrap;
+}
+
+.vp-doc blockquote {
+  border-left: 3px solid var(--vp-c-brand-3);
+  color: var(--vp-c-text-2);
+  padding-left: 16px;
+}
+
+.vp-doc .custom-block {
+  border-radius: var(--ks-radius);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.vp-doc .custom-block .custom-block-title {
+  font-family: "Sora", var(--vp-font-family-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.vp-doc .custom-block code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.vp-doc hr {
+  border-top-color: var(--vp-c-divider);
+}
+
+.vp-doc .header-anchor {
+  color: var(--vp-c-brand-1);
+}
+
+/* Small metadata strip used at the top of some pages. */
+.ks-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 28px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  font-family: "JetBrains Mono", var(--vp-font-family-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--vp-c-text-3);
+}
+
+/* ---------- Footer ---------- */
+
+.VPFooter {
+  border-top-color: var(--vp-c-divider) !important;
+}
+
+.VPFooter .message,
+.VPFooter .copyright {
+  font-size: 13px;
+  color: var(--vp-c-text-3);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+  .VPHome .VPHero {
+    padding-top: 72px;
+    padding-bottom: 40px;
+  }
+
+  .VPHero .image-src {
+    max-width: 180px;
+  }
+
+  .ks-quick-card {
+    grid-template-columns: 1fr;
+  }
+
+  .ks-quick-term {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 26px 20px 26px 4px;
+  }
+
+  .ks-quick {
+    margin-bottom: 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .VPHome .VPHero {
+    padding-top: 56px;
+    padding-bottom: 24px;
+  }
+
+  .VPHero .tagline {
+    font-size: 16px;
+  }
+
+  .ks-quick {
+    padding: 0 16px;
+    margin-bottom: 40px;
+  }
+
+  .ks-quick-copy {
+    padding: 26px 20px 22px;
+  }
+
+  .ks-quick-term {
+    padding: 22px 16px 22px 0;
+    gap: 14px;
+  }
+
+  .ks-term-num {
+    width: 34px;
+    font-size: 12px;
+  }
+
+  .ks-term-cmd,
+  .vp-doc code.ks-term-cmd.ks-term-cmd {
+    font-size: 12.5px;
+    line-height: 1.65rem;
+  }
+
+  .vp-doc h2 {
+    margin-top: 40px;
+    padding-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .VPHome .VPFeature,
+  .ks-quick-links a {
+    transition: none;
+  }
+
+  .VPHome .VPFeature:hover {
+    transform: none;
+  }
+}

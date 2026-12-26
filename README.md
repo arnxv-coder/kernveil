@@ -20,7 +20,30 @@ npm run build      # production build into dist/
 npm run preview    # serve the production build locally
 npm test           # unit + handler tests (Vitest)
 npm run lint       # ESLint
+node scripts/load-test.mjs --url https://kernscan.in/api/health --concurrency 5 --duration 5
 ```
+
+## Documentation site (`docs/`)
+
+User-facing documentation lives in `docs/` as a self-contained VitePress site, published at [docs.kernscan.in](https://docs.kernscan.in):
+
+```powershell
+cd docs
+npm install
+npm run dev      # local docs server
+npm run build    # static output in docs/.vitepress/dist
+npm run preview  # preview the production build
+```
+
+Deploy it as its own Vercel project with no changes to the main app project:
+
+1. In Vercel, **Add New → Project** and import this repository again.
+2. Set **Root Directory** to `docs`. VitePress is detected; the build command is `npm run build` and the output directory is `.vitepress/dist`.
+3. Deploy, then open **Project → Settings → Domains** and add `docs.kernscan.in`.
+4. In Cloudflare DNS for `kernscan.in`, add a `CNAME` record `docs` → `cname.vercel-dns.com` with proxy **off** (DNS only). Remove conflicting A/AAAA records for `docs`.
+5. After the certificate is issued, check `https://docs.kernscan.in/` and `https://docs.kernscan.in/api/`.
+
+`docs/vercel.json` adds clean URLs, immutable caching for `/fonts` and hashed assets, and security headers. The docs have no server-side functions and do not touch the main site's API or database.
 
 ## Routes
 
@@ -254,7 +277,12 @@ downloads and when:
   scanner sends the report email and writes the database rows concurrently.
 - **Request discipline**: double submits are ignored, a reset ignores late responses,
   a stale admin response cannot overwrite a newer tab, and every outbound call has a
-  timeout (scanner 6s, mail 8s).
+  timeout (scanner 6s, mail 8s). The dashboard and sign-in client coalesce identical
+  in-flight requests so a double click never doubles server work, and transient
+  database read errors are retried with exponential backoff (3 attempts).
+- **Load checks**: `scripts/load-test.mjs` runs a bounded concurrent burst against any
+  URL and prints req/s plus p50/p95/p99 latency, for comparing deploys without extra
+  tooling.
 - **Admin lists page** with `limit`/`offset` instead of loading everything.
 - **Compression, CDN and load balancing** are handled by Vercel's edge for static
   files and functions; hashed `/assets` and `/fonts` are cached as immutable.
