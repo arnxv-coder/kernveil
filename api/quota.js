@@ -31,7 +31,7 @@ export default instrument("quota", async function handler(req, res) {
       ok: true,
       user: { email: user.email, name: user.name || null, plan: planId },
       limit,
-      used: currentUsed,
+      used: Math.min(currentUsed, limit),
     });
   }
 
@@ -58,7 +58,7 @@ export default instrument("quota", async function handler(req, res) {
       code: "DEEP_QUOTA",
       plan: planId,
       limit,
-      used: used.count,
+      used: Math.min(used.count, limit),
       retryMins: used.retryMins,
     });
   }
@@ -67,7 +67,7 @@ export default instrument("quota", async function handler(req, res) {
     ok: true,
     plan: planId,
     limit,
-    used: used.count,
+    used: Math.min(used.count, limit),
     retryMins: 0,
   });
 });

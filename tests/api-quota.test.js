@@ -70,6 +70,12 @@ describe("GET /api/quota?action=status", () => {
     expect(res.body.user.plan).toBe("premium");
   });
 
+  it("never reports usage above the weekly limit after rejected attempts", async () => {
+    getDeepUsage.mockResolvedValue(9);
+    const res = await call("GET", "?action=status");
+    expect(res.body).toMatchObject({ limit: 2, used: 2 });
+  });
+
   it("rejects unknown actions", async () => {
     const res = await call("GET", "?action=reset");
     expect(res.statusCode).toBe(400);
@@ -94,7 +100,7 @@ describe("POST /api/quota?action=consume", () => {
       code: "DEEP_QUOTA",
       plan: "free",
       limit: 2,
-      used: 3,
+      used: 2,
       retryMins: 421,
     });
     expect(res.body.error).toMatch(/421 minutes/);
