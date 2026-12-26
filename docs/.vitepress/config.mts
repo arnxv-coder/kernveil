@@ -1,4 +1,34 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitepress";
+import { buildMarkdownExports } from "../scripts/export-md.mjs";
+
+const DOCS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// Dev-server middleware so "Copy page" and /llms.txt work while running
+// `npm run dev`. The production build ships real files via export-md.mjs.
+function markdownExportPlugin() {
+  let cache = null;
+  return {
+    name: "kernscan-markdown-export",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = decodeURIComponent((req.url || "").split("?")[0]);
+        if (!url.endsWith(".md") && url !== "/llms.txt" && url !== "/llms-full.txt") {
+          return next();
+        }
+        if (!cache) cache = buildMarkdownExports(DOCS_ROOT);
+        const rel = url.replace(/^\/+/, "");
+        const content = cache.get(rel);
+        if (!content) return next();
+        res.statusCode = 200;
+        res.setHeader("content-type", url.endsWith(".txt") ? "text/plain; charset=utf-8" : "text/markdown; charset=utf-8");
+        res.end(content);
+      });
+    },
+  };
+}
 
 const REFERENCE_SIDEBAR = [
   {
@@ -17,17 +47,32 @@ const GUIDE_SIDEBAR = [
   {
     text: "Introduction",
     items: [
+      { text: "All guides", link: "/guide/" },
       { text: "What is kernscan?", link: "/guide/what-is-kernscan" },
+      { text: "Quickstart", link: "/guide/quickstart" },
       { text: "How a scan works", link: "/guide/how-it-works" },
-      { text: "Accounts & sign-in", link: "/guide/accounts" },
     ],
   },
   {
-    text: "Scanning",
+    text: "Website scans",
     items: [
       { text: "Website scans", link: "/guide/website-scans" },
+      { text: "Reading a scan", link: "/guide/reading-a-scan" },
+    ],
+  },
+  {
+    text: "Codebase scans",
+    items: [
       { text: "Codebase scans", link: "/guide/codebase-scans" },
-      { text: "Scores & grades", link: "/checks#scores-grades" },
+      { text: "AI triage", link: "/guide/ai-triage" },
+      { text: "CI & automation", link: "/guide/ci-and-automation" },
+    ],
+  },
+  {
+    text: "Account",
+    items: [
+      { text: "Accounts & sign-in", link: "/guide/accounts" },
+      { text: "Troubleshooting", link: "/guide/troubleshooting" },
     ],
   },
   {
@@ -51,13 +96,14 @@ const CLI_SIDEBAR = [
     ],
   },
   {
-    text: "Reference",
+    text: "Guides",
     items: [
-      { text: "Plans & limits", link: "/plans" },
-      { text: "Checks reference", link: "/checks" },
-      { text: "Codebase scans", link: "/guide/codebase-scans" },
+      { text: "Quickstart", link: "/guide/quickstart" },
+      { text: "AI triage", link: "/guide/ai-triage" },
+      { text: "CI & automation", link: "/guide/ci-and-automation" },
     ],
   },
+  ...REFERENCE_SIDEBAR,
 ];
 
 const API_SIDEBAR = [
@@ -78,8 +124,8 @@ const API_SIDEBAR = [
   {
     text: "Reference",
     items: [
-      { text: "Plans & limits", link: "/plans" },
       { text: "Checks reference", link: "/checks" },
+      { text: "Plans & limits", link: "/plans" },
       { text: "Security & privacy", link: "/security" },
     ],
   },
@@ -93,8 +139,10 @@ export default defineConfig({
   cleanUrls: true,
   appearance: "dark",
   markdown: {
-    // One dark terminal palette for code blocks in both themes.
     theme: "github-dark",
+  },
+  vite: {
+    plugins: [markdownExportPlugin()],
   },
   sitemap: {
     hostname: "https://docs.kernscan.in",
@@ -116,23 +164,32 @@ export default defineConfig({
       },
     ],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
+    ["link", { rel: "alternate", type: "text/markdown", href: "/llms.txt", title: "llms.txt" }],
   ],
   themeConfig: {
     logo: "/brand/kernscan-mark.svg",
     siteTitle: "kernscan docs",
     nav: [
-      { text: "Guide", link: "/guide/what-is-kernscan", activeMatch: "/guide/" },
+      { text: "Guide", link: "/guide/", activeMatch: "/guide/" },
       { text: "CLI", link: "/cli/", activeMatch: "/cli/" },
       { text: "API", link: "/api/", activeMatch: "/api/" },
-      { text: "Plans", link: "/plans" },
       {
-        text: "More",
+        text: "Reference",
+        activeMatch: "/(checks|plans|security|faq|changelog)",
         items: [
           { text: "Checks reference", link: "/checks" },
+          { text: "Plans & limits", link: "/plans" },
           { text: "Security & privacy", link: "/security" },
           { text: "Changelog", link: "/changelog" },
           { text: "FAQ", link: "/faq" },
-          { text: "Open kernscan.in ↗", link: "https://kernscan.in" },
+        ],
+      },
+      {
+        text: "AI-ready",
+        items: [
+          { text: "llms.txt", link: "/llms.txt" },
+          { text: "llms-full.txt", link: "/llms-full.txt" },
+          { text: "Quickstart", link: "/guide/quickstart" },
         ],
       },
     ],

@@ -9,8 +9,9 @@
   },
   "scripts": {
     "dev": "vitepress dev",
-    "build": "vitepress build",
-    "preview": "vitepress preview --port 4180"
+    "build": "vitepress build && node scripts/export-md.mjs",
+    "preview": "vitepress preview --port 4180",
+    "export:md": "node scripts/export-md.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"

@@ -1,17 +1,20 @@
 # kernscan
 
-> kernscan is a free website security scanner for founders and small teams. Enter a domain and get a plain-English report: HTTPS and TLS, the certificate, security headers, SPF/DKIM/DMARC, DNSSEC/CAA, security.txt and exposed files - with the evidence for every check and what to fix first. No account is needed to scan.
+> kernscan is a free, no-signup website security scanner for founders and small teams. Standard scans are free and unlimited in the product; deep scans add targeted checks for a weekly limit. There is also an HTTP API and Node/Python CLIs.
 
 Key facts:
-- Standard scans are free and unlimited in the product; there is no signup wall.
-- Deep scans (extra checks: HTTP methods, redirect chain, common subdomains, more exposed-file paths) are limited per week: 2 free, 7 on Essential (Rs 299/month), 25 on Premium (Rs 399/month), 50 on Elite (Rs 499/month).
-- The product is in pre-alpha; pricing is displayed but there is no checkout yet - paid plans are arranged by email.
-- The scanner only reads public information from the target domain (DNS records, HTTP headers, TLS certificate, well-known files). It never attacks, fuzzes or logs into anything.
+- Standard checks: HTTPS enforcement, TLS certificate (CT logs), security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy), SPF, DKIM, DMARC, DNSSEC, CAA, security.txt, exposed files, and HTTP methods, redirect chain, common subdomains and extra exposed paths for deep scans.
+- Deep scans (extra checks: HTTP methods, redirect chain, common subdomains, more exposed paths) are limited per week: 2 free, 7 on Essential (Rs 299/month), 25 on Premium (Rs 399/month), 50 on Elite (Rs 499/month). Website scans and CLI codebase scans count against the same weekly allowance for paid plans.
+- Full reports require email verification (a one-time code). The same account can sign in with a password or an email code; codebase CLI scans need sign-in.
+- Paid plans can be checked out through Razorpay. Cancelled subscriptions downgrade to the free plan.
+- The scanner only reads public information from the target domain (DNS, HTTP, TLS certificate, well-known files). It does not attack, fuzz, or log into anything, and it refuses targets that resolve to private or reserved addresses.
 
 ## Pages
 - https://kernscan.in/ - what kernscan does, how it works, example finding, pricing
 - https://kernscan.in/scan - run a free scan on a domain
 - https://kernscan.in/pricing - plans and deep-scan limits
+- https://docs.kernscan.in/ - full documentation (guides, CLI, API)
+- https://kernscan.in/checkout - start a paid plan checkout
 - https://kernscan.in/about - who it is for
 - https://kernscan.in/contact - reach the team
 - https://kernscan.in/privacy - privacy policy
@@ -25,13 +28,13 @@ Q: Is kernscan free?
 A: Yes for standard scans. Deep scans are limited (2/week free, more on paid plans).
 
 Q: Do I need an account?
-A: No for website (domain) scans. Codebase scans require login.
+A: No for website (domain) scans. Codebase scans require login, and full website reports require email verification.
 
 Q: What checks does a scan include?
-A: HTTPS/TLS, certificate, security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy), email authentication (SPF/DKIM/DMARC), DNSSEC/CAA, security.txt, and exposed files.
+A: HTTPS/TLS, TLS certificate, security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy), email authentication (SPF/DKIM/DMARC), DNSSEC/CAA, security.txt, and exposed files. Deep adds HTTP methods, redirect chain, common subdomains and extra exposed paths.
 
 Q: What is a deep scan?
-A: Extra checks: HTTP methods, redirect chain, common subdomains, and more exposed-file paths.
+A: Extra checks: HTTP methods, redirect chain, common subdomains, and more exposed paths.
 
 ## Contact
 - Email: playnav.yt@gmail.com
