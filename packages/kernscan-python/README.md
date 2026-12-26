@@ -29,7 +29,33 @@ pip install kernscan
 ```
 kernscan <domain> [--premium|--deep] [--json] [--ci]
 kernscan scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
+kernscan login [email] [password]
+kernscan logout
+kernscan whoami
 ```
+
+`--json` prints the raw report; `--ci` exits 1 when a check fails.
+
+## Account and weekly quota
+
+Website scans need no account. Codebase scans need a free kernscan account and
+use one advanced scan from your plan's weekly allowance (free 2, Essential 7,
+Premium 25, Elite 50; resets every 7 days):
+
+```sh
+kernscan login you@example.com        # prompts for password if omitted
+kernscan whoami                       # plan and used/limit this week
+kernscan scan ./my-app premium
+kernscan logout
+```
+
+`login` stores a session token in `~/.kernscan.json` (mode 0600). The server
+checks and increments the allowance before the local scan starts, so limits
+cannot be bypassed by editing the client. Set `KERNSCAN_API_URL` to target
+another API host (defaults to `https://kernscan.in`). If the allowance is used
+up the CLI exits 1 without scanning; upgrade on the website or wait for reset.
+
+You can also run it as a module: `python -m kernscan whoami`.
 
 ## Library
 

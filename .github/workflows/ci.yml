@@ -26,3 +26,16 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Node package tests
+        run: node --test
+        working-directory: packages/kernscan
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python package tests
+        run: |
+          python -m pip install -e packages/kernscan-python pytest
+          python -m pytest packages/kernscan-python -q

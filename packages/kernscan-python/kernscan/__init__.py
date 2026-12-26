@@ -10,7 +10,7 @@ from .ai import ai_configured, ai_review
 from .code_scan import CODE_TIERS, code_scan
 from .web_scan import CHECKS, is_blocked_address, normalize_host, scan, to_preview
 
-__version__ = "0.2.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "CHECKS",

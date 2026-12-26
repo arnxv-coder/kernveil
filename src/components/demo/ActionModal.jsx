@@ -25,10 +25,59 @@ export default function ActionModal({ open, action, finding, mode, onConfirm, on
     return () => window.cancelAnimationFrame(raf);
   }, [open]);
 
+  // Remember what opened the dialog, move focus inside it, and hand focus
+  // back on close so keyboard users never lose their place.
+  useEffect(() => {
+    if (!open) return undefined;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const raf = window.requestAnimationFrame(() => {
+      const root = rootRef.current;
+      if (!root) return;
+      const target =
+        root.querySelector("#actionModalCancel") ||
+        root.querySelector('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      (target || root).focus({ preventScroll: true });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      if (previouslyFocused && previouslyFocused.isConnected) {
+        previouslyFocused.focus({ preventScroll: true });
+      }
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !rootRef.current) return;
+      const root = rootRef.current;
+      const focusable = Array.from(
+        root.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        e.preventDefault();
+        root.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !root.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !root.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -56,6 +105,7 @@ export default function ActionModal({ open, action, finding, mode, onConfirm, on
         aria-modal="true"
         aria-labelledby="actionModalTitle"
         ref={rootRef}
+        tabIndex={-1}
       >
         <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">

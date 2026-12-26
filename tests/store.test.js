@@ -72,6 +72,27 @@ describe("listScans", () => {
     expect(sql).toContain("limit $1 offset $2");
     expect(params).toEqual([50, 100]);
   });
+
+  it("retries transient read failures with backoff", async () => {
+    query.mockRejectedValueOnce(new Error("fetch failed: ECONNRESET")).mockResolvedValueOnce([{ host: "example.com" }]);
+
+    await expect(listScans(10, 0)).resolves.toEqual([{ host: "example.com" }]);
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry non-transient read errors", async () => {
+    query.mockRejectedValueOnce(new Error('relation "scans" does not exist'));
+
+    await expect(listScans(10, 0)).rejects.toThrow('relation "scans" does not exist');
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives up after three transient failures", async () => {
+    query.mockRejectedValue(new Error("connection terminated"));
+
+    await expect(listScans(10, 0)).rejects.toThrow("connection terminated");
+    expect(query).toHaveBeenCalledTimes(3);
+  });
 });
 
 describe("saveVital", () => {

@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import { scan, codeScan, aiReview } from "../src/index.js";
 import { collectFindings } from "../src/aiReview.js";
-import { login, logout, whoami, consumeCodebaseQuota, readConfig, configPath } from "../src/auth.js";
+import { login, logout, whoami, consumeCodebaseQuota, configPath } from "../src/auth.js";
 
 const HELP = `kernscan - curated website and codebase security checks
 
@@ -17,6 +17,10 @@ Usage:
   kernscan login [email] [password]
   kernscan logout
   kernscan whoami
+
+Codebase scans need a free kernscan account (run "kernscan login" or
+"kernscan login <email> <password>") and use one advanced scan from your
+plan's weekly allowance (free 2, Essential 7, Premium 25, Elite 50).
 
 Codebase tiers:
   standard   secrets, environment files, credential configs, gitignore gaps
@@ -98,6 +102,14 @@ function printAiReview(review, report) {
 
 async function codebaseScan(dir, tier, { json, ci, ai }) {
   const depth = tier === "deep" ? "deep" : tier === "premium" ? "premium" : "standard";
+  let quota;
+  try {
+    quota = await consumeCodebaseQuota();
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
   const result = codeScan(dir, { depth });
 
   const aiResult = ai && depth === "deep" ? await aiReview(result) : null;
@@ -118,6 +130,7 @@ async function codebaseScan(dir, tier, { json, ci, ai }) {
     const { high, medium, low } = result.totals;
     console.log("");
     console.log(`Score ${result.score}/100 (${result.grade}) - ${high} high, ${medium} medium, ${low} low`);
+    console.log(`Advanced scans: ${quota.used}/${quota.limit} this week (${quota.plan})`);
   }
 
   if (aiResult && !json) printAiReview(aiResult, result);
@@ -154,28 +167,35 @@ async function handleWhoami() {
   if (result.quota) console.log(`Advanced scans: ${result.quota.used}/${result.quota.limit} this week`);
 }
 
-if (flags.has("--help") || !first) {
-  console.log(HELP);
-  process.exitCode = first ? 0 : 1;
-} else if (first === "login") {
-  await handleLogin(positional.slice(1));
-} else if (first === "logout") {
-  await handleLogout();
-} else if (first === "whoami") {
-  await handleWhoami();
-} else if (first === "scan") {
-  if (!second) {
+async function main() {
+  if (flags.has("--help") || !first) {
     console.log(HELP);
-    process.exitCode = 1;
-  } else if (isDir(second)) {
-    await codebaseScan(second, third || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
+    process.exitCode = first ? 0 : 1;
+  } else if (first === "login") {
+    await handleLogin(positional.slice(1));
+  } else if (first === "logout") {
+    await handleLogout();
+  } else if (first === "whoami") {
+    await handleWhoami();
+  } else if (first === "scan") {
+    if (!second) {
+      console.log(HELP);
+      process.exitCode = 1;
+    } else if (isDir(second)) {
+      await codebaseScan(second, third || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
+    } else {
+      const depth = third === "deep" || flags.has("--deep") ? "deep" : third === "premium" || flags.has("--premium") ? "premium" : "standard";
+      await websiteScan(second, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
+    }
+  } else if (isDir(first)) {
+    await codebaseScan(first, second || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
   } else {
-    const depth = third === "deep" || flags.has("--deep") ? "deep" : third === "premium" || flags.has("--premium") ? "premium" : "standard";
-    await websiteScan(second, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
+    const depth = flags.has("--deep") ? "deep" : flags.has("--premium") ? "premium" : "standard";
+    await websiteScan(first, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
   }
-} else if (isDir(first)) {
-  await codebaseScan(first, second || "standard", { json: flags.has("--json"), ci: flags.has("--ci"), ai: flags.has("--ai") });
-} else {
-  const depth = flags.has("--deep") ? "deep" : flags.has("--premium") ? "premium" : "standard";
-  await websiteScan(first, { depth, json: flags.has("--json"), ci: flags.has("--ci") });
 }
+
+main().catch((err) => {
+  console.error(err && err.message ? err.message : String(err));
+  process.exitCode = 1;
+});

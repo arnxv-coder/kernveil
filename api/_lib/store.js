@@ -8,6 +8,33 @@
 import { hasDb, query } from "./db.js";
 import { ensureStoreSchema } from "./schema.js";
 
+// Read-only list queries are safe to retry. Transient connection failures
+// (cold Neon compute, dropped sockets, 5xx) get two exponential-backoff
+// retries; validation and syntax errors fail immediately.
+const READ_ATTEMPTS = 3;
+const READ_BASE_DELAY_MS = 120;
+const TRANSIENT_READ =
+  /timeout|timed out|ECONNRESET|ETIMEDOUT|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|fetch failed|socket|connection terminated|too many connections|temporarily unavailable|50[234]/i;
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function readQuery(text, params = []) {
+  let lastError;
+  for (let attempt = 1; attempt <= READ_ATTEMPTS; attempt++) {
+    try {
+      return await query(text, params);
+    } catch (err) {
+      lastError = err;
+      const message = String((err && err.message) || err || "");
+      if (attempt === READ_ATTEMPTS || !TRANSIENT_READ.test(message)) throw err;
+      await delay(READ_BASE_DELAY_MS * 2 ** (attempt - 1));
+    }
+  }
+  throw lastError;
+}
+
 export async function saveScan({ host, score, grade, totals, checks }) {
   if (!hasDb()) return null;
   await ensureStoreSchema();
@@ -35,7 +62,7 @@ export async function saveLead({ email, host, scanId, ref }) {
 export async function listLeads(limit = 100, offset = 0) {
   if (!hasDb()) return [];
   await ensureStoreSchema();
-  return query(
+  return readQuery(
     `select l.id, l.email, l.host, l.ref, l.created_at, l.scan_id, s.score, s.grade
      from leads l left join scans s on s.id = l.scan_id
      order by l.created_at desc
@@ -47,7 +74,7 @@ export async function listLeads(limit = 100, offset = 0) {
 export async function listScans(limit = 100, offset = 0) {
   if (!hasDb()) return [];
   await ensureStoreSchema();
-  return query(
+  return readQuery(
     `select id, host, score, grade, totals, created_at
      from scans
      order by created_at desc
@@ -59,7 +86,7 @@ export async function listScans(limit = 100, offset = 0) {
 export async function getScan(id) {
   if (!hasDb()) return null;
   await ensureStoreSchema();
-  const rows = await query(
+  const rows = await readQuery(
     `select id, host, score, grade, totals, checks, created_at from scans where id = $1`,
     [id]
   );
@@ -114,7 +141,7 @@ export async function setPlan(email, plan) {
 export async function listSubscribers(limit = 100, offset = 0) {
   if (!hasDb()) return [];
   await ensureStoreSchema();
-  return query(
+  return readQuery(
     `select email, plan, updated_at from subscribers order by updated_at desc limit $1 offset $2`,
     [limit, offset]
   );

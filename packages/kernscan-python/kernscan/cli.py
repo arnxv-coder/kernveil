@@ -2,6 +2,9 @@
 
     kernscan <domain> [--deep] [--json] [--ci]
     kernscan scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
+    kernscan login [email] [password]
+    kernscan logout
+    kernscan whoami
 """
 
 from __future__ import annotations
@@ -18,6 +21,9 @@ USAGE = """kernscan - curated website and codebase security checks
 
   kernscan <domain> [--premium|--deep] [--json] [--ci]
   kernscan scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
+  kernscan login [email] [password]
+  kernscan logout
+  kernscan whoami
 
   --premium add CORS, cookie, CSP-quality and extended-path checks to a website scan
   --deep    add scoped web checks and deeper codebase checks, including Cloudflare config
@@ -25,6 +31,10 @@ USAGE = """kernscan - curated website and codebase security checks
             (needs KERNSCAN_AI_URL, KERNSCAN_AI_KEY, KERNSCAN_AI_MODEL)
   --json    print the raw report
   --ci      exit 1 when a check fails
+
+Codebase scans need a free kernscan account (run `kernscan login`) and use one
+advanced scan from your plan's weekly allowance (free 2, Essential 7,
+Premium 25, Elite 50). Set KERNSCAN_API_URL to target another API host.
 """
 
 MARK = {"pass": "PASS", "warn": "WARN", "fail": "FAIL", "unknown": "UNKN"}
@@ -86,6 +96,13 @@ def _codebase(argv: list[str]) -> int:
     ci = "--ci" in argv
     want_ai = "--ai" in argv and tier == "deep"
     try:
+        from .auth import consume_codebase_quota
+
+        quota = consume_codebase_quota()
+    except RuntimeError as err:
+        print(str(err), file=sys.stderr)
+        return 1
+    try:
         report = code_scan(directory, depth=tier)
     except (NotADirectoryError, OSError) as err:
         print(str(err), file=sys.stderr)
@@ -97,6 +114,7 @@ def _codebase(argv: list[str]) -> int:
         print(json.dumps(report, indent=2))
     else:
         _print_code(report)
+        print(f"Advanced scans: {quota.get('used')}/{quota.get('limit')} this week ({quota.get('plan')})")
         if want_ai:
             print()
             ai = report.get("ai") or {}

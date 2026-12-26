@@ -68,10 +68,32 @@ The result shape:
 ```
 kernscan <domain> [--premium|--deep] [--json] [--ci]
 kernscan scan <directory> [standard|premium|deep] [--ai] [--json] [--ci]
+kernscan login [email] [password]
+kernscan logout
+kernscan whoami
 ```
 
 `--json` prints the raw result, `--ci` exits 1 when any check fails (handy in
 CI pipelines).
+
+## Account and weekly quota
+
+Website scans need no account. Codebase scans need a free kernscan account and
+use one advanced scan from your plan's weekly allowance (free 2, Essential 7,
+Premium 25, Elite 50; resets every 7 days):
+
+```sh
+npx kernscan login you@example.com        # prompts for password if omitted
+npx kernscan whoami                       # shows plan and used/limit this week
+npx kernscan scan ./my-app premium
+npx kernscan logout
+```
+
+`login` stores a session token in `~/.kernscan` (mode 0600). The server checks
+and increments the allowance before the local scan starts, so limits cannot be
+bypassed by editing the client. Set `KERNSCAN_API_URL` to target another API
+host (defaults to `https://kernscan.in`). If the allowance is used up the CLI
+exits 1 without scanning; upgrade on the website or wait for the reset.
 
 ## Codebase scan
 
@@ -208,8 +230,11 @@ Secrets are masked in every finding. The result shape:
 }
 ```
 
-Plan limits (codebase scans per week) are enforced by your kernscan account
-once sign-in ships in the CLI; the local scan itself has no limits.
+Codebase scans are metered against your signed-in kernscan account: each run
+consumes one advanced scan from your plan's weekly allowance (free 2, Essential
+7, Premium 25, Elite 50), enforced by the API before the scan starts. Files
+still never leave your machine, and the library's `codeScan()` does no network
+calls.
 
 ## Honest limits
 

@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 export const API_BASE = (process.env.KERNSCAN_API_URL || "https://kernscan.in").replace(/\/+$/, "");
+const USER_AGENT = "kernscan-node/0.3.1";
 
 export function configPath() {
   return path.join(os.homedir(), ".kernscan");
@@ -28,7 +29,7 @@ export function clearConfig() {
 }
 
 export async function apiRequest(pathname, { method = "GET", body, token } = {}) {
-  const headers = { "Content-Type": "application/json" };
+  const headers = { "Content-Type": "application/json", "User-Agent": USER_AGENT };
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${API_BASE}${pathname}`, {
     method,

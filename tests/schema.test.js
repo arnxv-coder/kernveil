@@ -22,7 +22,7 @@ beforeEach(() => {
 describe("ensureStoreSchema", () => {
   it("covers every store table, the columns added later, and useful indexes", () => {
     const all = STORE_SCHEMA_STATEMENTS.join("\n");
-    for (const table of ["scans", "leads", "rate_limits", "subscribers", "vitals"]) {
+    for (const table of ["scans", "leads", "rate_limits", "subscribers", "vitals", "schema_migrations"]) {
       expect(all).toMatch(new RegExp(`create table if not exists ${table}\\b`));
     }
     for (const column of ["scan_id", "ref", "created_at"]) {
@@ -30,6 +30,8 @@ describe("ensureStoreSchema", () => {
     }
     expect(all).toContain("alter table scans add column if not exists grade text");
     expect(all).toContain("leads_scan_idx");
+    expect(all).toContain("leads_email_lower_idx");
+    expect(all).toContain("insert into schema_migrations (version)");
     // Leads reference scans, so scans must be created first.
     expect(all.indexOf("create table if not exists scans")).toBeLessThan(all.indexOf("create table if not exists leads"));
   });

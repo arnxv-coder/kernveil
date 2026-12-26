@@ -56,6 +56,13 @@ const TABLES = [
      viewport text,
      created_at timestamptz not null default now()
    )`,
+  `create table if not exists schema_migrations (
+     version text primary key,
+     applied_at timestamptz not null default now()
+   )`,
+  // Version marker for the idempotent store schema above. New changes add a
+  // statement and a new version row rather than editing history.
+  `insert into schema_migrations (version) values ('2026-12-26-store-v1') on conflict (version) do nothing`,
 ];
 
 const INDEXES = [
@@ -63,6 +70,7 @@ const INDEXES = [
   `create index if not exists scans_created_idx on scans (created_at desc)`,
   `create index if not exists leads_created_idx on leads (created_at desc)`,
   `create index if not exists leads_email_idx on leads (email)`,
+  `create index if not exists leads_email_lower_idx on leads (lower(email))`,
   `create index if not exists leads_scan_idx on leads (scan_id)`,
   `create index if not exists vitals_name_created_idx on vitals (name, created_at desc)`,
 ];

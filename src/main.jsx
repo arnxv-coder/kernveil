@@ -1,6 +1,6 @@
-import { StrictMode, Suspense, lazy, useLayoutEffect } from "react";
+import { StrictMode, Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 
 import "../styles/fonts.css";
 import "../styles/tokens.css";
@@ -65,11 +65,38 @@ function BodyClass() {
   return null;
 }
 
+// Scroll positions of history entries, keyed by React Router's location.key.
+// Used to put the reader back where they were on back/forward navigation.
+const scrollPositions = new Map();
+
 function AppRoutes() {
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const prevPath = useRef(location.pathname);
+
+  // We restore history scroll ourselves, so the browser must not race us.
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  }, []);
+
+  // Remember where the reader is on every history entry while they scroll.
+  useEffect(() => {
+    const key = location.key;
+    if (!key) return undefined;
+    const save = () => scrollPositions.set(key, window.scrollY);
+    save();
+    window.addEventListener("scroll", save, { passive: true });
+    return () => window.removeEventListener("scroll", save);
+  }, [location.key]);
+
   useLayoutEffect(() => {
+    const pathChanged = prevPath.current !== location.pathname;
+    prevPath.current = location.pathname;
+
     // Hash links (/#how-it-works) scroll to the section once it exists - the
-    // target may render a frame later on lazy pages - otherwise start at top.
+    // target may render a frame later on lazy pages - otherwise:
+    //   - PUSH/REPLACE starts a new page at the top;
+    //   - POP (browser back/forward) restores the saved scroll position.
     if (location.hash) {
       const id = location.hash.slice(1);
       let tries = 0;
@@ -81,8 +108,26 @@ function AppRoutes() {
       tick();
       return;
     }
-    window.scrollTo(0, 0);
-  }, [location.pathname, location.hash]);
+
+    if (navigationType === "POP") {
+      const saved = scrollPositions.get(location.key);
+      if (saved === undefined) {
+        if (pathChanged) window.scrollTo(0, 0);
+        return;
+      }
+      // Lazy routes may still be resolving their chunk; try for a few frames
+      // until the page is tall enough to accept the restored offset.
+      let tries = 0;
+      const restore = () => {
+        window.scrollTo(0, saved);
+        if (Math.abs(window.scrollY - saved) > 1 && tries++ < 24) requestAnimationFrame(restore);
+      };
+      restore();
+      return;
+    }
+
+    if (pathChanged) window.scrollTo(0, 0);
+  }, [location.key, location.pathname, location.hash, navigationType]);
   // Keyed by path: every navigation replays a short, quiet fade instead of
   // a hard cut. CSS-only, so it stays out of the bundle.
   return (

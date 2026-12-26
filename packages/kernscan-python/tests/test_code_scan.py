@@ -241,7 +241,7 @@ def test_python_web_cli_accepts_positional_deep(monkeypatch, capsys):
 
 
 def test_python_ci_only_fails_on_high_findings_or_incomplete_coverage(monkeypatch, capsys):
-    from kernscan import cli
+    from kernscan import auth, cli
 
     report = {
         "target": "fixture", "depth": "premium", "filesScanned": 1, "ignoredFiles": 0,
@@ -249,8 +249,26 @@ def test_python_ci_only_fails_on_high_findings_or_incomplete_coverage(monkeypatc
         "score": 92, "grade": "A", "totals": {"high": 0, "medium": 1, "low": 0},
         "checks": [{"id": "code-patterns", "findings": [{"severity": "medium"}]}],
     }
+    monkeypatch.setattr(auth, "consume_codebase_quota", lambda: {"plan": "free", "used": 1, "limit": 2})
     monkeypatch.setattr(cli, "code_scan", lambda *_args, **_kwargs: report)
     assert cli._codebase([".", "premium", "--ci", "--json"]) == 0
     assert capsys.readouterr().out
     report["totals"]["high"] = 1
     assert cli._codebase([".", "premium", "--ci", "--json"]) == 1
+
+
+def test_codebase_scan_requires_account_and_does_not_scan_when_quota_fails(monkeypatch, capsys):
+    from kernscan import auth, cli
+
+    called = []
+
+    def deny():
+        raise RuntimeError("Codebase scans need a kernscan account. Run: kernscan login")
+
+    monkeypatch.setattr(auth, "consume_codebase_quota", deny)
+    monkeypatch.setattr(cli, "code_scan", lambda *_args, **_kwargs: called.append(True))
+    assert cli._codebase([".", "standard"]) == 1
+    captured = capsys.readouterr()
+    assert "Codebase scans need a kernscan account" in captured.err
+    assert called == []
+

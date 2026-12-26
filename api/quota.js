@@ -1,4 +1,3 @@
-import { hasDb } from "./_lib/db.js";
 import { sessionUser } from "./_lib/session.js";
 import { getPlan } from "./_lib/store.js";
 import { takeDeepQuota, getDeepUsage } from "./_lib/deepQuota.js";
@@ -14,8 +13,8 @@ import { instrument } from "./_lib/log.js";
  *   GET  /api/quota?action=status   -> signed-in user + plan + weekly limit
  *   POST /api/quota?action=consume  { kind: "codebase", tier } -> consumes one
  */
-async function handler(req, res) {
-  if (req.method !== "GET" && req.method !== "POST" && rejectCrossOrigin(req, res)) return;
+export default instrument("quota", async function handler(req, res) {
+  if (req.method !== "GET" && rejectCrossOrigin(req, res)) return;
 
   const url = new URL(req.url, "http://localhost");
   const action = url.searchParams.get("action") || (req.method === "GET" ? "status" : "consume");
@@ -71,6 +70,4 @@ async function handler(req, res) {
     used: used.count,
     retryMins: 0,
   });
-}
-
-export default instrument("quota", handler);
+});

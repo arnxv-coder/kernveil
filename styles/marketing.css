@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    kernscan - marketing surface
    Direction: "Evidence dossier" - a light, precise document
    world for the site; the product itself appears as a dark
@@ -723,27 +723,108 @@
 }
 
 .hero-cli {
+  margin-top: 14px;
+  width: 100%;
+  max-width: 580px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.hero-cli-head {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 18px;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  max-width: max-content;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--rule-soft);
 }
 
 .hero-cli-label {
-  font-size: 0.72rem;
-  color: var(--text-3);
+  font-size: 0.75rem;
+  color: var(--ink-3);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.hero-cli code {
-  color: var(--text);
-  font-size: 0.88rem;
-  white-space: nowrap;
+.hero-cli-badge {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+}
+
+.hero-cli-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-cli-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+}
+
+.hero-cli-row + .hero-cli-row {
+  border-top: 1px solid var(--rule-soft);
+}
+
+.hero-cli-prompt {
+  flex: none;
+  min-width: 30px;
+  color: var(--signal);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.hero-cli-code {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.hero-cli-copy {
+  flex: none;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.hero-cli-copy:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+  background: var(--paper-3);
+}
+
+.hero-cli-copy:active {
+  transform: translateY(1px);
+}
+
+.hero-cli-copy[data-copied="true"] {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+.hero-cli-copy:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
 }
 
 /* ============================================================
@@ -815,7 +896,7 @@
 }
 
 /* ============================================================
-   5. How it works — the scan route (pinned drawn-path stage)
+   5. How it works â€” the scan route (pinned drawn-path stage)
    ============================================================ */
 .howitsworks {
   padding-block: 0;
@@ -2017,6 +2098,28 @@
     padding-block: 42px 20px;
   }
 
+  .hero-cli {
+    margin-top: 10px;
+  }
+
+  .hero-cli-head {
+    padding: 8px 12px;
+  }
+
+  .hero-cli-row {
+    gap: 8px;
+    padding: 4px 6px 4px 12px;
+  }
+
+  .hero-cli-prompt {
+    min-width: 26px;
+  }
+
+  .hero-cli-copy {
+    min-width: 58px;
+    padding: 0 10px;
+  }
+
   .hero-title {
     max-width: none;
     font-size: clamp(2.5rem, 10.2vw, 3.5rem);
@@ -2390,6 +2493,62 @@
   text-underline-offset: 3px;
 }
 
+/* Weekly advanced-scan allowance meter on the dashboard. */
+.auth-quota {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+}
+
+.auth-quota-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
+.auth-quota-head .mono {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.auth-quota-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.auth-quota-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--signal);
+  transition: width 0.3s ease;
+}
+
+.auth-inline-link {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--signal);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-inline-link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
 .auth-scans {
   margin: 0;
   padding: 0;
@@ -2420,7 +2579,7 @@
 }
 
 /* ============================================================
-   Scan route stage — viewport rules
+   Scan route stage â€” viewport rules
    ============================================================ */
 @media (max-width: 980px) {
   .rt-runway {
@@ -2544,7 +2703,7 @@
 }
 
 /* ============================================================
-   5c. Header Wall lab — live header cutaway (Engine C)
+   5c. Header Wall lab â€” live header cutaway (Engine C)
    ============================================================ */
 .headerwall {
   padding-block: clamp(64px, 6.5vw, 100px);
@@ -3183,7 +3342,7 @@
 }
 
 /* ============================================================
-   6. Hero sample — the example website being scanned
+   6. Hero sample â€” the example website being scanned
    ============================================================ */
 .hero-sample {
   width: 100%;

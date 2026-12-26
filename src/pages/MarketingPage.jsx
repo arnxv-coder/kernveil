@@ -5,6 +5,7 @@ import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import { useSmoothScroll, getLenis } from "../hooks/useSmoothScroll.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
+import HeroCli from "../components/HeroCli.jsx";
 import MockSite from "../components/MockSite.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import { usePageMeta } from "../lib/usePageMeta.js";
@@ -294,6 +295,7 @@ export default function MarketingPage() {
               <Link className="hero-demo-link" to="/demo-entry" data-hero-note>
                 Explore the sample workspace
               </Link>
+              <HeroCli />
             </div>
 
             <aside className="hero-sample" aria-label="Example: a mock website being scanned">
@@ -314,12 +316,6 @@ export default function MarketingPage() {
               <li>Exposed files</li>
             </ul>
           </div>
-            <div className="hero-cli mono" data-reveal>
-              <span className="hero-cli-label">Or from your terminal:</span>
-              <code>npx kernscan example.com</code>
-              <code>pip install kernscan && kernscan example.com</code>
-            </div>
-
         </section>
 
         {/* ============ HOW IT WORKS ============ */}
