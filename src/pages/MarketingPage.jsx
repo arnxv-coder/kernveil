@@ -6,6 +6,7 @@ import { useSmoothScroll, getLenis } from "../hooks/useSmoothScroll.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
 import HeaderWallLab from "../components/HeaderWallLab.jsx";
 import HeroCli from "../components/HeroCli.jsx";
+import ExplainStory from "../components/ExplainStory.jsx";
 import MockSite from "../components/MockSite.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import { usePageMeta } from "../lib/usePageMeta.js";
@@ -43,8 +44,24 @@ const SAFEGUARDS = [
   },
 ];
 
-// Kept in sync with api/_lib/plans.js - the server is the source of truth for
-// the actual allowance; this list is only what the page shows.
+/* The scroll-lit statement between the proof strip and the scan route.
+   Each word is its own span so GSAP can scrub opacity word-by-word. */
+const MANIFESTO_WORDS = [
+  ..."Every website is a ".split(" ").filter(Boolean).map((t) => ({ t })),
+  { t: "little", accent: true },
+  { t: "house.", accent: true },
+  ..."We knock on the door and check that it is locked. We try the windows and look for a ".split(" ").filter(Boolean).map((t) => ({ t })),
+  { t: "key", accent: true },
+  { t: "under", accent: true },
+  { t: "the", accent: true },
+  { t: "mat.", accent: true },
+  ..."Then we tell you exactly what to ".split(" ").filter(Boolean).map((t) => ({ t })),
+  { t: "fix", accent: true },
+  { t: "first.", accent: true },
+];
+
+/* Kept in sync with api/_lib/plans.js - the server is the source of truth for
+   the actual allowance; this list is only what the page shows. */
 const PLANS = [
   { id: "free", name: "Free", price: 0, deep: 2 },
   { id: "essential", name: "Essential", price: 299, deep: 7, featured: true },
@@ -260,12 +277,17 @@ export default function MarketingPage() {
             <div className="grain" aria-hidden="true"></div>
           </div>
 
+          <div className="hero-type" aria-hidden="false">
+            <h1 className="hero-title">
+              <span className="line" data-hero-line>Your website</span>
+              <span className="line" data-hero-line>might have a</span>
+              <span className="line" data-hero-line><span className="line-accent">weak spot.</span></span>
+              <span className="line" data-hero-line>Find it first.</span>
+            </h1>
+          </div>
+
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
-              <h1 className="hero-title">
-                <span className="line" data-hero-line>Your website might have a weak spot.</span>
-                <span className="line line-accent" data-hero-line>Find it first.</span>
-              </h1>
               <p className="hero-sub" data-hero-sub>
                 See potential security issues before they cost you customers, and know
                 what to fix next.
@@ -295,9 +317,19 @@ export default function MarketingPage() {
               <div className="hero-domain-badge">
                 <span className="badge badge-teal">Free � no signup</span>
               </div>
-              <Link className="hero-demo-link" to="/demo-entry" data-hero-note>
-                Explore the sample workspace
-              </Link>
+              <div className="hero-links" data-hero-note>
+                <Link className="hero-demo-link" to="/demo-entry">
+                  Explore the sample workspace
+                </Link>
+                <button
+                  className="hero-explain-btn"
+                  type="button"
+                  onClick={(e) => openModal("explain", e.currentTarget)}
+                >
+                  <span className="hero-explain-play" aria-hidden="true">&#9654;</span>
+                  Explain <span className="hero-explain-sub">like I&apos;m 5</span>
+                </button>
+              </div>
               <HeroCli />
             </div>
 
@@ -309,15 +341,53 @@ export default function MarketingPage() {
 
           <div className="hero-ledger mono">
             <span className="hero-ledger-label">Checks run</span>
-            <ul className="hero-ledger-list">
-              <li>TLS / HTTPS</li>
-              <li>Certificate</li>
-              <li>Security headers</li>
-              <li>SPF / DKIM / DMARC</li>
-              <li>DNSSEC / CAA</li>
-              <li>security.txt</li>
-              <li>Exposed files</li>
-            </ul>
+            <div className="hero-marquee">
+              <ul className="hero-ledger-list">
+                <li>TLS / HTTPS</li><li>Certificate</li><li>Security headers</li><li>SPF / DKIM / DMARC</li><li>DNSSEC / CAA</li><li>security.txt</li><li>Exposed files</li>
+              </ul>
+              <ul className="hero-ledger-list" aria-hidden="true">
+                <li>TLS / HTTPS</li><li>Certificate</li><li>Security headers</li><li>SPF / DKIM / DMARC</li><li>DNSSEC / CAA</li><li>security.txt</li><li>Exposed files</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ BY THE NUMBERS ============ */}
+        <section className="proof-strip" aria-label="kernscan by the numbers">
+          <div className="container proof-grid">
+            <div className="proof-item"><strong>11</strong><span>checks in a standard scan</span></div>
+            <div className="proof-item"><strong>17</strong><span>checks in deep mode</span></div>
+            <div className="proof-item"><strong>0</strong><span>signups or cards required</span></div>
+            <div className="proof-item"><strong>3</strong><span>ways in: web, Node CLI, Python CLI</span></div>
+          </div>
+        </section>
+
+        {/* ============ MANIFESTO - scroll-lit typography ============ */}
+        <section className="manifesto" aria-label="What kernscan does, in plain words">
+          <div className="manifesto-sticky">
+            <div className="container">
+              <div className="manifesto-head">
+                <span className="eyebrow">In plain words</span>
+                <span className="manifesto-count" aria-hidden="true">Scroll to read &darr;</span>
+              </div>
+              <p className="manifesto-text">
+                {MANIFESTO_WORDS.map((w, i) => (
+                  <span key={i} className={`m-word${w.accent ? " m-accent" : ""}`}>
+                    {w.t}{" "}
+                  </span>
+                ))}
+              </p>
+              <div className="manifesto-cta">
+                <button
+                  className="hero-explain-btn"
+                  type="button"
+                  onClick={(e) => openModal("explain", e.currentTarget)}
+                >
+                  <span className="hero-explain-play" aria-hidden="true">&#9654;</span>
+                  See it <span className="hero-explain-sub">like I&apos;m 5</span>
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -607,7 +677,7 @@ export default function MarketingPage() {
       {modalKey && (
         <>
           <div className="modal-backdrop is-open" id="modalBackdrop" onClick={closeModal}></div>
-          <div className="modal is-open" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" ref={modalRef} tabIndex={-1}>
+          <div className={`modal is-open${modalKey === "explain" ? " modal-explain" : ""}`} id="modal" role="dialog" aria-modal="true" aria-labelledby={modalKey === "explain" ? "explain-title" : "modal-title"} ref={modalRef} tabIndex={-1}>
             <button className="modal-close" id="modalClose" type="button" aria-label="Close dialog" onClick={closeModal}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>
@@ -650,6 +720,7 @@ const MODAL_CONTENT = {
 };
 
 function ModalContent({ modalKey, onClose }) {
+  if (modalKey === "explain") return <ExplainStory />;
   const c = MODAL_CONTENT[modalKey] || MODAL_CONTENT.terms;
   return (
     <>

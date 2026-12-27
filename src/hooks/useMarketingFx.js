@@ -44,7 +44,7 @@ export function useMarketingFx(rootRef) {
       gsap
         .timeline({ delay: 0.15 })
         .fromTo(
-          "[data-hero-copy] .hero-title .line",
+          ".hero-title .line",
           { yPercent: 34, opacity: 0, rotate: 0.001 },
           { yPercent: 0, opacity: 1, duration: 1.1, ease: "power4.out", stagger: 0.14, clearProps: "transform" },
           0
@@ -68,6 +68,34 @@ export function useMarketingFx(rootRef) {
         once: true,
         onEnter: () => gsap.fromTo(".ef-evidence", { y: 14 }, { y: 0, duration: 0.8, ease: "power2.out" }),
       });
+
+      // Hero depth parallax: every title line travels at its own speed so the
+      // lettering peels apart as the product panels slide up across it.
+      const heroScrub = () => ({ trigger: ".hero", start: "top top", end: "bottom top", scrub: true });
+      gsap.utils.toArray(".hero-title .line").forEach((line, i) => {
+        gsap.to(line, { yPercent: 8 + i * 10, ease: "none", scrollTrigger: heroScrub() });
+      });
+      gsap.to(".hero-sample", { y: -84, scale: 0.97, ease: "none", scrollTrigger: heroScrub() });
+      gsap.to(".hero-copy", { y: -44, ease: "none", scrollTrigger: heroScrub() });
+      gsap.to(".hero-ledger", { y: -18, ease: "none", scrollTrigger: heroScrub() });
+
+      // Manifesto: the big statement lights up word by word while its section
+      // holds pinned on screen (Apple / Stripe-style scrubbed typography).
+      const words = gsap.utils.toArray(".manifesto-text .m-word");
+      if (words.length) {
+        gsap.set(words, { opacity: 0.13 });
+        gsap.to(words, {
+          opacity: 1,
+          stagger: 0.5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".manifesto",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.4,
+          },
+        });
+      }
     }
 
     const ctx = gsap.context(() => {

@@ -232,7 +232,7 @@ export default function DemoLayout({ page, children }) {
               className="avatar"
               id="accountBtn"
               type="button"
-              aria-label={accountInitials}
+              aria-label={`Account menu — ${accountInitials}`}
               aria-expanded={accountOpen}
               aria-haspopup="menu"
               onClick={(e) => {
