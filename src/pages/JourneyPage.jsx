@@ -46,7 +46,7 @@ export default function JourneyPage() {
               <li>Deep scan mode with a longer deadline and extra checks.</li>
               <li>Account sign-in, weekly advanced-scan allowances, and plans.</li>
               <li>CLI for Node and Python with standard, premium, and deep tiers.</li>
-              <li>Documentation site at docs.kernscan.in with an llms.txt index.</li>
+              <li>Documentation at docs.kernscan.in with an llms.txt index.</li>
               <li>Security hardening: SSRF guards, Argon2id passwords, secure sessions.</li>
             </ul>
           </section>
