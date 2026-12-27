@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint .",
+    "lint": "eslint src api tests scripts",
     "db:migrate": "node scripts/db-migrate.mjs",
     "sync:scanner": "node scripts/sync-scanner-pkg.mjs"
   },

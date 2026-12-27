@@ -23,6 +23,6 @@ export default defineConfig({
   test: {
     // The npm package under packages/ has its own node:test suite, and the
     // installed agent skills under .agents/ ship their own tests and tools.
-    exclude: ["node_modules/**", "dist/**", "packages/**", ".agents/**"],
+    exclude: ["node_modules/**", "docs/node_modules/**", "dist/**", "packages/**", ".agents/**"],
   },
 });

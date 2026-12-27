@@ -46,6 +46,7 @@ export default function MarketingShell({ children }) {
             <Link className="nav-link" to="/pricing">Pricing</Link>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
             <Link className="nav-link" to="/about">About</Link>
+            <Link className="nav-link" to="/journey">Journey</Link>
             <Link className="nav-link" to="/login">Log in</Link>
           </nav>
 
@@ -76,6 +77,7 @@ export default function MarketingShell({ children }) {
             <Link className="mm-link" to="/pricing" onClick={close}>Pricing</Link>
             <Link className="mm-link" to="/demo-entry" onClick={close}>Demo</Link>
             <Link className="mm-link" to="/about" onClick={close}>About</Link>
+            <Link className="mm-link" to="/journey" onClick={close}>Journey</Link>
             <Link className="mm-link" to="/login" onClick={close}>Log in</Link>
             <Link className="mm-link" to="/register" onClick={close}>Create account</Link>
           </nav>
