@@ -290,8 +290,11 @@ export default function MarketingPage() {
                     Check my website <ArrowIcon />
                   </button>
                 </div>
-                <p className="hero-domain-note">11 standard checks. Free, with no account.</p>
+                <p className="hero-domain-note">11 standard checks. Free, no account.</p>
               </form>
+              <div className="hero-domain-badge">
+                <span className="badge badge-teal">Free � no signup</span>
+              </div>
               <Link className="hero-demo-link" to="/demo-entry" data-hero-note>
                 Explore the sample workspace
               </Link>

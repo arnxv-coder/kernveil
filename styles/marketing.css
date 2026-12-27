@@ -552,6 +552,11 @@
   font-size: 0.75rem;
 }
 
+.hero-domain-badge {
+  margin-top: 10px;
+  font-size: 0.75rem;
+}
+
 .hero-demo-link {
   display: inline-flex;
   align-items: center;
