@@ -2055,7 +2055,11 @@
   }
 
   .hero-copy {
-    padding-block: clamp(52px, 9vh, 84px) 24px;
+    padding-block: clamp(28px, 6vh, 48px) 16px;
+  }
+
+  .hero-sample {
+    max-height: 240px;
   }
 
   .hero-title {
