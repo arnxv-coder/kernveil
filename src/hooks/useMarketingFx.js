@@ -93,17 +93,16 @@ export function useMarketingFx(rootRef) {
         );
       }
 
-      // Hero depth plane: backdrop, copy and the example card drift at
-      // different speeds as the first screen scrolls away.
+      // Hero depth plane: backdrop drifts slightly for depth; copy and the
+      // example card stay pinned together in their box so nothing detaches
+      // or drifts up into the next section's heading as the page scrolls.
       const hero = $(".hero", root);
       if (hero) {
         const heroST = () => ({ trigger: hero, start: "top top", end: "bottom top", scrub: true });
         const heroBg = $("[data-hero-bg]", root);
         const heroCopy = $(".hero-copy", root);
-        const heroSample = $("[data-tilt]", root);
-        if (heroBg) gsap.to(heroBg, { y: 90, ease: "none", scrollTrigger: heroST() });
-        if (heroCopy) gsap.to(heroCopy, { y: -20, ease: "none", scrollTrigger: heroST() });
-        if (heroSample) gsap.to(heroSample, { y: 64, ease: "none", scrollTrigger: heroST() });
+        if (heroBg) gsap.to(heroBg, { y: 20, ease: "none", scrollTrigger: heroST() });
+        if (heroCopy) gsap.set(heroCopy, { y: 0 });
       }
 
       // Section seams: the hairline draws outward from a center node as the
