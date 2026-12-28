@@ -346,6 +346,7 @@ export default function DemoIdentity() {
                 className={`dropzone${isDrag ? " is-drag" : ""}`}
                 id="idpDrop"
                 role="button"
+                aria-label="Choose a file for identity checks"
                 tabIndex={0}
                 onClick={() => { if (phase === "idle") fileRef.current && fileRef.current.click(); }}
                 onKeyDown={(e) => { if (phase === "idle" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fileRef.current && fileRef.current.click(); } }}
