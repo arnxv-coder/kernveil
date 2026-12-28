@@ -42,6 +42,13 @@
   --accent-dim: rgba(14, 138, 95, 0.1);
   --accent-glow: rgba(14, 138, 95, 0.2);
   --cyan: #0d7a99;
+  /* Golden ratio brand palette */
+  --palette-emerald: #63d2a9;
+  --palette-purple: #8663af;
+  --palette-brown: #4b3400;
+  --palette-cyan: #27b0d1;
+  --palette-magenta: #903d5f;
+  --palette-soft-green: #aadc8b;
   --cyan-ink: #0a6176;
   --cyan-dim: rgba(13, 122, 153, 0.1);
 
@@ -56,6 +63,28 @@
   --green-dim: rgba(11, 116, 81, 0.12);
   --slate: #5d6874;
   --slate-dim: rgba(93, 104, 116, 0.1);
+
+  /* --- Color: golden ratio palette ------------------------------ */
+  /* Diroset #63D2A9 — emerald, primary brand (61.8%) */
+  --palette-emerald: #63d2a9;
+  --palette-emerald-hover: #52b88a;
+  --palette-emerald-dim: rgba(99, 210, 169, 0.12);
+  /* Genestealer Purple #8663AF — secondary emphasis (23.6%) */
+  --palette-purple: #8663af;
+  --palette-purple-hover: #754f9a;
+  --palette-purple-dim: rgba(134, 99, 175, 0.12);
+  /* Night In The Woods #4B3400 — restrained deep accent (9%) */
+  --palette-brown: #4b3400;
+  --palette-brown-dim: rgba(75, 52, 0, 0.1);
+  /* Ball Blue #27B0D1 — informational / secondary highlight (3.4%) */
+  --palette-cyan: #27b0d1;
+  --palette-cyan-dim: rgba(39, 176, 209, 0.12);
+  /* Quinacridone Magenta #903D5F — rare emphasis (1.3%) */
+  --palette-magenta: #903d5f;
+  --palette-magenta-dim: rgba(144, 61, 95, 0.12);
+  /* Stem Green #AADC8B — subtle supporting / positive (0.8%) */
+  --palette-soft-green: #aadc8b;
+  --palette-soft-green-dim: rgba(170, 220, 139, 0.12);
 
   /* --- Texture ------------------------------------------------ */
   --grid-line: rgba(16, 17, 20, 0.045);

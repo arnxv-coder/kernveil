@@ -29,6 +29,13 @@
   --signal: #63d2a9;
   --signal-bright: #7fe0bd;
   --signal-deep: #3fbfa0;
+  /* Golden ratio palette */
+  --palette-emerald: #63d2a9;
+  --palette-purple: #8663af;
+  --palette-brown: #4b3400;
+  --palette-cyan: #27b0d1;
+  --palette-magenta: #903d5f;
+  --palette-soft-green: #aadc8b;
   --on-accent: #0a0a0b;
   --inset: #0d0d10;
   /* text used inside the dark instrument insets */
@@ -3673,9 +3680,16 @@ html[data-theme="light"] .marketing-page {
   --hairline-light: rgba(255, 255, 255, 0.9);
   --stamp: #b3262f;
   --amber: #8a5f00;
-  --signal: #0c7a58;
-  --signal-bright: #0a6b4d;
-  --signal-deep: #085c42;
+  --signal: #109669;
+  --signal-bright: #0f835e;
+  --signal-deep: #0c7a58;
+  /* Golden ratio palette */
+  --palette-emerald: #63d2a9;
+  --palette-purple: #8663af;
+  --palette-brown: #4b3400;
+  --palette-cyan: #27b0d1;
+  --palette-magenta: #903d5f;
+  --palette-soft-green: #aadc8b;
   --on-accent: #ffffff;
   --ring-rgb: 13 122 88;
   --ring-a: 0.085;

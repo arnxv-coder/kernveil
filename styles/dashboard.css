@@ -281,7 +281,7 @@ body.demo-body {
 .sidebar-link.is-active {
   background: var(--accent-dim);
   color: var(--text-1);
-  box-shadow: inset 0 0 0 1px rgba(62, 207, 142, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(134, 99, 175, 0.2);
 }
 
 .sidebar-link.is-active::before {
@@ -292,12 +292,12 @@ body.demo-body {
   bottom: 20%;
   width: 3px;
   border-radius: 3px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent-glow);
+  background: var(--palette-purple);
+  box-shadow: 0 0 10px rgba(134, 99, 175, 0.3);
 }
 
 .sidebar-link.is-active svg {
-  color: var(--accent-bright);
+  color: var(--palette-purple);
 }
 
 .sidebar-spacer {
@@ -1038,14 +1038,14 @@ body.demo-body {
 
 .st-open    { --st-c: var(--red); color: var(--red); }
 .st-wip     { --st-c: var(--amber); color: var(--amber); }
-.st-approved { --st-c: var(--cyan); color: var(--cyan); }
-.st-resolved { --st-c: var(--green); color: var(--green); }
+.st-approved { --st-c: var(--palette-cyan); color: var(--palette-cyan); }
+.st-resolved { --st-c: var(--palette-soft-green); color: var(--palette-soft-green); }
 .st-await   { --st-c: var(--amber); color: var(--amber); }
-.st-work    { --st-c: var(--accent); color: var(--accent-bright); }
+.st-work    { --st-c: var(--palette-purple); color: var(--palette-purple); }
 .st-rejected { --st-c: var(--slate); color: var(--text-3); }
 .st-failed  { --st-c: var(--orange); color: var(--orange); }
-.st-investigating { --st-c: var(--accent); color: var(--accent-bright); }
-.st-acknowledged  { --st-c: var(--cyan); color: var(--cyan); }
+.st-investigating { --st-c: var(--palette-purple); color: var(--palette-purple); }
+.st-acknowledged  { --st-c: var(--palette-cyan); color: var(--palette-cyan); }
 
 .table-filter-wrap {
   padding: 1.4rem 1.5rem;
@@ -1108,9 +1108,9 @@ body.demo-body {
 }
 
 .chip.is-active {
-  border-color: rgba(62, 207, 142, 0.45);
-  color: var(--accent-bright);
-  background: var(--accent-dim);
+  border-color: rgba(134, 99, 175, 0.45);
+  color: var(--palette-purple);
+  background: rgba(134, 99, 175, 0.1);
 }
 
 .result-count {
@@ -3650,7 +3650,7 @@ body.demo-body {
   margin-bottom: 0.3rem;
 }
 
-.ra-info-field .ra-field-label.is-safe  { color: var(--green); }
+.ra-info-field .ra-field-label.is-safe  { color: var(--palette-soft-green); }
 .ra-info-field .ra-field-label.is-risk  { color: var(--amber); }
 .ra-info-field .ra-field-label.is-rev   { color: var(--cyan); }
 
