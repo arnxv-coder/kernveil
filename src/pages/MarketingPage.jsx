@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "../components/Icons.jsx";
 import { RollText, RelayArrow, TraceFrame, CheckIcon } from "../components/MotionBits.jsx";
+import ExplainArt from "../components/ExplainArt.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import { useSmoothScroll, getLenis } from "../hooks/useSmoothScroll.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
@@ -49,6 +50,22 @@ const PLANS = [
   { id: "essential", name: "Essential", price: 299, deep: 7, featured: true },
   { id: "premium", name: "Premium", price: 399, deep: 25 },
   { id: "elite", name: "Elite", price: 499, deep: 50 },
+];
+
+// The scroll-lit statement between the example finding and the scan route.
+// Each word is its own span so GSAP can scrub opacity word-by-word.
+const MANIFESTO_WORDS = [
+  ..."Every website is a ".split(" ").filter(Boolean).map((t) => ({ t })),
+  { t: "little", accent: true },
+  { t: "house.", accent: true },
+  ..."We knock on the door and check that it is locked. We try the windows and look for a ".split(" ").filter(Boolean).map((t) => ({ t })),
+  { t: "key", accent: true },
+  { t: "under", accent: true },
+  { t: "the", accent: true },
+  { t: "mat.", accent: true },
+  ..."Then we tell you exactly what to ".split(" ").filter(Boolean).map((t) => ({ t })),
+  { t: "fix", accent: true },
+  { t: "first.", accent: true },
 ];
 
 const FAQS = [
@@ -304,6 +321,16 @@ export default function MarketingPage() {
               <Link className="hero-demo-link" to="/demo-entry" data-hero-note>
                 <span className="bracket-label"><RollText text="Explore the sample workspace" /></span>
               </Link>
+              <button
+                className="hero-explain-btn"
+                type="button"
+                onClick={(e) => openModal("explain", e.currentTarget)}
+                data-magnetic
+                data-lift-tilt
+              >
+                <span className="hero-explain-play" aria-hidden="true">&#9654;</span>
+                See it <span className="hero-explain-sub">like I&apos;m 5</span>
+              </button>
             </div>
 
             <aside className="hero-sample" aria-label="Example: a mock website being scanned" data-tilt>
@@ -373,6 +400,28 @@ export default function MarketingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* ============ MANIFESTO - scroll-lit typography ============ */}
+        <section className="manifesto" aria-label="What kernscan does, in plain words">
+          <div className="manifesto-sticky">
+            <div className="manifesto-head">
+              <span className="manifesto-count" aria-hidden="true">Scroll to read &darr;</span>
+              <p className="manifesto-text">
+                {MANIFESTO_WORDS.map((w, i) => (
+                  <span key={i} className={`manifesto-word${w.accent ? " accent" : ""}`} data-manifesto>
+                    {w.t}
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+          <div className="manifesto-cta">
+            <button className="hero-explain-btn" type="button" onClick={(e) => openModal("explain", e.currentTarget)} data-magnetic data-lift-tilt>
+              <span className="hero-explain-play" aria-hidden="true">&#9654;</span>
+              See it <span className="hero-explain-sub">like I&apos;m 5</span>
+            </button>
           </div>
         </section>
 
@@ -597,6 +646,10 @@ function SectionSeam() {
 }
 
 const MODAL_CONTENT = {
+  explain: {
+    label: "Explain",
+    component: "explain",
+  },
   contact: {
     label: "Contact",
     title: "Talk to the people who built it.",
@@ -615,6 +668,9 @@ const MODAL_CONTENT = {
 };
 
 function ModalContent({ modalKey, onClose }) {
+  if (modalKey === "explain") {
+    return <ExplainArt onClose={onClose} />;
+  }
   const c = MODAL_CONTENT[modalKey] || MODAL_CONTENT.terms;
   return (
     <>
