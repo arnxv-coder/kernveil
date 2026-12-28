@@ -3923,10 +3923,10 @@ html[data-theme="light"] .hero-sample {
 
 .hero-type {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   padding-inline: var(--gutter);
-  padding-top: clamp(28px, 5vh, 56px);
-  padding-bottom: clamp(24px, 4vh, 40px);
+  padding-top: clamp(24px, 4vh, 48px);
+  padding-bottom: clamp(20px, 3vh, 36px);
   pointer-events: none;
   will-change: transform;
 }
@@ -3934,15 +3934,15 @@ html[data-theme="light"] .hero-sample {
 .hero-title {
   margin: 0;
   max-width: 15ch;
+  position: relative;
+  z-index: 3;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(3.4rem, 13vw, 13rem);
+  font-size: clamp(3.4rem, 14vw, 14rem);
   line-height: 0.82;
   letter-spacing: -0.06em;
   color: var(--ink);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 0 24px rgba(10, 10, 11, 0.75);
-}
-  display: block;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 0 32px rgba(10, 10, 11, 0.8);
 }
 
 .hero-title .line-accent {
@@ -3964,12 +3964,12 @@ html[data-theme="light"] .hero-sample {
   position: relative;
   z-index: 2;
   padding: clamp(22px, 2.4vw, 32px);
-  background: rgba(10, 10, 11, 0.18);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(10, 10, 11, 0.14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--rule);
   border-left: 2px solid var(--signal);
-  border-radius: 8px;
+  border-radius: 6px;
   box-shadow: 0 24px 60px -40px rgba(0, 0, 0, 0.8);
   will-change: transform;
 }
