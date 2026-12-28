@@ -17,8 +17,8 @@
   --paper-2: #141418;
   --paper-3: #1c1c22;
   --ink: #f1f2ef;
-  --ink-2: #c9ccd4;
-  --ink-3: #9aa0aa;
+  --ink-2: #d2d5db;
+  --ink-3: #a4aab4;
   --rule: rgba(255, 255, 255, 0.14);
   --rule-soft: rgba(255, 255, 255, 0.07);
   --hairline-light: rgba(255, 255, 255, 0.04);
@@ -866,12 +866,17 @@
 }
 
 .section-head {
-  max-width: 760px;
-  margin-bottom: clamp(40px, 6vw, 72px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  column-gap: clamp(24px, 4vw, 64px);
+  max-width: none;
+  margin-bottom: clamp(38px, 5vw, 66px);
 }
 
 .section-head .eyebrow {
   display: block;
+  grid-column: 1 / -1;
   margin-bottom: 14px;
 }
 
@@ -890,21 +895,57 @@
   margin-inline: 0;
 }
 
+/* Sections that already own a two-column split, or sit inside a narrow
+   sticky pane, keep their heading stacked. */
+.faq .section-head,
+.rt-head,
+.headerwall .section-head {
+  display: block;
+}
+
 .section-title {
+  grid-column: 1;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.3rem, 4.8vw, 3.85rem);
+  line-height: 0.98;
+  letter-spacing: -0.038em;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .section-lede {
-  margin-top: 18px;
-  max-width: 56ch;
+  grid-column: 2;
+  margin-top: 0;
+  padding-bottom: 4px;
+  max-width: 44ch;
   font-size: 1rem;
-  line-height: 1.55;
+  line-height: 1.58;
   color: var(--ink-2);
+}
+
+.rt-head .section-lede {
+  margin-top: 10px;
+  padding-bottom: 0;
+  max-width: 56ch;
+}
+
+.faq .section-head .section-lede,
+.headerwall .section-head .section-lede {
+  margin-top: 18px;
+  padding-bottom: 0;
+  max-width: 56ch;
+}
+
+@media (max-width: 980px) {
+  .section-head {
+    display: block;
+  }
+  .section-lede {
+    margin-top: 16px;
+    padding-bottom: 0;
+    max-width: 56ch;
+  }
 }
 
 /* ============================================================
@@ -1718,25 +1759,34 @@
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 0;
   margin-top: 34px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 
 .plan-card {
   display: flex;
   flex-direction: column;
-  padding: 24px 22px 22px;
-  border: 1px solid var(--rule);
+  padding: 28px 24px 26px;
+  border: 0;
+  border-right: 1px solid var(--rule);
   background: transparent;
-  transition: border-color var(--dur) var(--ease-out);
+  transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.plan-card:last-child {
+  border-right: 0;
 }
 
 .plan-card:hover {
-  border-color: var(--ink-3);
+  background: rgb(var(--tint-rgb) / 0.035);
 }
 
 .plan-card.is-featured {
-  border-color: var(--signal);
+  z-index: 1;
+  margin: -1px;
+  border: 1px solid var(--signal);
   background: var(--paper-2);
   box-shadow: 0 28px 56px -36px rgba(255, 255, 255, 0.4);
 }
@@ -1776,9 +1826,10 @@
 
 .plan-amount {
   font-family: var(--font-display);
-  font-size: 2.1rem;
+  font-size: 2.5rem;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
+  line-height: 1;
   color: var(--ink);
 }
 
@@ -1847,11 +1898,29 @@
   .plan-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .plan-card:nth-child(2n) {
+    border-right: 0;
+  }
+  .plan-card:not(.is-featured):nth-child(-n + 2) {
+    border-bottom: 1px solid var(--rule);
+  }
+  .plan-card.is-featured {
+    margin: 0;
+  }
 }
 
 @media (max-width: 560px) {
   .plan-grid {
     grid-template-columns: 1fr;
+  }
+  .plan-card {
+    border-right: 0;
+  }
+  .plan-card:not(.is-featured) {
+    border-bottom: 1px solid var(--rule);
+  }
+  .plan-card:not(.is-featured):last-child {
+    border-bottom: 0;
   }
 }
 
@@ -3691,8 +3760,8 @@ html[data-theme="light"] .marketing-page {
   --paper-2: #fbf9f3;
   --paper-3: #e8e1d3;
   --ink: #14161a;
-  --ink-2: #3a3f48;
-  --ink-3: #5c626d;
+  --ink-2: #2e333b;
+  --ink-3: #4d535e;
   --rule: rgba(32, 27, 18, 0.16);
   --rule-soft: rgba(32, 27, 18, 0.08);
   --hairline-light: rgba(255, 255, 255, 0.9);
@@ -3726,8 +3795,8 @@ html[data-theme="light"] :is(.hwl, .hero-sample, .scan-promo-inner, .evidence-bl
   --paper-2: #141418;
   --paper-3: #1c1c22;
   --ink: #f1f2ef;
-  --ink-2: #c9ccd4;
-  --ink-3: #9aa0aa;
+  --ink-2: #d2d5db;
+  --ink-3: #a4aab4;
   --rule: rgba(255, 255, 255, 0.14);
   --rule-soft: rgba(255, 255, 255, 0.07);
   --hairline-light: rgba(255, 255, 255, 0.04);
@@ -4077,9 +4146,9 @@ html[data-theme="light"] .route-scan {
 
 .hero-title {
   max-width: none;
-  font-size: clamp(2.2rem, 13.2cqw, 4.75rem);
-  line-height: 0.97;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.35rem, 14.2cqw, 5.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
 }
 
 .hero-title .line {
@@ -5042,16 +5111,20 @@ html[data-theme="light"] .marketing-page .plan-card,
 html[data-theme="light"] .marketing-page .guide-card,
 html[data-theme="light"] .marketing-page .guides-cta,
 html[data-theme="light"] .marketing-page .faq-item {
-  background: linear-gradient(180deg, #fffdf8 0%, #f8f4ec 100%);
+  background: #fffdf8;
   border-color: rgba(32, 27, 18, 0.14);
 }
 
 html[data-theme="light"] .marketing-page .plan-card.is-featured {
-  background: linear-gradient(180deg, #fffefb 0%, #f3f8f3 100%);
+  background: #fbfdf9;
+}
+
+html[data-theme="light"] .marketing-page .plan-card:not(.is-featured):hover {
+  background: #f8f4ec;
 }
 
 html[data-theme="light"] .marketing-page .faq-item[open] {
-  background: linear-gradient(180deg, #fffdf8 0%, #f4f8f4 100%);
+  background: #f6f9f4;
 }
 
 html[data-theme="light"] .marketing-page #safeguards.seam-section {
@@ -5079,7 +5152,6 @@ html[data-theme="light"] .marketing-page .guide-code {
   border-color: rgba(32, 27, 18, 0.16);
 }
 
-html[data-theme="light"] .marketing-page .plan-card,
 html[data-theme="light"] .marketing-page .guide-card {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 30px -26px rgba(48, 38, 22, 0.35);
 }
