@@ -42,4 +42,3 @@ scratch/
 # Python bytecode
 __pycache__/
 *.pyc
-scans/

@@ -262,7 +262,6 @@ export default function DemoCloudChecks() {
                 className={`dropzone${isDrag ? " is-drag" : ""}`}
                 id="cloudDrop"
                 role="button"
-                aria-label="Choose a file for cloud checks"
                 tabIndex={0}
                 onClick={() => { if (phase === "idle") fileRef.current && fileRef.current.click(); }}
                 onKeyDown={(e) => { if (phase === "idle" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fileRef.current && fileRef.current.click(); } }}

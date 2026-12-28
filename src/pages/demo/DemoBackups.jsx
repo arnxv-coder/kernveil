@@ -394,9 +394,6 @@ export default function DemoBackups() {
                 className={`dropzone${isDrag ? " is-drag" : ""}`}
                 id="backupDrop"
                 role="button"
-                aria-label="Choose a file for backups"
-                aria-label="Choose a file for backup checks"
-                aria-label="Choose a file for backups"
                 tabIndex={0}
                 onClick={() => { if (phase === "idle") fileRef.current && fileRef.current.click(); }}
                 onKeyDown={(e) => { if (phase === "idle" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fileRef.current && fileRef.current.click(); } }}
