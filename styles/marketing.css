@@ -2066,7 +2066,9 @@
   }
 
   .hero-sample {
-    max-height: 240px;
+    justify-self: stretch;
+    max-width: none;
+    margin-bottom: 32px;
   }
 
   .hero-title {
@@ -3601,6 +3603,22 @@
   .hero-sample {
     justify-self: stretch;
     max-width: none;
+    padding: 14px;
+    margin-bottom: 28px;
+  }
+
+  .mock-site {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .mock-page {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .mock-thumb {
+    height: 22px;
   }
 }
 
