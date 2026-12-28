@@ -301,34 +301,37 @@ export default function ScanPage() {
               {busy && !unlocking ? "Scanning…" : "Scan my domain"}
             </button>
           </div>
-          <div className="scan-depth" role="group" aria-label="Scan depth">
-            <button
-              type="button"
-              className="scan-depth-opt"
-              data-active={depth === "standard"}
-              aria-pressed={depth === "standard"}
-              onClick={() => setDepth("standard")}
-            >
-              Standard
-            </button>
-            <button
-              type="button"
-              className="scan-depth-opt"
-              data-active={depth === "premium"}
-              aria-pressed={depth === "premium"}
-              onClick={() => setDepth("premium")}
-            >
-              Premium
-            </button>
-            <button
-              type="button"
-              className="scan-depth-opt"
-              data-active={depth === "deep"}
-              aria-pressed={depth === "deep"}
-              onClick={() => setDepth("deep")}
-            >
-              Deep scan
-            </button>
+          <div className="scan-depth-row">
+            <div className="scan-depth-group" role="group" aria-label="Scan depth" data-active={depth}>
+              <span className="scan-depth-thumb" aria-hidden="true" />
+              <button
+                type="button"
+                className="scan-depth-opt"
+                data-active={depth === "standard"}
+                aria-pressed={depth === "standard"}
+                onClick={() => setDepth("standard")}
+              >
+                Standard
+              </button>
+              <button
+                type="button"
+                className="scan-depth-opt"
+                data-active={depth === "premium"}
+                aria-pressed={depth === "premium"}
+                onClick={() => setDepth("premium")}
+              >
+                Premium
+              </button>
+              <button
+                type="button"
+                className="scan-depth-opt"
+                data-active={depth === "deep"}
+                aria-pressed={depth === "deep"}
+                onClick={() => setDepth("deep")}
+              >
+                Deep scan
+              </button>
+            </div>
             <span className="scan-depth-note">
               {depth === "deep"
                 ? "Premium policy checks plus scoped subdomain, redirect and HTTP-method probes, with 13 additional exposure paths."

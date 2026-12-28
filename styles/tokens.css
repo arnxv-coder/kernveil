@@ -9,16 +9,19 @@
   color-scheme: light;
 
   /* --- Color: surfaces & backgrounds ------------------------- */
-  --bg: #fbfbf9;
-  --bg-deep: #f3f3ee;
-  --bg-elevated: #ffffff;
-  --surface-1: #ffffff;
-  --surface-2: #f6f6f1;
-  --surface-3: #edede7;
-  --surface-hover: #e7e7e1;
-  --inset: #f2f2ed;
-  --overlay: rgba(16, 17, 20, 0.42);
-  --overlay-solid: #fbfbf9;
+  /* Refined whites: warm bone + alabaster base, ivory cards, parchment
+     insets. Each layer steps warmer and darker so surfaces separate
+     without borders doing all the work. */
+  --bg: #f7f4ee;
+  --bg-deep: #efeae0;
+  --bg-elevated: #fffdf8;
+  --surface-1: #fffdf8;
+  --surface-2: #f4efe6;
+  --surface-3: #ebe4d7;
+  --surface-hover: #e6dfd1;
+  --inset: #f1ece2;
+  --overlay: rgba(24, 21, 15, 0.42);
+  --overlay-solid: #f7f4ee;
 
   /* --- Color: borders --------------------------------------- */
   --border: rgba(16, 17, 20, 0.12);

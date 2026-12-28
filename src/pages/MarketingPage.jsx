@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BrandMark, ArrowIcon } from "../components/Icons.jsx";
+import { BrandMark } from "../components/Icons.jsx";
+import { RollText, RelayArrow, TraceFrame, CheckIcon } from "../components/MotionBits.jsx";
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import { useSmoothScroll, getLenis } from "../hooks/useSmoothScroll.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
-import HeaderWallLab from "../components/HeaderWallLab.jsx";
-import HeroCli from "../components/HeroCli.jsx";
 import MockSite from "../components/MockSite.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import { usePageMeta } from "../lib/usePageMeta.js";
@@ -52,6 +51,29 @@ const PLANS = [
   { id: "elite", name: "Elite", price: 499, deep: 50 },
 ];
 
+const FAQS = [
+  {
+    q: "Is the website scan really free?",
+    a: "Yes. The 11 standard checks are free, unlimited and need no signup. You only confirm your email when you want the full report delivered to your inbox or want to keep scans in a dashboard.",
+  },
+  {
+    q: "Do I need a security background to read the report?",
+    a: "No. Every check is written in plain English: what was found, why it matters and the single next step to fix it. Technical evidence is shown underneath for your developer.",
+  },
+  {
+    q: "What do Premium and Deep scans add?",
+    a: "Premium adds CORS, cookie and CSP policy checks plus five more exposed-file paths. Deep adds HTTP-method, redirect-chain and scoped subdomain checks with 13 more exposure paths. Both use your plan's weekly advanced-scan allowance.",
+  },
+  {
+    q: "Is it safe to scan my own domain?",
+    a: "The scanner only makes normal public web and DNS requests, never exploits or brute-forces, and refuses private or internal addresses. Only scan domains you own or are authorised to test.",
+  },
+  {
+    q: "What happens to my data?",
+    a: "No ad pixels and no third-party analytics. If you request a full report we store your email and scan so you can follow up, and replying to any email we send deletes them.",
+  },
+];
+
 /* ============================================================
    MarketingPage
    ============================================================ */
@@ -65,49 +87,9 @@ export default function MarketingPage() {
   const [modalKey, setModalKey] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickDomain, setQuickDomain] = useState("");
-
-  // Safeguards strip: edge fades while it scrolls, drag-to-scroll with a mouse.
-  const stripRef = useRef(null);
-  const dragState = useRef(null);
-  const [stripEdges, setStripEdges] = useState({ left: false, right: false });
-
-  useEffect(() => {
-    const el = stripRef.current;
-    if (!el) return;
-    const update = () => {
-      setStripEdges({
-        left: el.scrollLeft > 2,
-        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
-      });
-    };
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    ro?.observe(el);
-    return () => {
-      el.removeEventListener("scroll", update);
-      ro?.disconnect();
-    };
-  }, []);
-
-  const onStripPointerDown = (e) => {
-    const el = stripRef.current;
-    if (!el || e.pointerType === "touch" || el.scrollWidth <= el.clientWidth) return;
-    dragState.current = { startX: e.clientX, startLeft: el.scrollLeft };
-    el.setPointerCapture(e.pointerId);
-  };
-
-  const onStripPointerMove = (e) => {
-    const el = stripRef.current;
-    if (!el || !dragState.current) return;
-    el.classList.add("is-dragging");
-    el.scrollLeft = dragState.current.startLeft - (e.clientX - dragState.current.startX);
-  };
-
-  const endStripDrag = () => {
-    dragState.current = null;
-    stripRef.current?.classList.remove("is-dragging");
-  };
+  const [quickBusy, setQuickBusy] = useState(false);
+  const quickTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(quickTimer.current), []);
 
   const location = useLocation();
   useEffect(() => {
@@ -126,9 +108,14 @@ export default function MarketingPage() {
 
   const onQuickScan = (e) => {
     e.preventDefault();
+    if (quickBusy) return;
     const domain = quickDomain.trim();
     if (!domain) return;
-    navigate(`/scan?domain=${encodeURIComponent(domain)}`);
+    setQuickBusy(true);
+    // Let the button morph to "Opening scan" before the page changes.
+    quickTimer.current = window.setTimeout(() => {
+      navigate(`/scan?domain=${encodeURIComponent(domain)}`);
+    }, 420);
   };
 
   useEffect(() => {
@@ -192,6 +179,7 @@ export default function MarketingPage() {
   return (
     <div ref={rootRef} className="marketing-page">
       <a className="skip-link" href="#main">Skip to content</a>
+      <div className="scroll-meter" aria-hidden="true"><span data-scroll-meter></span></div>
 
       {/* ============ HEADER ============ */}
       <header className="site-header" id="site-header">
@@ -202,12 +190,12 @@ export default function MarketingPage() {
           </a>
 
           <nav className="nav-desktop" aria-label="Primary">
-            <a href="#how-it-works" className="nav-link">How it works</a>
-            <a href="#example-finding" className="nav-link">Example report</a>
-            <a href="#pricing" className="nav-link">Pricing</a>
-            <Link className="nav-link" to="/demo-entry">Demo</Link>
-            <Link className="nav-link" to="/about">About</Link>
-            <Link className="nav-link" to="/login">Log in</Link>
+            <a href="#how-it-works" className="nav-link"><RollText text="How it works" /></a>
+            <a href="#example-finding" className="nav-link"><RollText text="Example report" /></a>
+            <a href="#pricing" className="nav-link"><RollText text="Pricing" /></a>
+            <Link className="nav-link" to="/demo-entry"><RollText text="Demo" /></Link>
+            <Link className="nav-link" to="/about"><RollText text="About" /></Link>
+            <Link className="nav-link" to="/login"><RollText text="Log in" /></Link>
           </nav>
 
           <div className="header-actions">
@@ -259,12 +247,15 @@ export default function MarketingPage() {
           <div className="hero-bg" data-hero-bg aria-hidden="true">
             <div className="grain" aria-hidden="true"></div>
           </div>
+          <div className="hero-spot" aria-hidden="true"></div>
 
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
               <h1 className="hero-title">
-                <span className="line" data-hero-line>Your website might have a weak spot.</span>
-                <span className="line line-accent" data-hero-line>Find it first.</span>
+                <span className="line"><span className="line-in" data-hero-line>Your website</span></span>
+                <span className="line"><span className="line-in" data-hero-line>might have a</span></span>
+                <span className="line"><span className="line-in" data-hero-line>weak spot.</span></span>
+                <span className="line line-accent"><span className="line-in" data-hero-line>Find it first.</span></span>
               </h1>
               <p className="hero-sub" data-hero-sub>
                 See potential security issues before they cost you customers, and know
@@ -286,38 +277,39 @@ export default function MarketingPage() {
                     onChange={(e) => setQuickDomain(e.target.value)}
                     required
                   />
-                  <button className="hero-domain-submit" type="submit">
-                    Check my website <ArrowIcon />
+                  <button
+                    className="hero-domain-submit"
+                    type="submit"
+                    data-magnetic
+                    data-sent={quickBusy ? "true" : "false"}
+                    disabled={quickBusy}
+                  >
+                    <span className="morph" aria-live="polite">
+                      <span className="morph-a">
+                        Check my website
+                        <RelayArrow />
+                      </span>
+                      <span className="morph-b">
+                        Opening scan
+                        <CheckIcon />
+                      </span>
+                    </span>
                   </button>
                 </div>
-                <p className="hero-domain-note">11 standard checks. Free, no account.</p>
+                <p className="hero-domain-note">
+                  <span className="badge badge-teal">Free · no signup</span>
+                  <span>11 standard checks on your live domain.</span>
+                </p>
               </form>
-              <div className="hero-domain-badge">
-                <span className="badge badge-teal">Free � no signup</span>
-              </div>
               <Link className="hero-demo-link" to="/demo-entry" data-hero-note>
-                Explore the sample workspace
+                <span className="bracket-label"><RollText text="Explore the sample workspace" /></span>
               </Link>
-              <HeroCli />
             </div>
 
-            <aside className="hero-sample" aria-label="Example: a mock website being scanned">
+            <aside className="hero-sample" aria-label="Example: a mock website being scanned" data-tilt>
               <p className="hero-sample-label">Example</p>
               <MockSite stage="next" />
             </aside>
-          </div>
-
-          <div className="hero-ledger mono">
-            <span className="hero-ledger-label">Checks run</span>
-            <ul className="hero-ledger-list">
-              <li>TLS / HTTPS</li>
-              <li>Certificate</li>
-              <li>Security headers</li>
-              <li>SPF / DKIM / DMARC</li>
-              <li>DNSSEC / CAA</li>
-              <li>security.txt</li>
-              <li>Exposed files</li>
-            </ul>
           </div>
         </section>
 
@@ -326,14 +318,11 @@ export default function MarketingPage() {
           <ScanRouteStage />
         </section>
 
-        {/* ============ HEADER WALL LAB ============ */}
-        <HeaderWallLab />
-
         {/* ============ EXAMPLE FINDING ============ */}
-        <section className="example-finding" id="example-finding">
+        <section className="example-finding seam-section" id="example-finding">
+          <SectionSeam />
           <div className="container">
             <div className="section-head" data-reveal>
-              <span className="eyebrow">A real finding, explained</span>
               <h2 className="section-title">Findings you can actually understand</h2>
               <p className="section-lede">
                 Every finding is written for a founder or generalist first, not for a dedicated
@@ -341,7 +330,7 @@ export default function MarketingPage() {
               </p>
             </div>
 
-            <div className="ef-card" data-reveal>
+            <div className="ef-card" data-light data-parallax="26">
               <header className="ef-head">
                 <div className="ef-title-wrap">
                   <div className="ef-sev"><span className="sev sev-critical">Critical</span><span className="badge badge-orange">Open</span></div>
@@ -350,7 +339,7 @@ export default function MarketingPage() {
                 </div>
                 <Link className="btn btn-secondary btn-sm" to="/demo-finding?id=publicly-exposed-storage">
                   Open in demo
-                  <ArrowIcon />
+                  <RelayArrow />
                 </Link>
               </header>
 
@@ -387,54 +376,11 @@ export default function MarketingPage() {
           </div>
         </section>
 
-        {/* ============ FREE SCAN ============ */}
-        <section className="scan-promo" id="free-scan">
-          <div className="container">
-            <div className="scan-promo-inner" data-reveal>
-              <div className="scan-promo-copy">
-                <span className="eyebrow neutral">Free tool</span>
-                <h2 className="scan-promo-title">Run a real scan of your own domain.</h2>
-                <p className="scan-promo-sub">
-                  Not a sample report. We check your live domain for the misconfigurations
-                  attackers actually use: missing HTTPS enforcement, absent security headers,
-                  broken email authentication, and publicly exposed files. It takes a few
-                  seconds and needs no account.
-                </p>
-                <ul className="scan-promo-list">
-                  <li>Real DNS and HTTP checks, not generated noise</li>
-                  <li>Every check, with the exact record we found</li>
-                  <li>Plain-English fixes for everything that fails</li>
-                </ul>
-                <div className="scan-promo-actions">
-                  <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic>
-                    Check my website
-                    <ArrowIcon />
-                  </Link>
-                  <span className="scan-promo-note mono">Free · no signup</span>
-                </div>
-              </div>
-              <div className="scan-promo-sample" aria-hidden="true">
-                <div className="term-head">
-                  <span className="term-title mono">kernscan scan yourdomain.com</span>
-                  <span className="term-meta mono">11 checks</span>
-                </div>
-                <div className="term-body mono">
-                  <p><span className="term-ok">ok</span> https + certificate <span className="term-meta">A</span></p>
-                  <p><span className="term-ok">ok</span> security headers <span className="term-meta">4 of 6</span></p>
-                  <p><span className="term-warn">warn</span> email authentication <span className="term-meta">SPF missing</span></p>
-                  <p><span className="term-bad">fail</span> exposed files <span className="term-meta">/.env reachable</span></p>
-                  <p className="term-sum"><span className="term-cursor"></span>3 findings · report sent to your inbox</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ============ SAFEGUARDS ============ */}
-        <section className="safeguards" id="safeguards" aria-labelledby="safeguards-title">
+        <section className="safeguards seam-section" id="safeguards" aria-labelledby="safeguards-title">
+          <SectionSeam />
           <div className="container">
             <div className="section-head" data-reveal>
-              <span className="eyebrow">Safeguards</span>
               <h2 className="section-title" id="safeguards-title">
                 Careful by default,
                 <span className="sg-title-accent">quiet by design.</span>
@@ -445,47 +391,25 @@ export default function MarketingPage() {
               </p>
             </div>
 
-            <div
-              className={`sg-strip-wrap${stripEdges.left ? " fade-left" : ""}${stripEdges.right ? " fade-right" : ""}`}
-              role="region"
-              aria-label="Security safeguards"
-              data-reveal
-            >
-              <ul
-                className="sg-strip"
-                ref={stripRef}
-                tabIndex={0}
-                onPointerDown={onStripPointerDown}
-                onPointerMove={onStripPointerMove}
-                onPointerUp={endStripDrag}
-                onPointerCancel={endStripDrag}
-              >
-                {SAFEGUARDS.map((item) => (
-                  <li className="sg-chip" key={item.title}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d={item.path} />
-                    </svg>
-                    <span className="sg-chip-title">{item.title}</span>
-                    <span className="sg-chip-note">{item.note}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="sg-actions" data-reveal>
-              <button className="btn btn-secondary" onClick={(e) => openModal("privacy", e.currentTarget)}>
-                Read the privacy policy
-              </button>
-              <Link className="sg-scan-link" to="/scan">Or run the free scan <span aria-hidden="true">&rarr;</span></Link>
-            </div>
+            <ul className="sg-grid" aria-label="Security safeguards">
+              {SAFEGUARDS.map((item, i) => (
+                <li className="sg-item" key={item.title} data-reveal data-light style={{ "--i": i }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={item.path} />
+                  </svg>
+                  <h3 className="sg-item-title">{item.title}</h3>
+                  <p className="sg-item-note">{item.note}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
         {/* ============ PRICING ============ */}
-        <section className="pricing" id="pricing" aria-labelledby="pricing-title">
+        <section className="pricing seam-section" id="pricing" aria-labelledby="pricing-title">
+          <SectionSeam />
           <div className="container">
             <div className="section-head" data-reveal>
-              <span className="eyebrow">Plans</span>
               <h2 className="section-title" id="pricing-title">
                 Free to check. Cheap to keep watching.
               </h2>
@@ -498,7 +422,8 @@ export default function MarketingPage() {
 
             <div className="plan-grid" data-reveal>
               {PLANS.map((p) => (
-                <article className={`plan-card${p.featured ? " is-featured" : ""}`} key={p.id}>
+                <article className={`plan-card${p.featured ? " is-featured" : ""}`} key={p.id} data-light>
+                  {p.featured && <TraceFrame />}
                   <header className="plan-head">
                     <h3 className="plan-name">{p.name}</h3>
                     {p.featured && <span className="plan-tag">Most popular</span>}
@@ -535,8 +460,35 @@ export default function MarketingPage() {
           </div>
         </section>
 
+        {/* ============ FAQ ============ */}
+        <section className="faq seam-section" id="faq" aria-labelledby="faq-title">
+          <SectionSeam />
+          <div className="container">
+            <div className="section-head" data-reveal>
+              <h2 className="section-title" id="faq-title">Questions, answered plainly.</h2>
+              <p className="section-lede">
+                Short answers to what founders ask before they type in a domain.
+              </p>
+            </div>
+            <div className="faq-list" data-reveal-group>
+              {FAQS.map((item) => (
+                <details className="faq-item" key={item.q} data-reveal data-light>
+                  <summary className="faq-q">
+                    <span>{item.q}</span>
+                    <span className="faq-plus" aria-hidden="true" />
+                  </summary>
+                  <div className="faq-a">
+                    <div><p>{item.a}</p></div>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* ============ FINAL CTA ============ */}
-        <section className="final-cta" id="cta">
+        <section className="final-cta seam-section" id="cta">
+          <SectionSeam />
           <div className="grain" aria-hidden="true"></div>
           <div className="container">
             <div className="final-cta-inner" data-reveal>
@@ -545,9 +497,9 @@ export default function MarketingPage() {
                 Run the free scan and get a plain-English report on your own domain in seconds.
               </p>
               <div className="final-cta-actions">
-                <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic>
+                <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic data-lift-tilt>
                   Check my website
-                  <ArrowIcon />
+                  <RelayArrow />
                 </Link>
               </div>
               <p className="final-cta-note mono">Free · no signup</p>
@@ -576,6 +528,8 @@ export default function MarketingPage() {
             <a href="#example-finding">Example report</a>
             <a href="#safeguards">Safeguards</a>
             <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <Link to="/guides">Guides</Link>
             <Link to="/scan">Free scan</Link>
             <Link to="/login">Log in</Link>
             <Link to="/register">Create account</Link>
@@ -629,6 +583,17 @@ export default function MarketingPage() {
     setModalKey(null);
     if (lastFocus.current) lastFocus.current.focus({ preventScroll: true });
   }
+}
+
+/* Section transition: a hairline that draws outward from a central node as the
+   next section scrolls in (animated in useMarketingFx; static rule without JS). */
+function SectionSeam() {
+  return (
+    <div className="seam" aria-hidden="true">
+      <span className="seam-line" />
+      <span className="seam-node" />
+    </div>
+  );
 }
 
 const MODAL_CONTENT = {

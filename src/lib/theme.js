@@ -15,9 +15,9 @@ export function getTheme() {
 function syncChrome(theme) {
   // Browser UI colour follows the marketing canvas.
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "light" ? "#f6f5f1" : "#0a0a0b");
+  if (meta) meta.setAttribute("content", theme === "light" ? "#f2eee4" : "#0a0a0b");
   const brand = document.querySelector('meta[name="msapplication-navbutton-color"]');
-  if (brand) brand.setAttribute("content", theme === "light" ? "#f6f5f1" : "#0a0a0b");
+  if (brand) brand.setAttribute("content", theme === "light" ? "#f2eee4" : "#0a0a0b");
 }
 
 export function applyTheme(theme) {

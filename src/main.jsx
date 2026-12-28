@@ -47,6 +47,7 @@ const TermsPage = lazy(() => import("./pages/TermsPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
 const JourneyPage = lazy(() => import("./pages/JourneyPage.jsx"));
+const GuidesPage = lazy(() => import("./pages/GuidesPage.jsx"));
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage.jsx"));
 const CheckoutSuccessPage = lazy(() => import("./pages/CheckoutSuccessPage.jsx"));
 
@@ -132,8 +133,11 @@ function AppRoutes() {
   // Keyed by path: every navigation replays a short, quiet fade instead of
   // a hard cut. CSS-only, so it stays out of the bundle.
   return (
-    <div key={location.pathname} className="route-fade">
-      <Routes location={location}>
+    <>
+      {/* One scan-beam pass per navigation; decorative, skipped under reduced motion. */}
+      <span key={`route-scan:${location.pathname}`} className="route-scan" aria-hidden="true" />
+      <div key={location.pathname} className="route-fade">
+        <Routes location={location}>
               <Route path="/" element={<MarketingPage />} />
               <Route path="/scan" element={<ScanPage />} />
               <Route path="/pricing" element={<PricingPage />} />
@@ -142,6 +146,8 @@ function AppRoutes() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/journey" element={<JourneyPage />} />
+              <Route path="/guides" element={<GuidesPage />} />
+              <Route path="/guides/:slug" element={<GuidesPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
               <Route path="/login" element={<LoginPage />} />
@@ -163,8 +169,9 @@ function AppRoutes() {
               <Route path="/demo-finding" element={<DemoLayout page="finding-detail"><DemoFindingDetail /></DemoLayout>} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </div>
+        </Routes>
+      </div>
+    </>
   );
 }
 

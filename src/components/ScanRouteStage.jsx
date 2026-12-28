@@ -218,7 +218,6 @@ export default function ScanRouteStage() {
       <div className="rt-pin" ref={pinRef}>
         <div className="container">
           <div className="section-head rt-head" data-reveal>
-            <span className="eyebrow">How it works</span>
             <h2 className="section-title">From your domain to a clear report</h2>
             <p className="section-lede">No account, no install, no security team required.</p>
           </div>

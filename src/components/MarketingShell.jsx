@@ -119,7 +119,10 @@ export default function MarketingShell({ children }) {
             <span className="footer-col-title">Explore</span>
             <Link to="/#how-it-works">How it works</Link>
             <Link to="/#example-finding">Example report</Link>
+            <Link to="/guides">Guides</Link>
+            <Link to="/guides">Guides</Link>
             <Link to="/about">About</Link>
+            <Link to="/guides">Guides</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Company">

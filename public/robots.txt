@@ -4,6 +4,7 @@ Disallow: /demo
 Disallow: /demo-
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /checkout
 Disallow: /api/
 Disallow: /login
 Disallow: /register

@@ -46,8 +46,8 @@ export default function AboutPage() {
           <section>
             <h2>Where we are</h2>
             <p>
-              Pre-alpha. The free scanner is live; monitoring and paid plans are being rolled out
-              by hand. We would rather ship a small honest product than a big vague one.
+              Live. The free scanner, advanced scans and paid plans are available now. We would
+              rather ship a small honest product than a big vague one.
             </p>
           </section>
 

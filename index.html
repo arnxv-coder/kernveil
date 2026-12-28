@@ -17,6 +17,8 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="kernscan — see what your website exposes. Sample scan report with a risk score of 74." />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="kernscan - See what your website exposes" />
+  <meta name="twitter:description" content="Free scan of your own domain. Real DNS and HTTP checks, plain-English findings, and the fix that matters first." />
   <meta name="twitter:image" content="https://kernscan.in/og.png" />
   <meta name="theme-color" content="#0a0a0b" />
   <meta property="og:url" content="https://kernscan.in/" />
@@ -56,6 +58,40 @@
           "url": "https://kernscan.in/scan",
           "description": "Free website security scan: HTTPS, security headers, email authentication and exposed files, with plain-English findings.",
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+        }
+      ]
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": "https://kernscan.in/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is the website scan really free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The 11 standard checks are free, unlimited and need no signup. You only confirm your email when you want the full report delivered to your inbox or want to keep scans in a dashboard." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need a security background to read the report?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Every check is written in plain English: what was found, why it matters and the single next step to fix it. Technical evidence is shown underneath for your developer." }
+        },
+        {
+          "@type": "Question",
+          "name": "What do Premium and Deep scans add?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Premium adds CORS, cookie and CSP policy checks plus five more exposed-file paths. Deep adds HTTP-method, redirect-chain and scoped subdomain checks with 13 more exposure paths. Both use your plan's weekly advanced-scan allowance." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to scan my own domain?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The scanner only makes normal public web and DNS requests, never exploits or brute-forces, and refuses private or internal addresses. Only scan domains you own or are authorised to test." }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to my data?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No ad pixels and no third-party analytics. If you request a full report we store your email and scan so you can follow up, and replying to any email we send deletes them." }
         }
       ]
     }
