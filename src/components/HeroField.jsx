@@ -53,23 +53,24 @@ void main() {
   float beam = exp(-trail * 2.0);
   float edge = exp(-trail * 24.0);
 
-  float rings = line * (0.24 + 0.95 * beam) + hair * (0.05 + 0.30 * edge);
+  float rings = line * (0.30 + 1.18 * beam) + hair * (0.06 + 0.42 * edge);
   rings *= smoothstep(0.02, 0.14, r);
-  float glow = 0.085 * exp(-r * 3.0) + 0.09 * edge * smoothstep(0.06, 0.46, r);
+  float glow = 0.10 * exp(-r * 3.0) + 0.16 * edge * smoothstep(0.04, 0.44, r)
+             + 0.06 * beam * smoothstep(0.06, 0.40, r);
 
   // Golden-angle tints: emerald body, orchid where the sweep passes.
   vec3 emerald = mix(vec3(0.388, 0.824, 0.663), vec3(0.063, 0.588, 0.412), uLight);
   vec3 orchid  = mix(vec3(0.780, 0.494, 0.804), vec3(0.600, 0.271, 0.631), uLight);
-  vec3 tint = mix(emerald, orchid, clamp(edge * 1.15 + beam * 0.40, 0.0, 1.0));
+  vec3 tint = mix(emerald, orchid, clamp(edge * 1.35 + beam * 0.78, 0.0, 1.0));
 
-  float alpha = (rings + glow) * mix(1.0, 0.60, uLight);
+  float alpha = (rings + glow) * mix(1.0, 0.68, uLight);
 
   // Dissolve under the copy on the left and softly at the frame.
-  float mask = smoothstep(0.0, 0.40, uv.x) * smoothstep(1.0, 0.78, uv.x)
+  float mask = smoothstep(0.0, 0.34, uv.x) * smoothstep(1.0, 0.78, uv.x)
              * smoothstep(1.0, 0.74, uv.y) * smoothstep(0.0, 0.24, uv.y);
   alpha *= mask;
 
-  gl_FragColor = vec4(tint, clamp(alpha, 0.0, 0.92));
+  gl_FragColor = vec4(tint, clamp(alpha, 0.0, 0.95));
 }
 `;
 

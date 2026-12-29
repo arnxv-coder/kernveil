@@ -104,13 +104,6 @@
   padding: 0;
 }
 
-.marketing-page .eyebrow::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  background: var(--stamp);
-}
-
 .marketing-page .badge {
   display: inline-flex;
   align-items: center;
@@ -1810,11 +1803,16 @@
 }
 
 .plan-tag {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--signal);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid rgb(var(--ga-accent-rgb) / 0.4);
+  border-radius: 999px;
+  background: rgb(var(--ga-accent-rgb) / 0.12);
+  color: var(--ga-accent-ink);
+  letter-spacing: 0.08em;
+  line-height: 1.25;
 }
 
 .plan-price {
@@ -5436,6 +5434,7 @@ html[data-theme="light"] .marketing-page .faq-item[open] .faq-plus {
 
 .cta-orbit-1 {
   inset: 8%;
+  border-color: rgb(var(--ga-accent-rgb) / 0.34);
 }
 
 .cta-orbit-2 {
@@ -5453,8 +5452,8 @@ html[data-theme="light"] .marketing-page .faq-item[open] .faq-plus {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 4px rgb(var(--ring-rgb) / 0.18);
+  background: var(--ga-accent);
+  box-shadow: 0 0 0 4px rgb(var(--ga-accent-rgb) / 0.24), 0 0 18px rgb(var(--ga-accent-rgb) / 0.55);
 }
 
 .cta-orbit-3 {
@@ -6076,6 +6075,7 @@ html[data-theme="light"] .final-cta::after {
 /* --- Golden-angle accents (secondary violet, rare) ----------- */
 .marketing-page .eyebrow::before {
   background: var(--ga-accent);
+  box-shadow: 0 0 0 3px rgb(var(--ga-accent-rgb) / 0.22);
 }
 
 .sg-item:hover .sg-item-index {
@@ -6095,4 +6095,163 @@ html[data-theme="light"] .final-cta::after {
 
 html:not(.kv-motion) .hero-field-canvas {
   transition: opacity 0.4s var(--ease-out);
+}
+/* ============================================================
+   29. Accent presence - orchid (golden-angle secondary) in the hero
+   Emerald still carries the composition. The accent is allowed
+   to show where it means something: the chip, the sweep that
+   finds the weak spot, focus, the featured plan and the CTA seal.
+   ============================================================ */
+.marketing-page {
+  --ga-accent-rgb: 199 126 205;
+}
+
+html[data-theme="light"] .marketing-page {
+  --ga-accent-rgb: 153 69 161;
+}
+
+/* Hero field: let the sweep read. */
+.hero-field {
+  background: radial-gradient(46% 64% at 72% 44%, rgb(var(--ga-accent-rgb) / 0.16), transparent 72%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.2) 24%, #000 48%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.2) 24%, #000 48%, #000 100%);
+}
+
+.hero-field-canvas {
+  opacity: 1;
+}
+
+html[data-theme="light"] .hero-field {
+  background: radial-gradient(46% 64% at 72% 44%, rgb(var(--ga-accent-rgb) / 0.10), transparent 72%);
+}
+
+html[data-theme="light"] .hero-field-canvas {
+  opacity: 0.95;
+}
+
+@media (max-width: 980px) {
+  .hero-field-canvas {
+    opacity: 0.74;
+  }
+
+  html[data-theme="light"] .hero-field-canvas {
+    opacity: 0.78;
+  }
+}
+
+/* Section eyebrows: the accent sets the small labels and their dots. */
+.marketing-page .eyebrow {
+  color: var(--ga-accent-ink);
+}
+
+/* Hero chip. */
+.hero .hero-eyebrow {
+  gap: 9px;
+  padding: 7px 13px 7px 11px;
+  margin-bottom: 24px;
+  border: 1px solid rgb(var(--ga-accent-rgb) / 0.42);
+  border-radius: 999px;
+  background: rgb(var(--ga-accent-rgb) / 0.10);
+  line-height: 1;
+}
+
+.hero .hero-eyebrow::before {
+  width: 6px;
+  height: 6px;
+}
+
+/* Marked word "weak spot." */
+.hero-title .line--mark {
+  padding: 0.17em 0.2em 0.23em 0.16em;
+  margin: -0.17em -0.2em -0.23em -0.16em;
+}
+
+.hero-title .line--mark .line-in {
+  position: relative;
+}
+
+.hero-mark {
+  position: absolute;
+  left: -0.05em;
+  top: -0.035em;
+  width: calc(100% + 0.1em);
+  height: calc(100% + 0.085em);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgb(var(--ga-accent-rgb) / 0.38));
+}
+
+.hero-mark path {
+  fill: none;
+  stroke: var(--ga-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hero-mark-draw 1.1s cubic-bezier(0.55, 0.06, 0.2, 1) 0.92s forwards;
+}
+
+.hero-mark-spark {
+  position: absolute;
+  right: -0.1em;
+  top: -0.02em;
+  width: 0.26em;
+  height: 0.26em;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.3) rotate(-40deg);
+  animation: hero-mark-spark 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1.8s forwards;
+}
+
+.hero-mark-spark path {
+  fill: none;
+  stroke: var(--ga-accent-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes hero-mark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-mark-spark {
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Form focus */
+.hero-domain-row:focus-within .hero-domain-input {
+  border-color: var(--ga-accent);
+}
+
+.hero-domain-input:focus-visible {
+  border-color: var(--ga-accent);
+  outline-color: var(--ga-accent);
+  box-shadow: 0 0 0 4px rgb(var(--ga-accent-rgb) / 0.22);
+}
+
+/* Hero cursor spotlight */
+.hero-spot {
+  background: radial-gradient(620px circle at var(--spot-x, 35%) var(--spot-y, 30%), rgb(var(--ga-accent-rgb) / 0.2), transparent 66%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mark path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .hero-mark-spark {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }

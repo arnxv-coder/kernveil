@@ -9,6 +9,7 @@ import HeroField from "../components/HeroField.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import { usePageMeta } from "../lib/usePageMeta.js";
 
+
 /* Four rules, chosen because each one changes what a visitor can expect from
    the scan itself - not because a compliance checklist asked for it. */
 const SAFEGUARDS = [
@@ -240,7 +241,31 @@ export default function MarketingPage() {
               <h1 className="hero-title">
                 <span className="line"><span className="line-in" data-hero-line>Your website</span></span>
                 <span className="line"><span className="line-in" data-hero-line>might have a</span></span>
-                <span className="line"><span className="line-in" data-hero-line>weak spot.</span></span>
+                <span className="line line--mark">
+                  <span className="line-in" data-hero-line>
+                    weak spot.
+                    <svg
+                      className="hero-mark"
+                      viewBox="0 0 340 96"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        pathLength="1"
+                        d="M 172 8 C 268 6 332 25 333 49 C 334 75 250 90 160 89 C 70 88 8 70 9 47 C 10 23 88 8 186 10"
+                      />
+                    </svg>
+                    <svg
+                      className="hero-mark-spark"
+                      viewBox="0 0 18 18"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M9 1.5v15M1.5 9h15" />
+                    </svg>
+                  </span>
+                </span>
                 <span className="line line-accent"><span className="line-in" data-hero-line>Find it first.</span></span>
               </h1>
               <p className="hero-sub" data-hero-sub>
@@ -287,6 +312,16 @@ export default function MarketingPage() {
                   <span className="hero-trust-item">11 checks · about 10 seconds</span>
                 </p>
               </form>
+              <button
+                type="button"
+                className="btn btn-secondary hero-explain-btn"
+                data-magnetic
+                data-lift-tilt
+                onClick={(e) => openModal("explain", e.currentTarget)}
+              >
+                EXPLAIN
+                <RelayArrow />
+              </button>
             </div>
           </div>
         </section>
@@ -299,7 +334,7 @@ export default function MarketingPage() {
         {/* ============ SAFEGUARDS ============ */}
         <section className="safeguards seam-section" id="safeguards" aria-labelledby="safeguards-title">
           <SectionSeam />
-          <div className="container">
+          <div className="container" data-parallax="28">
             <div className="section-head grid-12" data-reveal>
               <h2 className="section-title" id="safeguards-title">
                 Careful by default,
@@ -330,7 +365,7 @@ export default function MarketingPage() {
         {/* ============ PRICING ============ */}
         <section className="pricing seam-section" id="pricing" aria-labelledby="pricing-title">
           <SectionSeam />
-          <div className="container">
+          <div className="container" data-parallax="28">
             <div className="section-head grid-12" data-reveal>
               <h2 className="section-title" id="pricing-title">
                 Free to check. Cheap to keep watching.
@@ -383,7 +418,7 @@ export default function MarketingPage() {
         {/* ============ FAQ ============ */}
         <section className="faq seam-section" id="faq" aria-labelledby="faq-title">
           <SectionSeam />
-          <div className="container">
+          <div className="container" data-parallax="28">
             <div className="section-head" data-reveal>
               <h2 className="section-title" id="faq-title">Questions, answered plainly.</h2>
               <p className="section-lede">
@@ -413,7 +448,7 @@ export default function MarketingPage() {
         <section className="final-cta seam-section" id="cta">
           <SectionSeam />
           <div className="grain" aria-hidden="true"></div>
-          <div className="container">
+          <div className="container" data-parallax="28">
             <div className="final-cta-inner grid-12">
               <div className="final-cta-copy" data-scrub-in>
                 <h2 className="final-cta-title">Know what matters before it becomes a problem.</h2>
@@ -542,6 +577,37 @@ const MODAL_CONTENT = {
 };
 
 function ModalContent({ modalKey, onClose }) {
+  if (modalKey === "explain") {
+    return (
+      <>
+        <span className="badge badge-teal"><span className="dot"></span>Explain</span>
+        <h3 id="modal-title">What is kernscan?</h3>
+        <p className="modal-explain-copy">
+          kernscan is a free tool that looks at a website, like a doctor checks a
+          patient, and tells you what is wrong and how to fix it.
+        </p>
+        <ol className="modal-explain-steps">
+          <li>
+            <strong>We look at your website.</strong>
+            <span>You type a website name; kernscan goes to look.</span>
+          </li>
+          <li>
+            <strong>We find the weak spots.</strong>
+            <span>Things like a missing lock or a broken security setting.</span>
+          </li>
+          <li>
+            <strong>You get a plain-English fix list.</strong>
+            <span>Clear next steps for each problem, in order.</span>
+          </li>
+        </ol>
+        <div className="modal-actions">
+          <button className="btn btn-secondary" type="button" onClick={onClose}>
+            Back to the site
+          </button>
+        </div>
+      </>
+    );
+  }
   const c = MODAL_CONTENT[modalKey] || MODAL_CONTENT.terms;
   return (
     <>
