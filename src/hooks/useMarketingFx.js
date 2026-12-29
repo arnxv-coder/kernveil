@@ -30,7 +30,7 @@ export function useMarketingFx(rootRef) {
     /* ---------- reduced motion: set final states, skip animation ---------- */
     function reducedPath() {
       gsap.set(
-        "[data-hero-line], [data-hero-sub], [data-hero-cta], [data-hero-note], .hero-sample",
+        "[data-hero-line], [data-hero-sub], [data-hero-cta], [data-hero-note], .hero-field",
         { opacity: 1, y: 0, filter: "blur(0px)" }
       );
       gsap.set(".seam-line", { scaleX: 1 });
@@ -61,10 +61,10 @@ export function useMarketingFx(rootRef) {
           0.42
         )
         .fromTo(
-          ".hero-sample",
-          { opacity: 0, filter: "blur(10px)" },
-          { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.out" },
-          0.28
+          ".hero-field",
+          { opacity: 0 },
+          { opacity: 1, duration: 1.4, ease: "power2.out" },
+          0.1
         );
     }
 
@@ -93,16 +93,37 @@ export function useMarketingFx(rootRef) {
         );
       }
 
-      // Hero depth plane: backdrop drifts slightly for depth; copy and the
-      // example card stay pinned together in their box so nothing detaches
-      // or drifts up into the next section's heading as the page scrolls.
+      // Hero depth plane: the backdrop and the WebGL contour field drift at
+      // different speeds while the copy stays put, so the first screen has
+      // depth without anything detaching from its layout box.
       const hero = $(".hero", root);
       if (hero) {
-        const heroST = () => ({ trigger: hero, start: "top top", end: "bottom top", scrub: true });
+        const heroST = () => ({ trigger: hero, start: "top top", end: "bottom top", scrub: 0.4 });
         const heroBg = $("[data-hero-bg]", root);
-        const heroCopy = $(".hero-copy", root);
-        if (heroBg) gsap.to(heroBg, { y: 20, ease: "none", scrollTrigger: heroST() });
-        if (heroCopy) gsap.set(heroCopy, { y: 0 });
+        const heroField = $(".hero-field", root);
+        if (heroBg) gsap.fromTo(heroBg, { y: -12 }, { y: 34, ease: "none", scrollTrigger: heroST() });
+        if (heroField) {
+          gsap.fromTo(
+            heroField,
+            { yPercent: -3, scale: 1.06 },
+            { yPercent: 9, scale: 1.14, ease: "none", scrollTrigger: heroST() }
+          );
+        }
+        // Copy fades and lifts very slightly as the hero leaves, handing over to
+        // the scan-route stage instead of cutting.
+        const copy = $(".hero-copy", root);
+        if (copy) {
+          gsap.fromTo(
+            copy,
+            { y: 0, opacity: 1 },
+            {
+              y: -42,
+              opacity: 0.2,
+              ease: "none",
+              scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4 },
+            }
+          );
+        }
       }
 
       // Section seams: the hairline draws outward from a center node as the
@@ -136,14 +157,52 @@ export function useMarketingFx(rootRef) {
         );
       });
 
-      // Evidence panel settles once when it first comes into view.
-      if ($(".ef-evidence", root)) {
-        ScrollTrigger.create({
-          trigger: ".ef-evidence",
-          start: "top 85%",
-          once: true,
-          onEnter: () => gsap.fromTo(".ef-evidence", { y: 14 }, { y: 0, duration: 0.8, ease: "power2.out" }),
-        });
+      // Scroll-linked fades: any block tagged [data-scrub-in] fades up from
+      // blur as it enters the lower third and reverses if the visitor scrolls
+      // back. No threshold snap, no pop.
+      $$("[data-scrub-in]", root).forEach((el) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 34, filter: "blur(7px)" },
+          {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top 94%", end: "top 60%", scrub: 0.5 },
+          }
+        );
+      });
+
+      // Section headings get a quiet scrub too: the title settles upward as the
+      // section reaches reading position (reversible, tied to scroll).
+      $$(".seam-section .section-title", root).forEach((title) => {
+        gsap.fromTo(
+          title,
+          { y: 26 },
+          {
+            y: 0,
+            ease: "none",
+            scrollTrigger: { trigger: title, start: "top 96%", end: "top 68%", scrub: 0.5 },
+          }
+        );
+      });
+
+      // Final CTA seal: counter-rotates and rises through the section while the
+      // orbit rings keep spinning on their own CSS animation.
+      const seal = $("[data-seal]", root);
+      if (seal) {
+        gsap.fromTo(
+          seal,
+          { y: 54, rotate: -7, opacity: 0.35 },
+          {
+            y: -18,
+            rotate: 4,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: { trigger: seal, start: "top bottom", end: "bottom top", scrub: 0.5 },
+          }
+        );
       }
     }
 

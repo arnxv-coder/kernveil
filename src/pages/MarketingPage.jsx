@@ -5,40 +5,28 @@ import { RollText, RelayArrow, TraceFrame, CheckIcon } from "../components/Motio
 import { useMarketingFx } from "../hooks/useMarketingFx.js";
 import { useSmoothScroll, getLenis } from "../hooks/useSmoothScroll.js";
 import ScanRouteStage from "../components/ScanRouteStage.jsx";
-import MockSite from "../components/MockSite.jsx";
+import HeroField from "../components/HeroField.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import { usePageMeta } from "../lib/usePageMeta.js";
 
+/* Four rules, chosen because each one changes what a visitor can expect from
+   the scan itself - not because a compliance checklist asked for it. */
 const SAFEGUARDS = [
   {
-    title: "HTTPS only",
-    note: "Strict transport security on every response. Nothing is served over plain HTTP.",
-    path: "M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z",
-  },
-  {
-    title: "One-time codes",
-    note: "HttpOnly cookie, ten-minute expiry, locked after five wrong attempts.",
-    path: "M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z",
-  },
-  {
-    title: "Rate-limited",
-    note: "Scan and code endpoints are capped per IP and per address.",
-    path: "M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+    title: "Private ranges blocked",
+    note: "The scanner refuses internal addresses before it sends a single request.",
   },
   {
     title: "No tracking",
     note: "No ad pixels, no third-party analytics. One first-party performance beacon.",
-    path: "M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243",
   },
   {
-    title: "Private ranges blocked",
-    note: "The scanner refuses internal addresses before it sends a single request.",
-    path: "M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z",
+    title: "One-time codes",
+    note: "HttpOnly cookie, ten-minute expiry, locked after five wrong attempts.",
   },
   {
     title: "Delete on request",
     note: "Reply to any email and we delete your saved address and scans.",
-    path: "M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75",
   },
 ];
 
@@ -54,19 +42,19 @@ const PLANS = [
 const FAQS = [
   {
     q: "Is the website scan really free?",
-    a: "Yes. The 11 standard checks are free, unlimited and need no signup. You only confirm your email when you want the full report delivered to your inbox or want to keep scans in a dashboard.",
+    a: "Yes. The 11 standard checks are free and unlimited, with no signup. You only confirm your email when you want the full report in your inbox or scans saved to a dashboard.",
   },
   {
     q: "Do I need a security background to read the report?",
-    a: "No. Every check is written in plain English: what was found, why it matters and the single next step to fix it. Technical evidence is shown underneath for your developer.",
+    a: "No. Every check is written in plain English: what was found, why it matters, and the one next step to fix it. Technical evidence sits underneath for your developer.",
   },
   {
     q: "What do Premium and Deep scans add?",
-    a: "Premium adds CORS, cookie and CSP policy checks plus five more exposed-file paths. Deep adds HTTP-method, redirect-chain and scoped subdomain checks with 13 more exposure paths. Both use your plan's weekly advanced-scan allowance.",
+    a: "Premium adds CORS, cookie and CSP policy checks plus five more exposed-file paths. Deep adds HTTP-method, redirect-chain and scoped subdomain checks with 13 more paths. Both draw on your plan's weekly advanced-scan allowance.",
   },
   {
     q: "Is it safe to scan my own domain?",
-    a: "The scanner only makes normal public web and DNS requests, never exploits or brute-forces, and refuses private or internal addresses. Only scan domains you own or are authorised to test.",
+    a: "The scanner only makes normal public web and DNS requests - never exploits or brute-force - and refuses private or internal addresses. Only scan domains you own or are authorised to test.",
   },
   {
     q: "What happens to my data?",
@@ -191,18 +179,14 @@ export default function MarketingPage() {
 
           <nav className="nav-desktop" aria-label="Primary">
             <a href="#how-it-works" className="nav-link"><RollText text="How it works" /></a>
-            <a href="#example-finding" className="nav-link"><RollText text="Example report" /></a>
             <a href="#pricing" className="nav-link"><RollText text="Pricing" /></a>
+            <a href="#faq" className="nav-link"><RollText text="FAQ" /></a>
             <Link className="nav-link" to="/demo-entry"><RollText text="Demo" /></Link>
-            <Link className="nav-link" to="/about"><RollText text="About" /></Link>
-            <Link className="nav-link" to="/login"><RollText text="Log in" /></Link>
+            <Link className="nav-link nav-link--login" to="/login"><RollText text="Log in" /></Link>
           </nav>
 
           <div className="header-actions">
             <ThemeToggle />
-            <Link className="btn btn-secondary btn-sm header-signup" to="/register">
-              Sign up
-            </Link>
             <Link className="btn btn-primary btn-sm" to="/scan">
               Free scan
             </Link>
@@ -226,8 +210,8 @@ export default function MarketingPage() {
         <div className={`mobile-menu${mobileOpen ? " is-open" : ""}`} id="mobile-menu">
           <nav className="mobile-menu-nav" aria-label="Mobile">
             <a href="#how-it-works" className="mm-link" onClick={() => setMobileOpen(false)}>How it works</a>
-            <a href="#example-finding" className="mm-link" onClick={() => setMobileOpen(false)}>Example report</a>
             <a href="#pricing" className="mm-link" onClick={() => setMobileOpen(false)}>Pricing</a>
+            <a href="#faq" className="mm-link" onClick={() => setMobileOpen(false)}>FAQ</a>
             <Link className="mm-link" to="/demo-entry" onClick={() => setMobileOpen(false)}>Demo</Link>
             <Link className="mm-link" to="/about" onClick={() => setMobileOpen(false)}>About</Link>
             <Link className="mm-link" to="/login" onClick={() => setMobileOpen(false)}>Log in</Link>
@@ -248,9 +232,11 @@ export default function MarketingPage() {
             <div className="grain" aria-hidden="true"></div>
           </div>
           <div className="hero-spot" aria-hidden="true"></div>
+          <HeroField />
 
           <div className="container hero-inner">
             <div className="hero-copy" data-hero-copy>
+              <p className="eyebrow hero-eyebrow" data-hero-note>Website security scan</p>
               <h1 className="hero-title">
                 <span className="line"><span className="line-in" data-hero-line>Your website</span></span>
                 <span className="line"><span className="line-in" data-hero-line>might have a</span></span>
@@ -262,7 +248,7 @@ export default function MarketingPage() {
                 what to fix next.
               </p>
               <form className="hero-domain-form" onSubmit={onQuickScan} data-hero-cta>
-                <label className="hero-domain-label" htmlFor="hero-domain">Domain to scan</label>
+                <label className="sr-only" htmlFor="hero-domain">Domain to scan</label>
                 <div className="hero-domain-row">
                   <input
                     id="hero-domain"
@@ -296,20 +282,12 @@ export default function MarketingPage() {
                     </span>
                   </button>
                 </div>
-                <p className="hero-domain-note">
-                  <span className="badge badge-teal">Free · no signup</span>
-                  <span>11 standard checks on your live domain.</span>
+                <p className="hero-trust" data-hero-note>
+                  <span className="hero-trust-item"><CheckIcon /> Free, no signup</span>
+                  <span className="hero-trust-item">11 checks · about 10 seconds</span>
                 </p>
               </form>
-              <Link className="hero-demo-link" to="/demo-entry" data-hero-note>
-                <span className="bracket-label"><RollText text="Explore the sample workspace" /></span>
-              </Link>
             </div>
-
-            <aside className="hero-sample" aria-label="Example: a mock website being scanned" data-tilt>
-              <p className="hero-sample-label">Example</p>
-              <MockSite stage="next" />
-            </aside>
           </div>
         </section>
 
@@ -318,87 +296,31 @@ export default function MarketingPage() {
           <ScanRouteStage />
         </section>
 
-        {/* ============ EXAMPLE FINDING ============ */}
-        <section className="example-finding seam-section" id="example-finding">
-          <SectionSeam />
-          <div className="container">
-            <div className="section-head" data-reveal>
-              <h2 className="section-title">Findings you can actually understand</h2>
-              <p className="section-lede">
-                Every finding is written for a founder or generalist first, not for a dedicated
-                security team. Here is an example from the demo workspace.
-              </p>
-            </div>
-
-            <div className="ef-card" data-light data-parallax="26">
-              <header className="ef-head">
-                <div className="ef-title-wrap">
-                  <div className="ef-sev"><span className="sev sev-critical">Critical</span><span className="badge badge-orange">Open</span></div>
-                  <h3 className="ef-title">Publicly exposed storage resource</h3>
-                  <p className="ef-asset mono">Affected asset · prod-web-01 · us-east-1 / acme-retail-primary</p>
-                </div>
-                <Link className="btn btn-secondary btn-sm" to="/demo-finding?id=publicly-exposed-storage">
-                  Open in demo
-                  <RelayArrow />
-                </Link>
-              </header>
-
-              <div className="ef-body">
-                <div className="ef-columns">
-                  <div className="ef-detected">
-                    <h4>What was detected</h4>
-                    <p>The storage resource <code className="mono">acme-retail-primary</code> allows public read access. Its access-control list grants access to <code className="mono">AllUsers</code>, and the resource is reachable from the internet.</p>
-                  </div>
-                  <div className="ef-impact">
-                    <h4>Why it matters</h4>
-                    <p>This resource contains backup data for customer orders. Anyone with internet access could read it. There is no evidence the data has been accessed, but the exposure is open right now.</p>
-                  </div>
-                  <div className="ef-next">
-                    <h4>Recommended next step</h4>
-                    <p>Restrict the access-control list to the application role that owns the resource, verify the change, then re-check for public access.</p>
-                  </div>
-                </div>
-
-                <div className="ef-evidence">
-                  <h4>Evidence</h4>
-                  <div className="evidence-block mono">
-                    <span className="evidence-loc">ACL</span>
-                    <code>urn:acme:storage:acme-retail-primary</code>
-                    <span className="evidence-grant"><i className="gr-dot" style={{"--c": "var(--red)"}}></i> AllUsers:READ</span>
-                  </div>
-                  <div className="evidence-meta">
-                    <span>First detected <b className="mono">Aug 28, 2026</b></span>
-                    <span>Last checked <b className="mono">2 minutes ago</b></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ============ SAFEGUARDS ============ */}
         <section className="safeguards seam-section" id="safeguards" aria-labelledby="safeguards-title">
           <SectionSeam />
           <div className="container">
-            <div className="section-head" data-reveal>
+            <div className="section-head grid-12" data-reveal>
               <h2 className="section-title" id="safeguards-title">
                 Careful by default,
                 <span className="sg-title-accent">quiet by design.</span>
               </h2>
               <p className="section-lede">
-                kernscan is a security product, so we hold ourselves to the same standard we check
-                for you. Here is what that means in practice. No fine print required.
+                We hold ourselves to the same standard we check for you. Four rules we
+                never bend.
               </p>
             </div>
 
-            <ul className="sg-grid" aria-label="Security safeguards">
+            <ul className="sg-grid grid-12" aria-label="Security safeguards">
               {SAFEGUARDS.map((item, i) => (
                 <li className="sg-item" key={item.title} data-reveal data-light style={{ "--i": i }}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d={item.path} />
-                  </svg>
-                  <h3 className="sg-item-title">{item.title}</h3>
-                  <p className="sg-item-note">{item.note}</p>
+                  <span className="sg-item-index mono" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div className="sg-item-body">
+                    <h3 className="sg-item-title">{item.title}</h3>
+                    <p className="sg-item-note">{item.note}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -409,18 +331,17 @@ export default function MarketingPage() {
         <section className="pricing seam-section" id="pricing" aria-labelledby="pricing-title">
           <SectionSeam />
           <div className="container">
-            <div className="section-head" data-reveal>
+            <div className="section-head grid-12" data-reveal>
               <h2 className="section-title" id="pricing-title">
                 Free to check. Cheap to keep watching.
               </h2>
               <p className="section-lede">
-                The standard scan is free and unlimited. Paid plans add monitoring of your
-                domain - we re-scan and email you when something changes - plus a weekly
-                allowance of Premium and Deep scans.
+                Standard scans are free and unlimited. Paid plans add monitoring of your
+                domain and a weekly allowance of Premium and Deep scans.
               </p>
             </div>
 
-            <div className="plan-grid" data-reveal>
+            <div className="plan-grid grid-12" data-reveal>
               {PLANS.map((p) => (
                 <article className={`plan-card${p.featured ? " is-featured" : ""}`} key={p.id} data-light>
                   {p.featured && <TraceFrame />}
@@ -454,8 +375,7 @@ export default function MarketingPage() {
             </div>
 
             <p className="price-note" data-reveal>
-              Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Choose a
-              plan to check out online.
+              Prices in INR, per month. Advanced-scan allowances reset every 7 days.
             </p>
           </div>
         </section>
@@ -467,14 +387,17 @@ export default function MarketingPage() {
             <div className="section-head" data-reveal>
               <h2 className="section-title" id="faq-title">Questions, answered plainly.</h2>
               <p className="section-lede">
-                Short answers to what founders ask before they type in a domain.
+                What founders ask before they type in a domain.
               </p>
             </div>
             <div className="faq-list" data-reveal-group>
-              {FAQS.map((item) => (
+              {FAQS.map((item, i) => (
                 <details className="faq-item" key={item.q} data-reveal data-light>
                   <summary className="faq-q">
-                    <span>{item.q}</span>
+                    <span className="faq-num mono" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="faq-q-text">{item.q}</span>
                     <span className="faq-plus" aria-hidden="true" />
                   </summary>
                   <div className="faq-a">
@@ -491,18 +414,29 @@ export default function MarketingPage() {
           <SectionSeam />
           <div className="grain" aria-hidden="true"></div>
           <div className="container">
-            <div className="final-cta-inner" data-reveal>
-              <h2 className="final-cta-title">Know what matters before it becomes a problem.</h2>
-              <p className="final-cta-sub">
-                Run the free scan and get a plain-English report on your own domain in seconds.
-              </p>
-              <div className="final-cta-actions">
-                <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic data-lift-tilt>
-                  Check my website
-                  <RelayArrow />
-                </Link>
+            <div className="final-cta-inner grid-12">
+              <div className="final-cta-copy" data-scrub-in>
+                <h2 className="final-cta-title">Know what matters before it becomes a problem.</h2>
+                <p className="final-cta-sub">
+                  Run the free scan and get a plain-English report on your own domain in seconds.
+                </p>
+                <div className="final-cta-actions">
+                  <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic data-lift-tilt>
+                    Check my website
+                    <RelayArrow />
+                  </Link>
+                </div>
+                <p className="final-cta-note mono">Free · no signup</p>
               </div>
-              <p className="final-cta-note mono">Free · no signup</p>
+              <div className="final-cta-seal" aria-hidden="true" data-seal>
+                <span className="cta-orbit cta-orbit-1" />
+                <span className="cta-orbit cta-orbit-2" />
+                <span className="cta-orbit cta-orbit-3" />
+                <span className="cta-tile">
+                  <BrandMark />
+                  <span className="cta-beam" />
+                </span>
+              </div>
             </div>
           </div>
         </section>
@@ -510,37 +444,30 @@ export default function MarketingPage() {
 
       {/* ============ FOOTER ============ */}
       <footer className="site-footer" id="site-footer">
-        <div className="container footer-inner">
+        <div className="container footer-inner grid-12">
           <div className="footer-brand">
             <a className="brand" href="#hero" aria-label="kernscan home">
               <BrandMark />
               <span className="brand-name">kernscan</span>
             </a>
             <p className="footer-mission">
-              kernscan exists to make strong, continuous security understandable and attainable
-              for every company, not just those with a security team.
+              Strong, continuous security made understandable and attainable for every
+              company, not just those with a security team.
             </p>
           </div>
 
           <nav className="footer-col" aria-label="Product">
             <span className="footer-col-title">Product</span>
             <a href="#how-it-works">How it works</a>
-            <a href="#example-finding">Example report</a>
-            <a href="#safeguards">Safeguards</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
-            <Link to="/guides">Guides</Link>
             <Link to="/scan">Free scan</Link>
-            <Link to="/login">Log in</Link>
-            <Link to="/register">Create account</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Explore">
             <span className="footer-col-title">Explore</span>
-            <Link to="/demo">Overview demo</Link>
-            <Link to="/demo-assets">Assets demo</Link>
-            <Link to="/demo-findings">Findings demo</Link>
-            <Link to="/demo-connectors">Connectors demo</Link>
+            <Link to="/demo-entry">Demo workspace</Link>
+            <Link to="/guides">Guides</Link>
             <Link to="/about">About</Link>
           </nav>
 

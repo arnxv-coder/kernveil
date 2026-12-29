@@ -4,8 +4,10 @@ import { reducedMotion } from "../lib/web.js";
 /*
  * The scan route: a drawn-path scroll stage.
  * Six legs ink themselves as the visitor scrolls the runway; a marker rides the
- * line, the checks-read counter ticks up, and the caption changes with the leg.
- * The geometry and captions match the checks the scanner actually runs.
+ * line, the checks-read counter ticks up, and the step copy cross-fades with
+ * the leg (opacity, lift and blur are all driven by scroll progress, so text
+ * never pops in). The geometry and captions match the checks the scanner
+ * actually runs.
  */
 
 const START = { x: 44, y: 150 };
@@ -105,6 +107,25 @@ const TAG_LABEL = { pass: "PASS", warn: "WARN", out: "OUT" };
 const pad2 = (n) => String(n).padStart(2, "0");
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+const smoothstep = (a, b, v) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+/* Scroll-linked state for one step pane, given its signed distance x = u - i
+   from the playhead (0 = this step owns the stage, +1 = next step begins). */
+function paneState(x, i, count) {
+  // Each step fades out completely (0.76 → 1.0) before the next fades in
+  // (0 → 0.24), so copy never overlaps and never pops.
+  const enter = i === 0 ? 1 : smoothstep(0, 0.24, x);
+  const exit = i === count - 1 ? 1 : 1 - smoothstep(0.76, 1, x);
+  const o = enter * exit;
+  return {
+    o,
+    y: (1 - enter) * 18 - (1 - exit) * 14,
+    blur: (1 - o) * 6,
+  };
+}
 
 export default function ScanRouteStage() {
   const [active, setActive] = useState(0);
@@ -112,6 +133,8 @@ export default function ScanRouteStage() {
   const pinRef = useRef(null);
   const legRefs = useRef([]);
   const stationRefs = useRef([]);
+  const labelRefs = useRef([]);
+  const paneRefs = useRef([]);
   const riderRef = useRef(null);
   const counterRef = useRef(null);
   const barRef = useRef(null);
@@ -122,12 +145,26 @@ export default function ScanRouteStage() {
     const pin = pinRef.current;
     const legs = legRefs.current.slice(0, ROUTE.length);
     const stations = stationRefs.current;
+    const panes = paneRefs.current.slice(0, ROUTE.length);
+    const labels = labelRefs.current.slice(0, ROUTE.length);
     const rider = riderRef.current;
     const counter = counterRef.current;
     const bar = barRef.current;
     if (!runway || !pin || !rider || !counter || !bar || legs.some((path) => !path)) {
       return undefined;
     }
+
+    const settlePanes = (showIndex) => {
+      panes.forEach((pane, i) => {
+        if (!pane) return;
+        const on = i === showIndex;
+        pane.style.opacity = on ? "1" : "0";
+        pane.style.transform = "none";
+        pane.style.filter = "none";
+        pane.style.visibility = on ? "visible" : "hidden";
+        pane.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+    };
 
     if (reducedMotion()) {
       legs.forEach((path) => {
@@ -139,8 +176,11 @@ export default function ScanRouteStage() {
           node.classList.remove("is-active");
         }
       });
+      labels.forEach((label, i) => label?.classList.add("is-done", i === ROUTE.length - 1 && "is-active"));
       counter.textContent = String(TOTAL_CHECKS);
       bar.style.transform = "scaleX(1)";
+      settlePanes(ROUTE.length - 1);
+      activeRef.current = ROUTE.length - 1;
       setActive(ROUTE.length - 1);
       return undefined;
     }
@@ -168,6 +208,20 @@ export default function ScanRouteStage() {
       const idx = Math.min(legs.length - 1, Math.floor(u));
       const k = easeOutCubic(clamp01(u - idx));
 
+      // Step copy: fade, lift and blur are functions of the same progress
+      // value that draws the route, so each sentence leaves before the next
+      // one arrives instead of snapping into place.
+      panes.forEach((pane, i) => {
+        if (!pane) return;
+        const { o, y, blur } = paneState(u - i, i, legs.length);
+        pane.style.opacity = o.toFixed(3);
+        pane.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+        pane.style.filter = o > 0.995 ? "none" : `blur(${blur.toFixed(2)}px)`;
+        const hidden = o < 0.02;
+        pane.style.visibility = hidden ? "hidden" : "visible";
+        pane.setAttribute("aria-hidden", i === idx ? "false" : "true");
+      });
+
       legs.forEach((path, i) => {
         const progress = easeOutCubic(clamp01(u - i));
         path.style.strokeDashoffset = String(1 - progress);
@@ -177,6 +231,12 @@ export default function ScanRouteStage() {
         if (!node) return;
         node.classList.toggle("is-done", u >= i + 1 - 1e-9);
         node.classList.toggle("is-active", i === idx);
+      });
+
+      labels.forEach((label, i) => {
+        if (!label) return;
+        label.classList.toggle("is-done", u >= i + 1 - 1e-9);
+        label.classList.toggle("is-active", i === idx);
       });
 
       const path = legs[idx];
@@ -223,23 +283,39 @@ export default function ScanRouteStage() {
           </div>
 
           <div className="rt-stage">
-            <div className="rt-copy">
-              <div className="rt-meta mono" aria-hidden="true">
-                <span className="rt-step">
-                  {pad2(active + 1)} <span className="rt-of">/ {pad2(ROUTE.length)}</span>
-                </span>
-                <span className="rt-kicker">{leg.kicker}</span>
-              </div>
-              <h3 className="rt-title">{leg.title}</h3>
-              <p className="rt-body">{leg.body}</p>
-              <ul className="rt-log mono" aria-hidden="true">
-                {leg.log.map((row) => (
-                  <li key={row.rec} className={`rt-log-row rt-log-${row.tag}`}>
-                    <span className="rt-log-tag">{TAG_LABEL[row.tag]}</span>
-                    <span className="rt-log-rec">{row.rec}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="rt-copy rt-panes">
+              {ROUTE.map((step, i) => (
+                <div
+                  key={step.kicker}
+                  className="rt-pane"
+                  ref={(el) => {
+                    paneRefs.current[i] = el;
+                  }}
+                  style={{
+                    opacity: i === 0 ? 1 : 0,
+                    transform: i === 0 ? "none" : "translate3d(0, 16px, 0)",
+                    visibility: i === 0 ? "visible" : "hidden",
+                  }}
+                  aria-hidden={i === 0 ? "false" : "true"}
+                >
+                  <div className="rt-meta mono" aria-hidden="true">
+                    <span className="rt-step">
+                      {pad2(i + 1)} <span className="rt-of">/ {pad2(ROUTE.length)}</span>
+                    </span>
+                    <span className="rt-kicker">{step.kicker}</span>
+                  </div>
+                  <h3 className="rt-title">{step.title}</h3>
+                  <p className="rt-body">{step.body}</p>
+                  <ul className="rt-log mono" aria-hidden="true">
+                    {step.log.map((row) => (
+                      <li key={row.rec} className={`rt-log-row rt-log-${row.tag}`}>
+                        <span className="rt-log-tag">{TAG_LABEL[row.tag]}</span>
+                        <span className="rt-log-rec">{row.rec}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
 
             <figure className="rt-figure">
@@ -302,9 +378,12 @@ export default function ScanRouteStage() {
                 </svg>
 
                 <div className="rt-labels" aria-hidden="true">
-                  {STATIONS.map((station) => (
+                  {STATIONS.map((station, i) => (
                     <span
                       key={station.id}
+                      ref={(el) => {
+                        labelRefs.current[i] = el;
+                      }}
                       className={`rt-label${station.id === "report" ? " rt-label--end" : ""}`}
                       style={{
                         left: `${((station.x / 744) * 100).toFixed(2)}%`,
@@ -323,10 +402,6 @@ export default function ScanRouteStage() {
                   aria-hidden="true"
                 />
               </div>
-
-              <figcaption className="rt-figcap mono" aria-hidden="true">
-                Sample trace — your scan shows the records it actually found.
-              </figcaption>
             </figure>
 
             <p className="sr-only" aria-live="polite" aria-atomic="true">
