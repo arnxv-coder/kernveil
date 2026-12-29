@@ -308,27 +308,11 @@ export default function MarketingPage() {
                   </button>
                 </div>
                 <p className="hero-trust" data-hero-note>
-                  <span className="hero-trust-item"><CheckIcon /> Free, no signup</span>
-                  <span className="hero-trust-item">11 checks · about 10 seconds</span>
+                  <span className="hero-trust-item"><CheckIcon /> Free, no signup · 11 checks · ~10 seconds</span>
                 </p>
               </form>
-              <button
-                type="button"
-                className="btn btn-secondary hero-explain-btn"
-                data-magnetic
-                data-lift-tilt
-                onClick={(e) => openModal("explain", e.currentTarget)}
-              >
-                EXPLAIN
-                <RelayArrow />
-              </button>
             </div>
           </div>
-        </section>
-
-        {/* ============ HOW IT WORKS ============ */}
-        <section className="howitsworks" id="how-it-works">
-          <ScanRouteStage />
         </section>
 
         {/* ============ SAFEGUARDS ============ */}
@@ -444,37 +428,7 @@ export default function MarketingPage() {
           </div>
         </section>
 
-        {/* ============ FINAL CTA ============ */}
-        <section className="final-cta seam-section" id="cta">
-          <SectionSeam />
-          <div className="grain" aria-hidden="true"></div>
-          <div className="container" data-parallax="28">
-            <div className="final-cta-inner grid-12">
-              <div className="final-cta-copy" data-scrub-in>
-                <h2 className="final-cta-title">Know what matters before it becomes a problem.</h2>
-                <p className="final-cta-sub">
-                  Run the free scan and get a plain-English report on your own domain in seconds.
-                </p>
-                <div className="final-cta-actions">
-                  <Link className="btn btn-primary btn-lg" to="/scan" data-magnetic data-lift-tilt>
-                    Check my website
-                    <RelayArrow />
-                  </Link>
-                </div>
-                <p className="final-cta-note mono">Free · no signup</p>
-              </div>
-              <div className="final-cta-seal" aria-hidden="true" data-seal>
-                <span className="cta-orbit cta-orbit-1" />
-                <span className="cta-orbit cta-orbit-2" />
-                <span className="cta-orbit cta-orbit-3" />
-                <span className="cta-tile">
-                  <BrandMark />
-                  <span className="cta-beam" />
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+
       </main>
 
       {/* ============ FOOTER ============ */}
@@ -577,37 +531,6 @@ const MODAL_CONTENT = {
 };
 
 function ModalContent({ modalKey, onClose }) {
-  if (modalKey === "explain") {
-    return (
-      <>
-        <span className="badge badge-teal"><span className="dot"></span>Explain</span>
-        <h3 id="modal-title">What is kernscan?</h3>
-        <p className="modal-explain-copy">
-          kernscan is a free tool that looks at a website, like a doctor checks a
-          patient, and tells you what is wrong and how to fix it.
-        </p>
-        <ol className="modal-explain-steps">
-          <li>
-            <strong>We look at your website.</strong>
-            <span>You type a website name; kernscan goes to look.</span>
-          </li>
-          <li>
-            <strong>We find the weak spots.</strong>
-            <span>Things like a missing lock or a broken security setting.</span>
-          </li>
-          <li>
-            <strong>You get a plain-English fix list.</strong>
-            <span>Clear next steps for each problem, in order.</span>
-          </li>
-        </ol>
-        <div className="modal-actions">
-          <button className="btn btn-secondary" type="button" onClick={onClose}>
-            Back to the site
-          </button>
-        </div>
-      </>
-    );
-  }
   const c = MODAL_CONTENT[modalKey] || MODAL_CONTENT.terms;
   return (
     <>
