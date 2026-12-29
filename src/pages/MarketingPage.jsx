@@ -319,7 +319,7 @@ export default function MarketingPage() {
         <section className="safeguards seam-section" id="safeguards" aria-labelledby="safeguards-title">
           <SectionSeam />
           <div className="container" data-parallax="28">
-            <div className="section-head grid-12" data-reveal>
+            <div className="section-head grid-12" data-reveal data-scrub-in>
               <h2 className="section-title" id="safeguards-title">
                 Careful by default,
                 <span className="sg-title-accent">quiet by design.</span>
@@ -330,7 +330,7 @@ export default function MarketingPage() {
               </p>
             </div>
 
-            <ul className="sg-grid grid-12" aria-label="Security safeguards">
+            <ul className="sg-grid grid-12" aria-label="Security safeguards" data-parallax="14">
               {SAFEGUARDS.map((item, i) => (
                 <li className="sg-item" key={item.title} data-reveal data-light style={{ "--i": i }}>
                   <span className="sg-item-index mono" aria-hidden="true">
@@ -350,7 +350,7 @@ export default function MarketingPage() {
         <section className="pricing seam-section" id="pricing" aria-labelledby="pricing-title">
           <SectionSeam />
           <div className="container" data-parallax="28">
-            <div className="section-head grid-12" data-reveal>
+            <div className="section-head grid-12" data-reveal data-scrub-in>
               <h2 className="section-title" id="pricing-title">
                 Free to check. Cheap to keep watching.
               </h2>
@@ -403,7 +403,7 @@ export default function MarketingPage() {
         <section className="faq seam-section" id="faq" aria-labelledby="faq-title">
           <SectionSeam />
           <div className="container" data-parallax="28">
-            <div className="section-head" data-reveal>
+            <div className="section-head" data-reveal data-scrub-in>
               <h2 className="section-title" id="faq-title">Questions, answered plainly.</h2>
               <p className="section-lede">
                 What founders ask before they type in a domain.
@@ -432,8 +432,8 @@ export default function MarketingPage() {
       </main>
 
       {/* ============ FOOTER ============ */}
-      <footer className="site-footer" id="site-footer">
-        <div className="container footer-inner grid-12">
+      <footer className="site-footer" id="site-footer" data-reveal>
+        <div className="container footer-inner grid-12" data-parallax="12">
           <div className="footer-brand">
             <a className="brand" href="#hero" aria-label="kernscan home">
               <BrandMark />

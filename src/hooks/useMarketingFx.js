@@ -124,6 +124,35 @@ export function useMarketingFx(rootRef) {
             }
           );
         }
+
+        // Hero title lines drift at staggered speeds for a parallax depth cue
+        // inside the headline itself (reversible, tied to scroll).
+        $$(".hero-title .line-in", root).forEach((line, i) => {
+          gsap.fromTo(
+            line,
+            { y: 0 },
+            {
+              y: -10 - i * 6,
+              ease: "none",
+              scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.5 },
+            }
+          );
+        });
+
+        // Hero spotlight expands and fades as the section scrolls away.
+        const spot = $(".hero-spot", root);
+        if (spot) {
+          gsap.fromTo(
+            spot,
+            { scale: 1, opacity: 1 },
+            {
+              scale: 1.6,
+              opacity: 0,
+              ease: "none",
+              scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.5 },
+            }
+          );
+        }
       }
 
       // Section seams: the hairline draws outward from a center node as the
@@ -189,21 +218,280 @@ export function useMarketingFx(rootRef) {
       });
 
       // Final CTA seal: counter-rotates and rises through the section while the
-      // orbit rings keep spinning on their own CSS animation.
-      const seal = $("[data-seal]", root);
-      if (seal) {
+      // Safeguards ledger: each row lifts and brightens into place as the
+      // section reaches reading position, staggered so the list reads top-down.
+      $$(".sg-item", root).forEach((item) => {
         gsap.fromTo(
-          seal,
-          { y: 54, rotate: -7, opacity: 0.35 },
+          item,
+          { y: 34, opacity: 0.35 },
           {
-            y: -18,
-            rotate: 4,
+            y: 0,
             opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: item,
+              start: "top 92%",
+              end: "top 62%",
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+
+      // Pricing ledger: cards rise in sequence, the featured plan leading.
+      $$(".plan-card", root).forEach((card) => {
+        gsap.fromTo(
+          card,
+          { y: 40, opacity: 0.4 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 94%",
+              end: "top 64%",
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+
+      // FAQ rows: slide in from the left as the section scrolls into view.
+      $$(".faq-item", root).forEach((item) => {
+        gsap.fromTo(
+          item,
+          { x: -24, opacity: 0.4 },
+          {
+            x: 0,
+            opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: item,
+              start: "top 96%",
+              end: "top 70%",
+              scrub: 0.5,
+            },
+          }
+        );
+      });
+
+      // Hero spotlight: brightens and drifts as the hero is on screen, then
+      // fades out as the visitor scrolls past the first fold.
+      const spot = $(".hero-spot", root);
+      if (spot) {
+        gsap.fromTo(
+          spot,
+          { opacity: 0.35, scale: 0.85, y: -12 },
+          {
+            opacity: 1,
+            scale: 1.05,
+            y: 18,
             ease: "none",
-            scrollTrigger: { trigger: seal, start: "top bottom", end: "bottom top", scrub: 0.5 },
+            scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.5 },
           }
         );
       }
+
+      // Hero background rings: parallax drift opposite to the copy so the
+      // field feels deep behind the type.
+      const heroBg = $("[data-hero-bg]", root);
+      if (heroBg) {
+        gsap.fromTo(
+          heroBg,
+          { y: -24, opacity: 0.7 },
+          {
+            y: 36,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 },
+          }
+        );
+      }
+
+      // Safeguards index numerals: scale in from a small size so the ledger
+      // reads top-down as the section scrolls into view.
+      $$(".sg-item-index", root).forEach((idx) => {
+        gsap.fromTo(
+          idx,
+          { scale: 0.6, opacity: 0.3 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: idx,
+              start: "top 94%",
+              end: "top 64%",
+              scrub: 0.5,
+            },
+          }
+        );
+      });
+
+      // Pricing amounts: lift and settle as each card enters.
+      $$(".plan-amount", root).forEach((amt) => {
+        gsap.fromTo(
+          amt,
+          { y: 14, opacity: 0.5, scale: 0.92 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: amt,
+              start: "top 94%",
+              end: "top 66%",
+              scrub: 0.5,
+            },
+          }
+        );
+      });
+
+      // FAQ plus glyphs: rotate a quarter turn as the row enters.
+      $$(".faq-plus", root).forEach((plus) => {
+        gsap.fromTo(
+          plus,
+          { rotation: -90, opacity: 0.4 },
+          {
+            rotation: 0,
+            opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: plus,
+              start: "top 96%",
+              end: "top 72%",
+              scrub: 0.5,
+            },
+          }
+        );
+      });
+
+      // Footer mission: fade in after the brand mark lands.
+      const mission = $(".footer-mission", root);
+      if (mission) {
+        gsap.fromTo(
+          mission,
+          { y: 18, opacity: 0.4 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: mission,
+              start: "top bottom",
+              end: "top 75%",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      // Footer: drifts up gently as it enters, handing off from the CTA.
+      const footer = $(".site-footer", root);
+      if (footer) {
+        gsap.fromTo(
+          footer,
+          { y: 30, opacity: 0.6 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: footer,
+              start: "top bottom",
+              end: "top 80%",
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      // Hero spotlight: the accent glow follows scroll as a slow drift, so the
+      // first screen keeps breathing even after the pointer leaves.
+      const spotScroll = $(".hero-spot", root);
+      if (spotScroll) {
+        gsap.fromTo(
+          spotScroll,
+          { y: -18, opacity: 0.55 },
+          {
+            y: 22,
+            opacity: 0.85,
+            ease: "none",
+            scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 },
+          }
+        );
+      }
+
+      // Hero copy: eyebrow, sub and trust line peel away at staggered rates so
+      // the headline stays anchored while the supporting text drifts.
+      const eyebrow = $(".hero-eyebrow", root);
+      if (eyebrow) {
+        gsap.fromTo(
+          eyebrow,
+          { y: 0, opacity: 1 },
+          { y: -10, opacity: 0.5, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.5 } }
+        );
+      }
+      const sub = $(".hero-sub", root);
+      if (sub) {
+        gsap.fromTo(
+          sub,
+          { y: 0, opacity: 1 },
+          { y: -6, opacity: 0.6, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.5 } }
+        );
+      }
+      const trust = $(".hero-trust", root);
+      if (trust) {
+        gsap.fromTo(
+          trust,
+          { y: 0, opacity: 1 },
+          { y: -4, opacity: 0.4, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.5 } }
+        );
+      }
+
+      // Safeguards indices: the mono numerals slide right as their row lands,
+      // reinforcing the top-down reading order.
+      $$(".sg-item-index", root).forEach((idx) => {
+        gsap.fromTo(
+          idx,
+          { x: 0 },
+          {
+            x: 10,
+            ease: "none",
+            scrollTrigger: { trigger: idx.parentElement, start: "top 95%", end: "top 55%", scrub: 0.6 },
+          }
+        );
+      });
+
+      // Pricing: the featured plan scales up slightly as it enters, the others
+      // hold their place, so the recommended tier reads as the focal point.
+      $$(".plan-card.is-featured", root).forEach((card) => {
+        gsap.fromTo(
+          card,
+          { scale: 0.97, opacity: 0.7 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: { trigger: card, start: "top 95%", end: "top 60%", scrub: 0.5 },
+          }
+        );
+      });
+
+      // FAQ answers: subtle leftward settle so the open row feels anchored.
+      $$(".faq-q-text", root).forEach((t) => {
+        gsap.fromTo(
+          t,
+          { x: 0 },
+          {
+            x: 4,
+            ease: "none",
+            scrollTrigger: { trigger: t.closest(".faq-item"), start: "top 96%", end: "top 72%", scrub: 0.5 },
+          }
+        );
+      });
     }
 
     const ctx = gsap.context(() => {
