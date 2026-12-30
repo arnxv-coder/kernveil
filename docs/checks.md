@@ -84,6 +84,9 @@ Codebase scans run locally in the Node and Python packages. Files are skipped if
 | `gitignore-gaps` | standard | Sensitive local files that are not ignored by git |
 | `code-patterns` | premium | Dangerous constructs: `eval`, `new Function`, disabled TLS verification, SQL concatenation, shell strings, weak hashes, insecure randomness, open CORS, unsafe HTML insertion, request-driven redirects, unsafe deserialization, JWT decode without verify, weak ciphers, static IVs, path traversal, prototype pollution, credentials in URLs, debug mode, secrets in logs |
 | `dependencies` | premium | `npm audit` advisories from lockfiles (runtime dependencies at Premium; all dependencies at Deep) |
+| `versions-locked` | premium | `requirements.txt` entries are pinned (`pkg==1.2.3`)
+| `duplicate-versions` | premium | No duplicate version copies (`_backup`, `_old`, `_v1`/`_v2` filenames)
+| `wasteful-polling` | premium | No `setInterval` in scanned source files
 | `tracked-secrets` | premium | Secret-looking files committed to git |
 | `git-history` | deep | Secrets ever committed, scanning up to 300 recent commits |
 | `entropy-sweep` | deep | Wider entropy sweep including base64-decoded content |

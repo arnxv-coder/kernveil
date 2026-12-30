@@ -35,6 +35,12 @@ Examples of what the pattern checks look for: `eval`, `new Function`, disabled T
 - **Deep** audits all dependencies.
 - npm lockfiles are supported. Other ecosystems report `unknown` rather than a guessed pass.
 
+### Pinned requirements, duplicate versions and wasteful polling (Premium)
+
+- **Premium** also requires `requirements.txt` entries to be pinned (`pkg==1.2.3`).
+- **Premium** reports duplicate version copies (`_backup`, `_old`, `_v1`/`_v2` filenames).
+- **Premium** reports `setInterval` usage in scanned source files.
+
 ### Git history and infrastructure (Deep)
 
 - Secret-looking strings added in up to **300 recent commits** (with base64 decoding where useful).

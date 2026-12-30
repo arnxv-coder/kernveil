@@ -28,12 +28,14 @@ import { rejectCrossOrigin } from "./_lib/originGuard.js";
    ============================================================ */
 
 import { scanHost, toPreview, normalizeHost } from "./_lib/scanCore.js";
+import { verifyOwnership } from "./_lib/ownership.js";
 import { buildReportHtml, buildReportText, buildReportSubject } from "./_lib/reportEmail.js";
 import { validateEmail } from "./_lib/emailGuard.js";
 import { send } from "./_lib/mailer.js";
 import { checkToken, tokenFromCookie, cookieHeader } from "./_lib/verifyToken.js";
 import { hasDb } from "./_lib/db.js";
 import { getPlan, hitLimit, saveLead, saveScan } from "./_lib/store.js";
+import { saveFindings } from "./_lib/findings.js";
 import { maskEmail } from "./_lib/logSafe.js";
 import { PLANS, deepLimitFor, planFor } from "./_lib/plans.js";
 import { takeDeepQuota } from "./_lib/deepQuota.js";
@@ -182,6 +184,7 @@ async function handler(req, res) {
   let code;
   let ref = "";
   let depth = "standard";
+  let ownershipToken = "";
   try {
     const raw = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     // Honeypot: this field is hidden from people, so anything in it is a bot.
@@ -192,6 +195,7 @@ async function handler(req, res) {
     depth = raw.depth === "deep" ? "deep" : raw.depth === "premium" ? "premium" : "standard";
     email = typeof raw.email === "string" ? raw.email.trim().toLowerCase() : "";
     code = typeof raw.code === "string" ? raw.code.trim() : "";
+    ownershipToken = typeof raw.ownershipToken === "string" ? raw.ownershipToken.trim() : "";
     // Campaign source from the bio link (?ref=ig). Cosmetic, so sanitize
     // rather than reject: it only ever appears in the owner's lead email.
     ref = typeof raw.ref === "string" ? raw.ref.trim().toLowerCase().slice(0, 32).replace(/[^a-z0-9_-]/g, "") : "";
@@ -287,8 +291,33 @@ async function handler(req, res) {
       }
     }
 
-    const result = await scanHost(host, { depth });
+    // Active scanning of a domain requires proof of ownership: the visitor
+    // must publish _kernscan-verify.<host> as a DNS TXT record containing the
+    // token issued by /api/ownership. Without it we only return the preview.
     const wantsFull = Boolean(verifiedEmail);
+    let ownershipOk = false;
+    if (verifiedEmail && ownershipToken) {
+      try {
+        const checked = await verifyOwnership(host, ownershipToken);
+        ownershipOk = Boolean(checked.verified);
+        if (!ownershipOk) {
+          logEvent("info", "ownership_rejected", { host, reason: checked.reason });
+        }
+      } catch (e) {
+        console.warn(`[scan] ownership check failed: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+      }
+    }
+
+    if (wantsFull && !ownershipOk) {
+      return res.status(401).json({
+        error: "Prove you own this domain before a full scan.",
+        field: "ownershipToken",
+        needsOwnership: true,
+        txtName: `_kernscan-verify.${host}`,
+      });
+    }
+
+    const result = await scanHost(host, { depth });
 
     if (!result.dnsOk) {
       return res.status(200).json({
@@ -310,6 +339,18 @@ async function handler(req, res) {
       });
     }
 
+    // Findings are derived from fail/warn checks and stored separately
+    // from the check-level payload so a full report can surface them.
+    const findings = (result.checks || [])
+      .filter((c) => c.status === "fail" || c.status === "warn")
+      .map((c) => ({
+        rule: c.rule,
+        summary: c.summary,
+        evidence: c.evidence || [],
+        weight: c.weight || 0,
+        fix: c.fix || null,
+      }));
+
     const report = {
       host: result.host,
       depth: result.depth,
@@ -318,6 +359,9 @@ async function handler(req, res) {
       grade: result.grade,
       totals: result.totals,
       checks: result.checks,
+      coverage: result.coverage,
+      complete: result.complete,
+      findings,
     };
 
     // The report email and the database writes do not depend on each other,
@@ -345,6 +389,11 @@ async function handler(req, res) {
       await saveLead({ email: verifiedEmail, host: result.host, scanId, ref });
     } catch (e) {
       console.warn(`[scan] could not save lead: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
+    }
+    try {
+      await saveFindings({ scanId, host: result.host, checks: result.checks || [] });
+    } catch (e) {
+      console.warn(`[scan] could not save findings: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
     }
 
     // The report goes to their inbox. If that fails we fall back to

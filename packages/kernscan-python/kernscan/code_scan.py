@@ -102,6 +102,9 @@ RULES = [
     {"id": "gitignore-gaps", "title": "Version-control hygiene", "weight": 6},
     {"id": "code-patterns", "title": "Dangerous code patterns", "weight": 14, "tier": "premium"},
     {"id": "dependencies", "title": "Dependency vulnerabilities", "weight": 14, "tier": "premium"},
+    {"id": "versions-locked", "title": "Versions are locked", "weight": 12, "tier": "premium"},
+    {"id": "duplicate-versions", "title": "No duplicate versions", "weight": 12, "tier": "premium"},
+    {"id": "wasteful-polling", "title": "No wasteful polling", "weight": 12, "tier": "premium"},
     {"id": "tracked-secrets", "title": "Secret files tracked by git", "weight": 16, "tier": "premium"},
     {"id": "git-history", "title": "Leaked secrets in git history", "weight": 18, "tier": "deep"},
     {"id": "entropy-sweep", "title": "Wide entropy sweep", "weight": 12, "tier": "deep"},
@@ -731,6 +734,74 @@ def _load_ignore(root: Path):
     return lambda rel: any(r.search(rel) for r in rules)
 
 
+def _version_lock_findings(abs_root: Path, rels: list[str]) -> list[dict]:
+    findings: list[dict] = []
+    for rel in rels:
+        if Path(rel).name != "requirements.txt":
+            continue
+        text = _read_textable(abs_root / rel)
+        if text is None:
+            continue
+        for i, line in enumerate(text.splitlines(), start=1):
+            raw = line.strip()
+            if not raw or raw.startswith("#") or "kernscan-ignore" in raw:
+                continue
+            if "==" not in raw:
+                findings.append({
+                    "rule": "versions-locked",
+                    "severity": "medium",
+                    "file": rel,
+                    "line": i,
+                    "message": "requirements.txt entry is not pinned: " + raw,
+                    "evidence": "pin it, e.g. pkg==1.2.3",
+                })
+    return findings
+
+
+def _duplicate_version_findings(rels: list[str]) -> list[dict]:
+    findings: list[dict] = []
+    dup_re = re.compile(r"(_backup|_old|_v\d)$")
+    for rel in rels:
+        base = Path(rel).name
+        if "." in base:
+            base = base.rsplit(".", 1)[0]
+        if dup_re.search(base):
+            findings.append({
+                "rule": "duplicate-versions",
+                "severity": "low",
+                "file": rel,
+                "line": 1,
+                "message": "Possible duplicate version copy: " + Path(rel).name,
+                "evidence": "keep the copy that is actually used",
+            })
+    return findings
+
+
+def _polling_findings(files: list[Path], rels: list[str]) -> list[dict]:
+    findings: list[dict] = []
+    js_exts = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
+    interval_re = re.compile(r"\bsetInterval\s*\(")
+    for idx, file in enumerate(files):
+        if file.suffix not in js_exts:
+            continue
+        text = _read_textable(file)
+        if text is None:
+            continue
+        for i, line in enumerate(text.splitlines(), start=1):
+            if len(line) > 4000 or "kernscan-ignore" in line:
+                continue
+            if interval_re.search(line):
+                findings.append({
+                    "rule": "wasteful-polling",
+                    "severity": "medium",
+                    "file": rels[idx],
+                    "line": i,
+                    "message": "setInterval polling detected - pause when the screen is hidden and clean up on unmount",
+                    "evidence": line.strip()[:60],
+                })
+    return findings[:20]
+
+
 def code_scan(root: str | Path, depth: str = "standard") -> dict:
     """Scan a directory for leaked secrets and dangerous patterns.
 
@@ -755,6 +826,9 @@ def code_scan(root: str | Path, depth: str = "standard") -> dict:
     if depth != "standard":
         all_findings.extend(_pattern_findings(files, rels))
         all_findings.extend(_tracked_secrets(abs_root))
+        all_findings.extend(_version_lock_findings(abs_root, rels))
+        all_findings.extend(_duplicate_version_findings(rels))
+        all_findings.extend(_polling_findings(files, rels))
     if depth == "deep":
         all_findings.extend(_entropy_sweep(files, rels))
         all_findings.extend(_infra_findings(files, rels))

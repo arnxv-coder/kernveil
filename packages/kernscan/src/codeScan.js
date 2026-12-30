@@ -735,6 +735,80 @@ function cloudflareCheck(root, files, rels) {
   return { id: "cloudflare", title: "Cloudflare Workers configuration", status, findings, count: findings.length };
 }
 
+// Audit checklist (Pre-Launch Security Audit):
+// 9.2 versions are locked (requirements.txt pins),
+// 11.3 no duplicate or fallback version copies,
+// 11.1 no wasteful polling (setInterval).
+function versionLockFindings(root, rels) {
+  const findings = [];
+  for (const rel of rels) {
+    if (path.basename(rel) !== "requirements.txt") continue;
+    const text = readTextable(path.join(root, rel));
+    if (text === null) continue;
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i].trim();
+      if (!raw || raw.startsWith("#") || raw.includes("kernscan-ignore")) continue;
+      if (!/==/.test(raw)) {
+        findings.push({
+          rule: "versions-locked",
+          severity: "medium",
+          file: rel,
+          line: i + 1,
+          message: "requirements.txt entry is not pinned: " + raw,
+          evidence: "pin it, e.g. pkg==1.2.3",
+        });
+      }
+    }
+  }
+  return findings;
+}
+
+function duplicateVersionFindings(rels) {
+  const findings = [];
+  for (const rel of rels) {
+    const base = path.basename(rel).replace(/\.[^.]+$/, "");
+    if (/(_backup|_old|_v\d)$/.test(base)) {
+      findings.push({
+        rule: "duplicate-versions",
+        severity: "low",
+        file: rel,
+        line: 1,
+        message: "Possible duplicate version copy: " + base,
+        evidence: "keep the copy that is actually used",
+      });
+    }
+  }
+  return findings;
+}
+
+const AUDIT_JS_EXT = new Set([".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"]);
+
+function pollingFindings(files, rels) {
+  const findings = [];
+  files.forEach((file, idx) => {
+    if (!AUDIT_JS_EXT.has(path.extname(file))) return;
+    const text = readTextable(file);
+    if (text === null) return;
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].length > 4000) continue;
+      if (lines[i].includes("kernscan-ignore")) continue;
+      if (/\bsetInterval\s*\(/.test(lines[i])) {
+        findings.push({
+          rule: "wasteful-polling",
+          severity: "medium",
+          file: rels[idx],
+          line: i + 1,
+          message: "setInterval polling detected - pause when the screen is hidden and clean up on unmount",
+          evidence: lines[i].trim().slice(0, 60),
+        });
+      }
+    }
+  });
+  return findings.slice(0, 20);
+}
+
 const RULES = [
   { id: "secrets-in-files", title: "Known credential formats", weight: 20 },
   { id: "generic-credentials", title: "Generic credential assignments", weight: 12 },
@@ -743,6 +817,9 @@ const RULES = [
   { id: "gitignore-gaps", title: "Version-control hygiene", weight: 6 },
   { id: "code-patterns", title: "Dangerous code patterns", weight: 14, tier: "premium" },
   { id: "dependencies", title: "Dependency vulnerabilities", weight: 14, tier: "premium" },
+  { id: "versions-locked", title: "Versions are locked", weight: 12, tier: "premium" },
+  { id: "duplicate-versions", title: "No duplicate versions", weight: 12, tier: "premium" },
+  { id: "wasteful-polling", title: "No wasteful polling", weight: 12, tier: "premium" },
   { id: "tracked-secrets", title: "Secret files tracked by git", weight: 16, tier: "premium" },
   { id: "git-history", title: "Leaked secrets in git history", weight: 18, tier: "deep" },
   { id: "entropy-sweep", title: "Wide entropy sweep", weight: 12, tier: "deep" },
@@ -804,6 +881,9 @@ export function codeScan(root, options = {}) {
   if (depth !== "standard") {
     all.push(...patternChecks(files, rels));
     all.push(...trackedSecrets(abs));
+    all.push(...versionLockFindings(abs, rels));
+    all.push(...duplicateVersionFindings(rels));
+    all.push(...pollingFindings(files, rels));
   }
   if (depth === "deep") {
     all.push(...entropySweep(files, rels));

@@ -93,3 +93,48 @@ test("a kernscan-ignore comment suppresses that line only", () => {
   assert.equal(patterns.findings.length, 1);
   assert.equal(patterns.findings[0].line, 2);
 });
+
+test("requirements.txt entries must be pinned (versions-locked, audit 9.2)", () => {
+  const dir = fixture({ "requirements.txt": "flask\nrequests==2.31.0\n" });
+  const result = codeScan(dir, { depth: "premium" });
+  const check = result.checks.find((c) => c.id === "versions-locked");
+  assert.equal(check.status, "warn");
+  assert.equal(check.findings.length, 1);
+  assert.equal(check.findings[0].message.includes("flask"), true);
+});
+
+test("pinned requirements.txt passes versions-locked", () => {
+  const dir = fixture({ "requirements.txt": "flask==3.0.0\n" });
+  const result = codeScan(dir, { depth: "premium" });
+  const check = result.checks.find((c) => c.id === "versions-locked");
+  assert.equal(check.status, "pass");
+  assert.equal(check.findings.length, 0);
+});
+
+test("duplicate version copy file is flagged (duplicate-versions, audit 11.3)", () => {
+  const dir = fixture({ "api_backup.js": "export const x = 1;\n" });
+  const result = codeScan(dir, { depth: "premium" });
+  const check = result.checks.find((c) => c.id === "duplicate-versions");
+  assert.equal(check.status, "warn");
+  assert.equal(check.findings[0].file, "api_backup.js");
+});
+
+test("setInterval in JS is flagged as wasteful polling (wasteful-polling, audit 11.1)", () => {
+  const dir = fixture({ "poll.js": "setInterval(() => {}, 1000);\n" });
+  const result = codeScan(dir, { depth: "premium" });
+  const check = result.checks.find((c) => c.id === "wasteful-polling");
+  assert.equal(check.status, "warn");
+  assert.equal(check.findings[0].line, 1);
+  assert.equal(check.findings[0].file, "poll.js");
+});
+
+test("versions-locked, duplicate-versions and wasteful-polling are premium-tier only", () => {
+  const dir = fixture({
+    "poll.js": "setInterval(() => {}, 1000);\n",
+    "api_backup.js": "export const x = 1;\n",
+  });
+  const result = codeScan(dir);
+  for (const id of ["versions-locked", "duplicate-versions", "wasteful-polling"]) {
+    assert.ok(!result.checks.some((c) => c.id === id), id + " must be premium tier");
+  }
+});

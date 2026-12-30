@@ -135,6 +135,9 @@ The **premium** tier adds:
   runtime dependencies at Premium and all dependencies at Deep). Only npm
   lockfiles are audited; other ecosystems report `unknown`, never a clean pass.
 - **Secret files tracked by git** - `.env`, keys and certificates in the index
+- **Versions are locked** - `requirements.txt` entries must be pinned (`pkg==1.2.3`)
+- **No duplicate versions** - no `_backup`, `_old`, `_v1`/`_v2` copies
+- **No wasteful polling** - no `setInterval` in scanned source files
 
 The **deep** tier adds:
 

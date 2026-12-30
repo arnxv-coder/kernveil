@@ -10,6 +10,7 @@
    ============================================================ */
 
 const USER_AGENT = "kernscan-Scanner/1.0 (+https://kernscan.in)";
+import { inspectTls } from "./tls.js";
 const HTTP_TIMEOUT_MS = 6000;
 const DNS_TIMEOUT_MS = 4000;
 const OVERALL_DEADLINE_MS = 9000;
@@ -404,28 +405,85 @@ async function checkTlsDeep(host, enforced, note) {
   };
 }
 
+const TLS_EXPIRY_CRITICAL_DAYS = 14;
+const TLS_EXPIRY_WARN_DAYS = 30;
+
+/**
+ * Inspects the live certificate the peer presents over TLS. CT logs tell you
+ * what a CA once signed; this tells you what a visitor's browser will see
+ * right now, so expiry is never assumed away.
+ */
 async function checkTlsCertificate(host) {
+  let tlsInfo;
   try {
-    const res = await timedFetch(`https://${host}/`, { method: "GET" });
-    return {
-      rule: "tls-certificate",
-      status: "pass",
-      summary: "The TLS client accepted the certificate chain. The served certificate's exact expiry is unavailable in this runtime.",
-      evidence: [
-        { key: "HTTPS response", value: String(res.status) },
-        { key: "Certificate expiry", value: "Not available from the serverless TLS client" },
-      ],
-      weight: 0,
-    };
+    tlsInfo = await inspectTls(host);
   } catch (err) {
     return {
       rule: "tls-certificate",
-      status: "fail",
-      summary: "The TLS certificate did not validate. Browsers will show a security warning.",
+      status: "unknown",
+      summary: "Could not connect to inspect the presented certificate.",
       evidence: [{ key: "Error", value: String(err && err.message ? err.message : err).slice(0, 160) }],
-      weight: 12,
+      weight: 0,
     };
   }
+
+  const days = tlsInfo.daysUntilExpiry;
+  const expired = tlsInfo.expired;
+
+  const evidence = [];
+  if (tlsInfo.notAfter) evidence.push({ key: "Certificate expires", value: tlsInfo.notAfter });
+  if (tlsInfo.notBefore) evidence.push({ key: "Certificate valid from", value: tlsInfo.notBefore });
+  if (tlsInfo.issuerCN) evidence.push({ key: "Issuer", value: tlsInfo.issuerCN });
+  if (tlsInfo.sans.length) evidence.push({ key: "SANs", value: tlsInfo.sans.join(", ") });
+  if (tlsInfo.error) evidence.push({ key: "Error", value: tlsInfo.error });
+
+  if (tlsInfo.error && days === null) {
+    return {
+      rule: "tls-certificate",
+      status: "unknown",
+      summary: tlsInfo.error || "Could not inspect the presented certificate.",
+      evidence,
+      weight: 0,
+    };
+  }
+
+  if (expired) {
+    return {
+      rule: "tls-certificate",
+      status: "fail",
+      summary: `The presented certificate expired ${days >= 0 ? Math.abs(days) : Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"} ago. Browsers will show a security warning.`,
+      evidence,
+      weight: 15,
+    };
+  }
+
+  if (days <= TLS_EXPIRY_CRITICAL_DAYS) {
+    return {
+      rule: "tls-certificate",
+      status: "warn",
+      summary: `The presented certificate expires in ${days} day${days === 1 ? "" : "s"}. Renew it before it lapses.`,
+      evidence,
+      weight: 8,
+    };
+  }
+
+  if (days <= TLS_EXPIRY_WARN_DAYS) {
+    return {
+      rule: "tls-certificate",
+      status: "warn",
+      summary: `The presented certificate expires in ${days} days. Plan renewal before the critical window.`,
+      evidence,
+      weight: 4,
+    };
+  }
+
+  return {
+    rule: "tls-certificate",
+    status: "pass",
+    summary: "The presented certificate is valid and not close to expiring.",
+    evidence,
+    weight: 0,
+  };
 }
 
 const HEADER_CHECKS = [
@@ -1546,9 +1604,13 @@ export async function scanHost(rawHost, options = {}) {
     unknown: scored.filter((c) => c.status === "unknown").length,
   };
 
-  const maxWeight = scored.reduce((n, c) => n + (c.weight || 0), 0) + 100;
-  const penalty = scored.reduce((n, c) => n + (c.weight || 0), 0);
-  const score = Math.max(0, Math.round(100 - (penalty / maxWeight) * 100));
+  const expectedWeight = scored.reduce((n, c) => n + (c.weight || 0), 0);
+  const penalty = scored.reduce((n, c) => c.status === "fail" || c.status === "warn" ? n + (c.weight || 0) : n, 0);
+  const unknownWeight = scored.reduce((n, c) => c.status === "unknown" ? n + Math.round((c.weight || 0) / 2) : n, 0);
+  const totalWeight = expectedWeight > 0 ? expectedWeight : scored.length;
+
+  const score = Math.max(0, Math.round(100 - ((penalty + unknownWeight) / totalWeight) * 100));
+  const coverage = totalWeight > 0 ? Math.round((expectedWeight - unknownWeight) / totalWeight * 100) : 0;
 
   const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : "F";
 
@@ -1562,6 +1624,8 @@ export async function scanHost(rawHost, options = {}) {
     score,
     grade,
     totals,
+    coverage,
+    complete: totals.unknown === 0,
   };
 }
 

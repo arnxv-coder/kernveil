@@ -10,7 +10,7 @@ package: curated website and codebase security checks, zero dependencies
   extra file paths; `deep` adds scoped redirects, HTTP-method and subdomain checks.
 - **Codebase scan** - three tiers: `standard` (secrets by known format,
   high-entropy assignments, `.env` hygiene, credential files), `premium`
-  (dangerous code patterns, dependency audit, secret files tracked by git)
+  (dangerous code patterns, dependency audit, secret files tracked by git, pinned requirements, no duplicate version copies, no wasteful polling)
   and `deep` (git history, a base64-aware entropy sweep, infrastructure
   files, Cloudflare Workers configuration) with optional AI triage.
 

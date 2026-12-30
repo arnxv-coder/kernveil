@@ -272,3 +272,45 @@ def test_codebase_scan_requires_account_and_does_not_scan_when_quota_fails(monke
     assert "Codebase scans need a kernscan account" in captured.err
     assert called == []
 
+
+
+
+def test_versions_locked_flags_unpinned_requirements(tmp_path):
+    (tmp_path / "requirements.txt").write_text("flask\nrequests==2.31.0\n")
+    report = code_scan(tmp_path, depth="premium")
+    vl = check(report, "versions-locked")
+    assert vl is not None
+    assert vl["status"] == "warn"
+    assert len(vl["findings"]) == 1
+
+
+def test_versions_locked_passes_when_pinned(tmp_path):
+    (tmp_path / "requirements.txt").write_text("flask==3.0.0\n")
+    report = code_scan(tmp_path, depth="premium")
+    vl = check(report, "versions-locked")
+    assert vl["status"] == "pass"
+
+
+def test_duplicate_version_copy_flagged(tmp_path):
+    (tmp_path / "api_backup.js").write_text("export const x = 1;\n")
+    report = code_scan(tmp_path, depth="premium")
+    dv = check(report, "duplicate-versions")
+    assert dv is not None
+    assert dv["status"] == "warn"
+    assert dv["findings"][0]["file"] == "api_backup.js"
+
+
+def test_setinterval_flagged(tmp_path):
+    (tmp_path / "poll.js").write_text("setInterval(() => {}, 1000);\n")
+    report = code_scan(tmp_path, depth="premium")
+    pw = check(report, "wasteful-polling")
+    assert pw is not None
+    assert pw["status"] == "warn"
+
+
+def test_new_audit_checks_are_premium_tier_only(tmp_path):
+    (tmp_path / "poll.js").write_text("setInterval(() => {}, 1000);\n")
+    (tmp_path / "api_backup.js").write_text("export const x = 1;\n")
+    report = code_scan(tmp_path)
+    for cid in ("versions-locked", "duplicate-versions", "wasteful-polling"):
+        assert check(report, cid) is None
