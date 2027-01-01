@@ -37,8 +37,6 @@ const DemoNotifications = lazy(() => import("./pages/demo/DemoNotifications.jsx"
 const DemoReports = lazy(() => import("./pages/demo/DemoReports.jsx"));
 const DemoPlans = lazy(() => import("./pages/demo/DemoPlans.jsx"));
 const DemoFindingDetail = lazy(() => import("./pages/demo/DemoFindingDetail.jsx"));
-// Internal admin: never part of the public bundle for ordinary visitors.
-const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
 // Standalone marketing pages: small, but still split out of the first paint.
 const PricingPage = lazy(() => import("./pages/PricingPage.jsx"));
@@ -48,13 +46,10 @@ const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
 const JourneyPage = lazy(() => import("./pages/JourneyPage.jsx"));
 const GuidesPage = lazy(() => import("./pages/GuidesPage.jsx"));
-const CheckoutPage = lazy(() => import("./pages/CheckoutPage.jsx"));
-const CheckoutSuccessPage = lazy(() => import("./pages/CheckoutSuccessPage.jsx"));
 
-// Accounts: password or email-code sign-in, registration and the dashboard.
-const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
-const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx"));
-const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+// App-only pages (AdminPage, CheckoutPage, CheckoutSuccessPage, LoginPage,
+// RegisterPage, DashboardPage) stay in the repository for app.kernscan.in but
+// are deliberately not routed on the public site.
 
 function BodyClass() {
   const location = useLocation();
@@ -148,11 +143,6 @@ function AppRoutes() {
               <Route path="/journey" element={<JourneyPage />} />
               <Route path="/guides" element={<GuidesPage />} />
               <Route path="/guides/:slug" element={<GuidesPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/demo-entry" element={<DemoEntry />} />
               <Route path="/demo" element={<DemoLayout page="overview"><DemoOverview /></DemoLayout>} />
               <Route path="/demo-assets" element={<DemoLayout page="assets"><DemoAssets /></DemoLayout>} />
@@ -167,7 +157,6 @@ function AppRoutes() {
               <Route path="/demo-reports" element={<DemoLayout page="reports"><DemoReports /></DemoLayout>} />
               <Route path="/demo-plans" element={<DemoLayout page="plans"><DemoPlans /></DemoLayout>} />
               <Route path="/demo-finding" element={<DemoLayout page="finding-detail"><DemoFindingDetail /></DemoLayout>} />
-              <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>

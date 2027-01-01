@@ -41,17 +41,15 @@ export default function MarketingShell({ children }) {
           </Link>
 
           <nav className="nav-desktop" aria-label="Primary">
+            <Link className="nav-link" to="/#product">Product</Link>
             <Link className="nav-link" to="/#how-it-works">How it works</Link>
             <Link className="nav-link" to="/pricing">Pricing</Link>
             <Link className="nav-link" to="/demo-entry">Demo</Link>
-            <Link className="nav-link" to="/about">About</Link>
-            <Link className="nav-link" to="/journey">Journey</Link>
-            <Link className="nav-link" to="/login">Log in</Link>
+            <Link className="nav-link" to="/guides">Guides</Link>
           </nav>
 
           <div className="header-actions">
             <ThemeToggle />
-            <Link className="btn btn-secondary btn-sm header-signup" to="/register">Sign up</Link>
             <Link className="btn btn-primary btn-sm" to="/scan">Free scan</Link>
             <button
               className="mobile-toggle"
@@ -71,13 +69,12 @@ export default function MarketingShell({ children }) {
       {mobileOpen && (
         <div className="mobile-menu is-open" id="shell-mobile-menu">
           <nav className="mobile-menu-nav" aria-label="Mobile">
+            <Link className="mm-link" to="/#product" onClick={close}>Product</Link>
             <Link className="mm-link" to="/#how-it-works" onClick={close}>How it works</Link>
             <Link className="mm-link" to="/pricing" onClick={close}>Pricing</Link>
             <Link className="mm-link" to="/demo-entry" onClick={close}>Demo</Link>
+            <Link className="mm-link" to="/guides" onClick={close}>Guides</Link>
             <Link className="mm-link" to="/about" onClick={close}>About</Link>
-            <Link className="mm-link" to="/journey" onClick={close}>Journey</Link>
-            <Link className="mm-link" to="/login" onClick={close}>Log in</Link>
-            <Link className="mm-link" to="/register" onClick={close}>Create account</Link>
           </nav>
           <div className="mobile-menu-actions">
             <Link className="btn btn-primary" to="/scan" onClick={close}>
@@ -109,8 +106,6 @@ export default function MarketingShell({ children }) {
             <Link to="/scan">Free scan</Link>
             <Link to="/pricing">Pricing</Link>
             <Link to="/demo-entry">Demo workspace</Link>
-            <Link to="/login">Log in</Link>
-            <Link to="/register">Create account</Link>
           </nav>
 
           <nav className="footer-col" aria-label="Explore">

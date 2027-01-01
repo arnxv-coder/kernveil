@@ -179,11 +179,11 @@ export default function MarketingPage() {
           </a>
 
           <nav className="nav-desktop" aria-label="Primary">
+            <a href="#product" className="nav-link"><RollText text="Product" /></a>
             <a href="#how-it-works" className="nav-link"><RollText text="How it works" /></a>
             <a href="#pricing" className="nav-link"><RollText text="Pricing" /></a>
             <a href="#faq" className="nav-link"><RollText text="FAQ" /></a>
             <Link className="nav-link" to="/demo-entry"><RollText text="Demo" /></Link>
-            <Link className="nav-link nav-link--login" to="/login"><RollText text="Log in" /></Link>
           </nav>
 
           <div className="header-actions">
@@ -210,13 +210,13 @@ export default function MarketingPage() {
       {mobileOpen && (
         <div className={`mobile-menu${mobileOpen ? " is-open" : ""}`} id="mobile-menu">
           <nav className="mobile-menu-nav" aria-label="Mobile">
+            <a href="#product" className="mm-link" onClick={() => setMobileOpen(false)}>Product</a>
             <a href="#how-it-works" className="mm-link" onClick={() => setMobileOpen(false)}>How it works</a>
             <a href="#pricing" className="mm-link" onClick={() => setMobileOpen(false)}>Pricing</a>
             <a href="#faq" className="mm-link" onClick={() => setMobileOpen(false)}>FAQ</a>
             <Link className="mm-link" to="/demo-entry" onClick={() => setMobileOpen(false)}>Demo</Link>
+            <Link className="mm-link" to="/guides" onClick={() => setMobileOpen(false)}>Guides</Link>
             <Link className="mm-link" to="/about" onClick={() => setMobileOpen(false)}>About</Link>
-            <Link className="mm-link" to="/login" onClick={() => setMobileOpen(false)}>Log in</Link>
-            <Link className="mm-link" to="/register" onClick={() => setMobileOpen(false)}>Create account</Link>
           </nav>
           <div className="mobile-menu-actions">
             <Link className="btn btn-primary" to="/scan" onClick={() => setMobileOpen(false)}>
@@ -315,6 +315,180 @@ export default function MarketingPage() {
           </div>
         </section>
 
+        {/* ============ PRODUCT DEMONSTRATION ============ */}
+        {/* A composed sample report: it shows the shape of a real kernscan
+            result (checks, severities, evidence, remediation) and is labelled
+            as a sample - it never claims to be a live scan. */}
+        <section className="product-demo seam-section" id="product" aria-labelledby="product-title">
+          <SectionSeam />
+          <div className="container" data-parallax="20">
+            <div className="section-head grid-12" data-reveal data-scrub-in>
+              <p className="eyebrow section-eyebrow mono">THE REPORT</p>
+              <h2 className="section-title" id="product-title">
+                Every finding comes with its evidence.
+              </h2>
+              <p className="section-lede">
+                This is a sample report. When you scan your own domain, the same
+                layout is filled with what the scanner actually found - the exact
+                DNS record or header it saw, why it matters, and the fix.
+              </p>
+            </div>
+
+            <div className="report-frame" data-reveal data-light role="img" aria-label="Sample kernscan report showing check results, severities, evidence and a remediation preview">
+              <div className="report-chrome" aria-hidden="true">
+                <span className="report-chrome-dot" />
+                <span className="report-chrome-title mono">kernscan report — sample</span>
+                <span className="report-chrome-score mono">B · 78/100</span>
+              </div>
+
+              <div className="report-body">
+                <div className="report-side">
+                  <p className="report-host mono">example.com</p>
+                  <p className="report-meta">
+                    11 standard checks · free scan · sample data
+                  </p>
+                  <div className="report-tally mono" aria-hidden="true">
+                    <span data-tone="ok">6 pass</span>
+                    <span data-tone="warn">2 need work</span>
+                    <span data-tone="bad">1 failing</span>
+                  </div>
+                </div>
+
+                <ul className="report-checks">
+                  <li className="report-check" data-tone="ok">
+                    <div className="report-check-head">
+                      <span className="report-check-title">HTTPS enforcement</span>
+                      <span className="report-badge mono" data-tone="ok">PASS</span>
+                    </div>
+                    <p className="report-check-note">HTTP requests are upgraded and HSTS is set.</p>
+                  </li>
+                  <li className="report-check" data-tone="ok">
+                    <div className="report-check-head">
+                      <span className="report-check-title">TLS certificate</span>
+                      <span className="report-badge mono" data-tone="ok">PASS</span>
+                    </div>
+                    <p className="report-check-note">Valid certificate, expires in 42 days.</p>
+                  </li>
+                  <li className="report-check" data-tone="warn">
+                    <div className="report-check-head">
+                      <span className="report-check-title">Security headers</span>
+                      <span className="report-badge mono" data-tone="warn">NEEDS WORK</span>
+                    </div>
+                    <dl className="report-evidence mono">
+                      <div><dt>content-security-policy</dt><dd>missing</dd></div>
+                      <div><dt>x-frame-options</dt><dd>DENY</dd></div>
+                    </dl>
+                    <p className="report-fix">
+                      Fix: add a Content-Security-Policy header so the browser only loads
+                      scripts you trust.
+                    </p>
+                  </li>
+                  <li className="report-check" data-tone="bad">
+                    <div className="report-check-head">
+                      <span className="report-check-title">Email authentication (DMARC)</span>
+                      <span className="report-badge mono" data-tone="bad">FAILING</span>
+                    </div>
+                    <dl className="report-evidence mono">
+                      <div><dt>_dmarc.example.com TXT</dt><dd>no record found</dd></div>
+                    </dl>
+                    <p className="report-fix">
+                      Fix: publish <span className="mono">"v=DMARC1; p=quarantine"</span> so
+                      spoofed mail from your domain is quarantined instead of delivered.
+                    </p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ HOW IT WORKS ============ */}
+        <section className="hiw seam-section" id="how-it-works" aria-labelledby="hiw-title">
+          <SectionSeam />
+          <div className="container" data-parallax="20">
+            <div className="section-head grid-12" data-reveal data-scrub-in>
+              <p className="eyebrow section-eyebrow mono">HOW IT WORKS</p>
+              <h2 className="section-title" id="hiw-title">
+                From domain to answers in one pass.
+              </h2>
+            </div>
+
+            <ol className="hiw-grid grid-12" data-reveal-group>
+              <li className="hiw-step" data-reveal data-light style={{ "--i": 0 }}>
+                <span className="hiw-num mono" aria-hidden="true">01</span>
+                <div className="hiw-body">
+                  <h3 className="hiw-title">Enter your domain</h3>
+                  <p className="hiw-note">
+                    No account, no card. Just the site you want checked - the scan
+                    takes a domain and nothing else.
+                  </p>
+                </div>
+              </li>
+              <li className="hiw-step" data-reveal data-light style={{ "--i": 1 }}>
+                <span className="hiw-num mono" aria-hidden="true">02</span>
+                <div className="hiw-body">
+                  <h3 className="hiw-title">The scanner runs 11 checks</h3>
+                  <p className="hiw-note">
+                    HTTPS and HSTS, the TLS certificate, security headers, SPF, DKIM,
+                    DMARC, DNS hygiene and exposed files - read live, in about ten seconds.
+                  </p>
+                </div>
+              </li>
+              <li className="hiw-step" data-reveal data-light style={{ "--i": 2 }}>
+                <span className="hiw-num mono" aria-hidden="true">03</span>
+                <div className="hiw-body">
+                  <h3 className="hiw-title">Read findings, ranked</h3>
+                  <p className="hiw-note">
+                    Each check gets a plain-English verdict and a severity, so the one
+                    thing that actually matters is on top.
+                  </p>
+                </div>
+              </li>
+              <li className="hiw-step" data-reveal data-light style={{ "--i": 3 }}>
+                <span className="hiw-num mono" aria-hidden="true">04</span>
+                <div className="hiw-body">
+                  <h3 className="hiw-title">Fix it, with the evidence attached</h3>
+                  <p className="hiw-note">
+                    Every finding shows the record or header it saw and the concrete
+                    next step - hand the report to your developer and ship the fix.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div className="hiw-cta" data-reveal>
+              <Link className="btn btn-primary" to="/scan">Scan a website free</Link>
+              <Link className="btn btn-secondary" to="/demo-entry">Explore the demo</Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ DEMO WORKSPACE ============ */}
+        <section className="demo-band" id="demo" aria-labelledby="demo-title">
+          <div className="container demo-band-inner" data-reveal>
+            <div className="demo-band-copy">
+              <p className="eyebrow section-eyebrow mono">THE WORKSPACE</p>
+              <h2 className="section-title" id="demo-title">
+                See the full product before you pay for it.
+              </h2>
+              <p className="section-lede">
+                The demo workspace opens the whole dashboard with seeded example data:
+                projects, scan history, findings triage, remediation status, cloud and
+                website checks, reports. Everything is clickable; nothing is real.
+              </p>
+              <div className="hiw-cta demo-band-cta">
+                <Link className="btn btn-primary" to="/demo-entry">Open the demo workspace</Link>
+              </div>
+            </div>
+            <div className="demo-band-side" aria-hidden="true">
+              <span className="demo-band-row mono"><i data-tone="bad" /> 1 failing</span>
+              <span className="demo-band-row mono"><i data-tone="warn" /> 2 need work</span>
+              <span className="demo-band-row mono"><i data-tone="ok" /> 6 passed</span>
+              <span className="demo-band-row mono demo-band-row-note"><i data-tone="none" /> report ready</span>
+            </div>
+          </div>
+        </section>
+
         {/* ============ SAFEGUARDS ============ */}
         <section className="safeguards seam-section" id="safeguards" aria-labelledby="safeguards-title">
           <SectionSeam />
@@ -384,9 +558,9 @@ export default function MarketingPage() {
                   ) : (
                     <Link
                       className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
-                      to={`/checkout?plan=${p.id}`}
+                      to={`/contact?plan=${p.id}`}
                     >
-                      Upgrade
+                      Contact us
                     </Link>
                   )}
                 </article>
@@ -394,7 +568,8 @@ export default function MarketingPage() {
             </div>
 
             <p className="price-note" data-reveal>
-              Prices in INR, per month. Advanced-scan allowances reset every 7 days.
+              Prices in INR, per month. Advanced-scan allowances reset every 7 days. Paid plans are
+              set up with our team - get in touch to start one.
             </p>
           </div>
         </section>

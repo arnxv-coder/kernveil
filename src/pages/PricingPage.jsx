@@ -47,9 +47,9 @@ export default function PricingPage() {
                 ) : (
                   <Link
                     className={`btn plan-cta ${p.featured ? "btn-primary" : "btn-secondary"}`}
-                    to={`/checkout?plan=${p.id}`}
+                    to={`/contact?plan=${p.id}`}
                   >
-                    Upgrade
+                    Contact us
                   </Link>
                 )}
               </article>
@@ -57,8 +57,8 @@ export default function PricingPage() {
           </div>
 
           <p className="price-note">
-            Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Choose a
-            plan to check out online.
+            Prices are in INR, per month. Advanced-scan allowances reset every 7 days. Paid plans
+            are set up with our team - pick one and get in touch to start it.
           </p>
         </div>
       </section>

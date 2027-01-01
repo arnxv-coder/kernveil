@@ -5191,6 +5191,14 @@ body.demo-body {
   color: #9a9c9a;
 }
 
+.demo-topbar .demo-data-badge {
+  flex: none;
+  color: #f6c453;
+  background: rgba(246, 196, 83, 0.12);
+  border-color: rgba(246, 196, 83, 0.38);
+  white-space: nowrap;
+}
+
 .demo-topbar .avatar {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.24);

@@ -224,6 +224,12 @@ export default function DemoLayout({ page, children }) {
           >
             {workspaceName} <span className="chv" aria-hidden="true">▾</span>
           </button>
+          <span
+            className="badge demo-data-badge"
+            title="All figures, findings and history here are fictional demonstration data — not a real security scan."
+          >
+            Demo data
+          </span>
         </div>
         <div className="topbar-right">
           <Link className="topbar-help" to="/#how-it-works">How it works</Link>
