@@ -33,6 +33,7 @@ export function usePageMeta(title, description, pathname) {
 
     const twitterTitle = ensureMeta('meta[name="twitter:title"]', { name: "twitter:title" });
     const twitterDesc = ensureMeta('meta[name="twitter:description"]', { name: "twitter:description" });
+    const twitterCard = ensureMeta('meta[name="twitter:card"]', { name: "twitter:card", content: "summary_large_image" });
 
     const targets = [
       [document.querySelector('meta[name="description"]'), "content", description],
@@ -43,6 +44,7 @@ export function usePageMeta(title, description, pathname) {
       [document.querySelector('meta[property="og:type"]'), "content", "website"],
       [twitterTitle, "content", title],
       [twitterDesc, "content", description],
+      [twitterCard, "content", "summary_large_image"],
       [document.querySelector('link[rel="canonical"]'), "href", privateRoute ? null : url],
     ];
 
